@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261130-s68-c8e860011cda",
+  "release": "fd-modular-20261130-s68-bdc90d4392b2",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "3279c141abe8ed7c01c197fb3a5f3d01b89e850eee0d5ef03b5875d5a45ef88e",
+      "sha256": "6f1408ed5dbc2cfaa6a447d3cfcf2382af38612bc2d6dbc71cacea0f5f0cc1b3",
       "bytes": 67998
     },
     {
@@ -2153,8 +2153,8 @@
     },
     {
       "path": "shared/payroll-matrix.js",
-      "sha256": "76fe6cdd71a9fbbd7ec7b240bba7dc78ce7e398433316872346385829ba8f216",
-      "bytes": 28195
+      "sha256": "601ec2da25d389780dc9d1b3abcdc461b3cd91500b1e002f4770c2e758d2d473",
+      "bytes": 28333
     },
     {
       "path": "shared/payroll-overtime.js",
@@ -2173,8 +2173,8 @@
     },
     {
       "path": "shared/personnel-fast.js",
-      "sha256": "2a64347d3f04d7746adc966cd5de9e7ec566a57bbbd71a1dd52c532b1d699e7f",
-      "bytes": 13020
+      "sha256": "425788be3a511e42e9414fdc44d0a5f9f862e8854ec6fb2d32908f599cdac586",
+      "bytes": 17483
     },
     {
       "path": "shared/personnel-photo.css",
