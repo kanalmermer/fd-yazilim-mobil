@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261128-s68-2822a94cdede",
+  "release": "fd-modular-20261130-s68-6c4833854223",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "eac76981a71dd95bc7fbaf7f956b0b7cd335d8230328acfa6b296d4505506864",
+      "sha256": "6201bab4583150abda6bcf5431560b023b9230ae3161970b18eccfc307bc75b0",
       "bytes": 67998
     },
     {
@@ -83,8 +83,8 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "81ac642ae4601f1a81086e6bc1d644aed54979e8899b435d91479dd4b0b35c45",
-      "bytes": 66894
+      "sha256": "d8ded3c0b3b9e9d1a22f00d1313a0e419d9ac6d42ec688af96afc7a5a2ee6299",
+      "bytes": 67018
     },
     {
       "path": "core/document-entrypoints.js",
@@ -153,8 +153,8 @@
     },
     {
       "path": "core/payroll-entrypoints.js",
-      "sha256": "295777c6742b94d286226d64300222efec6a71c146202d490cb8bae307eb2ee3",
-      "bytes": 1877
+      "sha256": "3ddb412cb3c54e760dc953b86bfe9153a10455523edd26cbd1a676710da44c76",
+      "bytes": 1908
     },
     {
       "path": "core/permissions.js",
@@ -753,7 +753,7 @@
     },
     {
       "path": "modules/avans/manifest.json",
-      "sha256": "54097ea6f150f6182f32555b15a9b3f36f21b8791542ab3bfbd74369a1cd58d4",
+      "sha256": "b9577c3864e421f2410b45e03794f1d902f8d551989485a53567db0ef82860bc",
       "bytes": 1769
     },
     {
@@ -768,8 +768,8 @@
     },
     {
       "path": "modules/avans/view.html",
-      "sha256": "1ff21cc8c0d5b6630bb7df140acf80946d06063b8935ffcc8e2d0f91798125e0",
-      "bytes": 10464
+      "sha256": "2412a01f1427dfd37ebe518df172ee78e9d1385f06f64ee28600aec719c9b4e8",
+      "bytes": 10461
     },
     {
       "path": "modules/ayarlar/manifest.json",
@@ -853,7 +853,7 @@
     },
     {
       "path": "modules/bildirim/manifest.json",
-      "sha256": "6dfcb153a8705f2d52d7c149b448408720744b7d800022bc532461d3b3dbad27",
+      "sha256": "f3ef15bde0e8c8d22b3c90bb9d9839811d9698875e5c60f45ea4e260e8b14333",
       "bytes": 2005
     },
     {
@@ -868,8 +868,8 @@
     },
     {
       "path": "modules/bildirim/view.html",
-      "sha256": "31a1f04cd108c06609b4c3ae462a9549568b8e3c00582695a26fd1a8a58d554b",
-      "bytes": 8159
+      "sha256": "99fb3a4cd4b85b467d6ef65905e2252ba61f1e79045eb40b4b2014e1483298de",
+      "bytes": 8153
     },
     {
       "path": "modules/bildirimizni/manifest.json",
@@ -933,7 +933,7 @@
     },
     {
       "path": "modules/cks/manifest.json",
-      "sha256": "3f5fabbe2b14f2fa09327799dee6b7f6c1a3bb24b05d173daee61e3533ba2e6f",
+      "sha256": "347f8d63ce1516caa4b0fe0bc116e777c594a205369c75cf686acad545dc814b",
       "bytes": 2145
     },
     {
@@ -948,8 +948,8 @@
     },
     {
       "path": "modules/cks/view.html",
-      "sha256": "04ce2d29ddc2313c6800bd127ce58b5d65348cab311c5e8f76ffdaf294bf16bc",
-      "bytes": 9924
+      "sha256": "249b68c81c87891033f2039f502f766880773d846388bf346c8e887741032988",
+      "bytes": 9921
     },
     {
       "path": "modules/companytools/manifest.json",
@@ -1193,7 +1193,7 @@
     },
     {
       "path": "modules/insaatfiyat/manifest.json",
-      "sha256": "ccfebbf529e44051926d659c044ab277a699403df3a25209bdb5ff7a2461e877",
+      "sha256": "f332e11e2b11db1f49a76156fec0e35296ec4a89a72d758e8021352ee87c4f8b",
       "bytes": 2106
     },
     {
@@ -1208,8 +1208,8 @@
     },
     {
       "path": "modules/insaatfiyat/view.html",
-      "sha256": "695a1c6917f19ffc46b3307b9ffd8abfc527590af13d445cac35d95dab5374ae",
-      "bytes": 6408
+      "sha256": "9e2af3097cc9c08075115b24ef5f879d71c2997e8d394ba6fa16e24cfd39f284",
+      "bytes": 6405
     },
     {
       "path": "modules/irsaliye/manifest.json",
@@ -1233,13 +1233,13 @@
     },
     {
       "path": "modules/isg/manifest.json",
-      "sha256": "464003f594eb66d0c956265d4f2611c240d1dc6b66050082067e61625bbf532a",
+      "sha256": "a16a51be5685b3968aba851bdac61b055debab6d78f868d1643046633617e6be",
       "bytes": 1531
     },
     {
       "path": "modules/isg/module.js",
-      "sha256": "4b9bfea3b78c3a381b69466567cf248aa7aaeea0e2d309decee1b5dddc23f7b6",
-      "bytes": 149152
+      "sha256": "76738c80e2f7fda29eab9adb384deae49dc24559fdbef5e80cf4689daa318f86",
+      "bytes": 149154
     },
     {
       "path": "modules/isg/style.css",
@@ -1333,7 +1333,7 @@
     },
     {
       "path": "modules/kullanici/manifest.json",
-      "sha256": "1ca9e533745623ca503850b2dc42a572155b2a562918490758e7af4ddcdb3250",
+      "sha256": "37d0116bcce98a7c34d215a28ff64e0e2e9e2d735d579eaa2b07cb6811740b47",
       "bytes": 1056
     },
     {
@@ -1348,8 +1348,8 @@
     },
     {
       "path": "modules/kullanici/view.html",
-      "sha256": "17af276addb448a7c1130b045f9ad85456bafa86e3a071035842d89302ff68ea",
-      "bytes": 2307
+      "sha256": "f767bf26c9842f5aa2b8f354fae6af946c90645670f4905211bfe7e6f3185315",
+      "bytes": 2300
     },
     {
       "path": "modules/kurgecmisi/manifest.json",
@@ -1493,13 +1493,13 @@
     },
     {
       "path": "modules/personeldetay/manifest.json",
-      "sha256": "0bf5eb071475345229cae0a10b8f0df2f4e605a5af40ec5ed16d31cc1cd0f81e",
+      "sha256": "9891bacea7fd4008342061da4bfa9cd5a7c81e5d0d46d57391eae87552f8624c",
       "bytes": 893
     },
     {
       "path": "modules/personeldetay/module.js",
-      "sha256": "b82951b332884f46c2907262e659bfc4a9918d8d9f38c50f292f63af5969e407",
-      "bytes": 21101
+      "sha256": "b95b5dec1e551b8293d64031b3d5be2eb296091edbb4c3c2c882cf46e3e6fdfe",
+      "bytes": 19391
     },
     {
       "path": "modules/personeldetay/style.css",
@@ -1613,13 +1613,13 @@
     },
     {
       "path": "modules/puantaj/manifest.json",
-      "sha256": "6716a3f0c2d159dde7a8d76f480aeb186a304efec18646f116a53e4a86bb8c4a",
+      "sha256": "32539fe8f5422a056679a967b244f32fea206c38533746b0dde8721415324afc",
       "bytes": 800
     },
     {
       "path": "modules/puantaj/module.js",
-      "sha256": "73a3e923e8992c9a637ee748f7e966480e84f369643045442d6eaae442dd2720",
-      "bytes": 7345
+      "sha256": "7f651323933528e5a2e3d230440a40244c961fda9c6d6e3f58876f7fdd4a8431",
+      "bytes": 6948
     },
     {
       "path": "modules/puantaj/style.css",
@@ -1653,7 +1653,7 @@
     },
     {
       "path": "modules/siparistakip/manifest.json",
-      "sha256": "f05640369e34f8b433a0dcb62d16c980b465aa4c0a4425fc2a3727a492d7b202",
+      "sha256": "fab58aec326c348d245028874dd9ae7809549e4e43658d3ddda325350d4b4434",
       "bytes": 2319
     },
     {
@@ -1668,8 +1668,8 @@
     },
     {
       "path": "modules/siparistakip/view.html",
-      "sha256": "e423c04871b538b594dea18530107a265fd51c24abd450772bccc3dc4c8ddeef",
-      "bytes": 11838
+      "sha256": "882e4d12be5b6edfbd106d61f01e1af52e7876e34c938a888a5064eb5d9866df",
+      "bytes": 11835
     },
     {
       "path": "modules/sirket/manifest.json",
@@ -1853,7 +1853,7 @@
     },
     {
       "path": "modules/varlikkisileri/manifest.json",
-      "sha256": "83b30e1c8694032ef895e24905ca08cd8ace5c5d4b1e9bb871b899edbf556124",
+      "sha256": "d292ee243e95a9d5ba2e1911d612a004d40f7fc31d22ba8214ba47873fba6f32",
       "bytes": 1449
     },
     {
@@ -1868,8 +1868,8 @@
     },
     {
       "path": "modules/varlikkisileri/view.html",
-      "sha256": "07dce844aa323c72080a21f0055629b9ca1232754874e706615e0123181396ff",
-      "bytes": 5760
+      "sha256": "aedd565b58ac7c41574216b7381dc180bb7f69232131e8916c651dae80175f6e",
+      "bytes": 5757
     },
     {
       "path": "modules/wordbelge/manifest.json",
@@ -1913,7 +1913,7 @@
     },
     {
       "path": "modules/workcenter/manifest.json",
-      "sha256": "64f413ccf3471d6e442efe7bf004758b466f97827cd2508026482f7e815ac4ab",
+      "sha256": "dcf1e4bd03d62982eae03343ebda32510b9009f7f31bc2b02e9099a8a95c62c2",
       "bytes": 1769
     },
     {
@@ -1928,8 +1928,8 @@
     },
     {
       "path": "modules/workcenter/view.html",
-      "sha256": "7f5afbeb21789410dabb025e5058674a510f8e8d1bd3e68eaa47b4d6a979296a",
-      "bytes": 8717
+      "sha256": "2e5d99186872c96378c9ef080d196dbf4ef973ee0f7ca488372521d1f9423dc1",
+      "bytes": 8697
     },
     {
       "path": "shared/advance-data.js",
@@ -1963,8 +1963,8 @@
     },
     {
       "path": "shared/attendance-fast.js",
-      "sha256": "509331f0633d28d41dedfacc9b764cdb98d240a844a09d99e9d87b6d2eb6a510",
-      "bytes": 32920
+      "sha256": "deecc3e273d9504c0e96100ffcd1ebb3a160ea99b5893050c5493e4337cffb8f",
+      "bytes": 32953
     },
     {
       "path": "shared/attendance-holiday-shift-label.css",
@@ -2048,8 +2048,8 @@
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "22ed3123dc7567af30d3e88bcb01b7c2f3c19448def6303b762466f4166d1b66",
-      "bytes": 78618
+      "sha256": "37bf6abb362bcb165ef8e16f0891800666891da036deb899279ce2d10091dcf4",
+      "bytes": 78619
     },
     {
       "path": "shared/enforcement-data.js",
@@ -2153,8 +2153,8 @@
     },
     {
       "path": "shared/payroll-matrix.js",
-      "sha256": "5f7da9be01b9788b3b6cb64d2e826dc7233b4e7fe690ce22658ee671c729fddb",
-      "bytes": 23646
+      "sha256": "6c978df3c700df07a0c3b9521dfda06fe610e3b8eb0359329a099175d97297c7",
+      "bytes": 26886
     },
     {
       "path": "shared/payroll-overtime.js",
@@ -2163,8 +2163,8 @@
     },
     {
       "path": "shared/payroll-workspace.js",
-      "sha256": "37788ce007f5fcf2979685763cf44e7a0438613ab43694ff0284b066ff952045",
-      "bytes": 8163
+      "sha256": "7f1cf145340b660bb6c4df3cd23a6371fe74124b1e27116daca8b0a4cd920e6a",
+      "bytes": 8165
     },
     {
       "path": "shared/personnel-fast.css",
@@ -2173,8 +2173,8 @@
     },
     {
       "path": "shared/personnel-fast.js",
-      "sha256": "f43716409f8e8c1fdd33bf1fc2738a3a9dcae04b3706e35651da2fddba1c0ca7",
-      "bytes": 5705
+      "sha256": "4db366d54d9f4b50891e28045cec6e4b83e58a763c27c58288714cd1e442409a",
+      "bytes": 12960
     },
     {
       "path": "shared/personnel-photo.css",
