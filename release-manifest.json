@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261130-s68-6c4833854223",
+  "release": "fd-modular-20261130-s68-c8e860011cda",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "6201bab4583150abda6bcf5431560b023b9230ae3161970b18eccfc307bc75b0",
+      "sha256": "3279c141abe8ed7c01c197fb3a5f3d01b89e850eee0d5ef03b5875d5a45ef88e",
       "bytes": 67998
     },
     {
@@ -1613,13 +1613,13 @@
     },
     {
       "path": "modules/puantaj/manifest.json",
-      "sha256": "32539fe8f5422a056679a967b244f32fea206c38533746b0dde8721415324afc",
+      "sha256": "3fc5d9d9ba014827c18fff3b35acb0a17e910a4b44eea6660676f36ee78f6dd1",
       "bytes": 800
     },
     {
       "path": "modules/puantaj/module.js",
-      "sha256": "7f651323933528e5a2e3d230440a40244c961fda9c6d6e3f58876f7fdd4a8431",
-      "bytes": 6948
+      "sha256": "1a9e07fb0709fcc5db0e6bf44a247a517c7fe6182d0af64f48ede3c89162b9be",
+      "bytes": 6951
     },
     {
       "path": "modules/puantaj/style.css",
@@ -2153,8 +2153,8 @@
     },
     {
       "path": "shared/payroll-matrix.js",
-      "sha256": "6c978df3c700df07a0c3b9521dfda06fe610e3b8eb0359329a099175d97297c7",
-      "bytes": 26886
+      "sha256": "76fe6cdd71a9fbbd7ec7b240bba7dc78ce7e398433316872346385829ba8f216",
+      "bytes": 28195
     },
     {
       "path": "shared/payroll-overtime.js",
@@ -2173,8 +2173,8 @@
     },
     {
       "path": "shared/personnel-fast.js",
-      "sha256": "4db366d54d9f4b50891e28045cec6e4b83e58a763c27c58288714cd1e442409a",
-      "bytes": 12960
+      "sha256": "2a64347d3f04d7746adc966cd5de9e7ec566a57bbbd71a1dd52c532b1d699e7f",
+      "bytes": 13020
     },
     {
       "path": "shared/personnel-photo.css",
