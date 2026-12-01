@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261201-s68-df0cc0a021fe",
+  "release": "fd-modular-20261201-s68-28cd645eae8d",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "c095d51194b352e2c90fea57d409a7bf9bccceeda2d81c362749e484cd832d69",
+      "sha256": "563e41d432f0a2d98acf2dd11bc0331ebaa71df5d96f44a61a09c1b87d797df3",
       "bytes": 67998
     },
     {
@@ -255,21 +255,6 @@
       "path": "core/workcenter-entrypoints.js",
       "sha256": "c4fbd5f6c69434c8c37354d70c822ed4f25758a219d10536f80b4a834b8a4707",
       "bytes": 4204
-    },
-    {
-      "path": "legacy/45-fdUnifiedOutputCoreV227.js",
-      "sha256": "2cd8b767ea4676954a7883d96fd13fd51ef07459b13c69fbe945d39d5f0219aa",
-      "bytes": 88459
-    },
-    {
-      "path": "legacy/46-fdUnifiedOutputUiV227.js",
-      "sha256": "4d8e560055d61e57ecd5f46e771bb03f4953c613db229fe280061138a6566c58",
-      "bytes": 31764
-    },
-    {
-      "path": "legacy/styles/00.css",
-      "sha256": "81c7cc13b918463f661958da66a67b9bccef6f5161fcd19b1c71078cd37f35ad",
-      "bytes": 79130
     },
     {
       "path": "modules/alisfiyat/manifest.json",
