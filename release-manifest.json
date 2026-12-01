@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261201-s68-9b081f4958df",
+  "release": "fd-modular-20261201-s68-df0cc0a021fe",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "bc527d624ab94159fe1083cb562ea6e399dd20d2efd7f792f1dfb5f4d9d7d222",
+      "sha256": "c095d51194b352e2c90fea57d409a7bf9bccceeda2d81c362749e484cd832d69",
       "bytes": 67998
     },
     {
@@ -270,16 +270,6 @@
       "path": "legacy/styles/00.css",
       "sha256": "81c7cc13b918463f661958da66a67b9bccef6f5161fcd19b1c71078cd37f35ad",
       "bytes": 79130
-    },
-    {
-      "path": "legacy/styles/09.css",
-      "sha256": "91597b4ced2fb8d1b8104a4222beea333136ca17345f1ca6433baa2d7e265e77",
-      "bytes": 168
-    },
-    {
-      "path": "legacy/styles/20-fdV144KatmanVeAbonelikStil.css",
-      "sha256": "303298156fbf5c12d5a9170112e39610e6e00622567170adb84fc7a1462f60aa",
-      "bytes": 47
     },
     {
       "path": "modules/alisfiyat/manifest.json",
