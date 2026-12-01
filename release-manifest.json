@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261201-s68-49bbd0a7bbce",
+  "release": "fd-modular-20261201-s68-a2bc4e40fa00",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "6698a04b67902c206ca1a4baf1f66919db183f3f1bf866d0b7ba8aee58af28cb",
+      "sha256": "8dd7eb97fb611b7c133f97481dae826b05e6c99ea53c1adbd69ba5f302b46584",
       "bytes": 67998
     },
     {
@@ -2340,6 +2340,16 @@
       "path": "shared/ui-compat/magicpassDurumSutunuKesinHiza.css",
       "sha256": "3c02abade7e8eafddab7fc3e23d915cfc532149ad7a52d38dc021f6ece60ff2d",
       "bytes": 1477
+    },
+    {
+      "path": "shared/ui-compat/overlay-layer.css",
+      "sha256": "303298156fbf5c12d5a9170112e39610e6e00622567170adb84fc7a1462f60aa",
+      "bytes": 47
+    },
+    {
+      "path": "shared/ui-compat/personnel-session-visibility.css",
+      "sha256": "91597b4ced2fb8d1b8104a4222beea333136ca17345f1ca6433baa2d7e265e77",
+      "bytes": 168
     },
     {
       "path": "shared/ui-compat/tapuCksStili.css",
