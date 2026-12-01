@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261201-s68-162acecfe775",
+  "release": "fd-modular-20261201-s68-9b081f4958df",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "388d21cc0d3ea97806ddd179580f9087ba742bb2e0dd5f7b38133bdd4c8acfa2",
+      "sha256": "bc527d624ab94159fe1083cb562ea6e399dd20d2efd7f792f1dfb5f4d9d7d222",
       "bytes": 67998
     },
     {
@@ -257,151 +257,6 @@
       "bytes": 4204
     },
     {
-      "path": "legacy/03-legacy-3.js",
-      "sha256": "f736b0559f56f707e277c131fb5cb627a68fda84ded37529d0b70a837507a596",
-      "bytes": 162
-    },
-    {
-      "path": "legacy/04-tapuTakipScripti.js",
-      "sha256": "3eb88bd9fa3e8e2c0f855ad9d7a0c1be10dc014d76bafff3acfe25e07cfcc1b7",
-      "bytes": 69
-    },
-    {
-      "path": "legacy/05-tapuCksScripti.js",
-      "sha256": "5f3ba18b530d5e1014ec23610c53c74a377a8a9c5ddf428e4aab03a80325dff2",
-      "bytes": 82
-    },
-    {
-      "path": "legacy/07-cksTamSayfaScripti.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/08-cksV128Duzeltme.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/09-cksKonumSadelestirme.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/10-cksYillikBelgeScripti.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/11-cksKisiBelgesiV130.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/13-fdCksPdfAktarimV134.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/14-fdCksFormSecimV138.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/15-fdCksYilRenkleriV142.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/16-fdCksCokluDuzenleV143.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/18-fdCksDuzenlemeGuvenligiV145.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/19-fdCksDuzenlemeModalKurV145.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/20-fdTapuCksEslemeV146.js",
-      "sha256": "50f16d0b0f3716fea7088270ca8418769b1854a0995a8fd92cabc32ca09bdfb2",
-      "bytes": 65
-    },
-    {
-      "path": "legacy/21-fdCksTumTarlalarV147.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/22-fdCksYetimPdfKayitlariV148.js",
-      "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
-      "bytes": 64
-    },
-    {
-      "path": "legacy/26-fdKiraSozlesmeDogrudanV152.js",
-      "sha256": "06ba8afbc1112270d3f6ae9d81a64bd222531b2f78a5ad10127c374a502b2321",
-      "bytes": 58
-    },
-    {
-      "path": "legacy/27-fdKiraSozlesmeButonBagV153.js",
-      "sha256": "06ba8afbc1112270d3f6ae9d81a64bd222531b2f78a5ad10127c374a502b2321",
-      "bytes": 58
-    },
-    {
-      "path": "legacy/28-fdKiraPdfKesintisizV155.js",
-      "sha256": "06ba8afbc1112270d3f6ae9d81a64bd222531b2f78a5ad10127c374a502b2321",
-      "bytes": 58
-    },
-    {
-      "path": "legacy/34-fdVarlikKisileriV150.js",
-      "sha256": "df538d94c3628b132f884fa3c230d515086124c7a3c2f788550024842188c926",
-      "bytes": 94
-    },
-    {
-      "path": "legacy/35-fdInsaatFiyatModulu.js",
-      "sha256": "803511ea27187f8a42430c0f67a4bdd7c24a74965b245198808d5ac12e748bf1",
-      "bytes": 150
-    },
-    {
-      "path": "legacy/36-fdFiyatTeklifV2Modulu.js",
-      "sha256": "803511ea27187f8a42430c0f67a4bdd7c24a74965b245198808d5ac12e748bf1",
-      "bytes": 150
-    },
-    {
-      "path": "legacy/37-fdSiparisTakipV2.js",
-      "sha256": "83a478573562869443f94d178f430ad99ec16579c1fe2a7d57adcd7c2442a067",
-      "bytes": 108
-    },
-    {
-      "path": "legacy/38-fdKiraTasarimV214.js",
-      "sha256": "b741eccd25e62a5bcd8f32eae9a9dc746e91bed6eb9e61e688cc4d9e75c84937",
-      "bytes": 70
-    },
-    {
-      "path": "legacy/41-fdTopluZamDonemV249.js",
-      "sha256": "38acb0401dbda74a85960dad873ef92c8004f3d1745c2c33cd88e16e0d7c68ae",
-      "bytes": 115
-    },
-    {
-      "path": "legacy/42-fdAracKullanimV222.js",
-      "sha256": "8d348245005172f3e7af5022f19873ba2bfdc1521296da0e48e2a5db2179f4ac",
-      "bytes": 67
-    },
-    {
-      "path": "legacy/43-fdAyarKullanimV225.js",
-      "sha256": "baccfae97df39ac3be0ea194dce9dc66bb611eb4ebf6f92a716390f41a821bd3",
-      "bytes": 57
-    },
-    {
-      "path": "legacy/44-fdTapuKullanimV226.js",
-      "sha256": "8168b722bb9276d3b4dcf111cc6e5185507b41a3901096303beb6cded82afbe0",
-      "bytes": 49
-    },
-    {
       "path": "legacy/45-fdUnifiedOutputCoreV227.js",
       "sha256": "2cd8b767ea4676954a7883d96fd13fd51ef07459b13c69fbe945d39d5f0219aa",
       "bytes": 88459
@@ -412,39 +267,9 @@
       "bytes": 31764
     },
     {
-      "path": "legacy/54-fdWhatsappFullTemplatePreviewV262.js",
-      "sha256": "f4779ca785d0a8a123f98080ebc749252b30cfc2dc87ee68560ab62a28514a36",
-      "bytes": 81
-    },
-    {
       "path": "legacy/styles/00.css",
       "sha256": "81c7cc13b918463f661958da66a67b9bccef6f5161fcd19b1c71078cd37f35ad",
       "bytes": 79130
-    },
-    {
-      "path": "legacy/styles/01.css",
-      "sha256": "e906f09381bb9cac9217ed1bde30a1790812908a32a16ea4a89b7879b6c88be0",
-      "bytes": 33
-    },
-    {
-      "path": "legacy/styles/02-policeTakipStilleri.css",
-      "sha256": "e1f3df207c572d39126698501877378fce32f0d0e5f39652596d7a42f2574fd4",
-      "bytes": 53
-    },
-    {
-      "path": "legacy/styles/03-policeTakipDuzeltmeStilleri.css",
-      "sha256": "40c453e743468e4bc4520181a2aac306bad83a3356dac1d10ff9d0728d8ee13c",
-      "bytes": 28
-    },
-    {
-      "path": "legacy/styles/05.css",
-      "sha256": "b9950ddbb7a3d96d95be77a112ddd9c94f196d16610642541923fda634405c9f",
-      "bytes": 28
-    },
-    {
-      "path": "legacy/styles/06-evrakTakipStilleri.css",
-      "sha256": "c252436ef304d97e8d0703d0732a4701cd5da49c184c7ddbe9641f7d0c441611",
-      "bytes": 28
     },
     {
       "path": "legacy/styles/09.css",
@@ -452,94 +277,9 @@
       "bytes": 168
     },
     {
-      "path": "legacy/styles/16-fdCksPdfAktarimV134Stil.css",
-      "sha256": "9870c59888d4425fed9112fd6a4bf746d8c6f2159fc3c8c4d3ea420bb33e30cb",
-      "bytes": 28
-    },
-    {
-      "path": "legacy/styles/17-fdCksKontrolSigdirV141.css",
-      "sha256": "9d6357c4b7c83f1ff35613304efda0b6c6e6b3d47fb4c7d6991e242b79dee581",
-      "bytes": 29
-    },
-    {
-      "path": "legacy/styles/18-fdCksYilRenkleriV142Stil.css",
-      "sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
-      "bytes": 2
-    },
-    {
-      "path": "legacy/styles/19-fdCksCokluDuzenleV143Stil.css",
-      "sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
-      "bytes": 2
-    },
-    {
       "path": "legacy/styles/20-fdV144KatmanVeAbonelikStil.css",
       "sha256": "303298156fbf5c12d5a9170112e39610e6e00622567170adb84fc7a1462f60aa",
       "bytes": 47
-    },
-    {
-      "path": "legacy/styles/21-fdCksDuzenlemeGuvenligiV145Stil.css",
-      "sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
-      "bytes": 2
-    },
-    {
-      "path": "legacy/styles/22-fdCksTumTarlalarV147Stil.css",
-      "sha256": "a3cf375eec340a5ec2644399122c5f77528564435ecbd40703745021578bf52b",
-      "bytes": 54
-    },
-    {
-      "path": "legacy/styles/28-fdVarlikKisileriV151Style.css",
-      "sha256": "154a0b52152ad79d0d322de4410fb0f09038a4ba842676eca283c97767988be9",
-      "bytes": 56
-    },
-    {
-      "path": "legacy/styles/29-fdVarlikKisileriV152Style.css",
-      "sha256": "ec4a9d673c19c5b884f6d108abcbd7acbe0dac8135dccc2b54d3f0be15c252e8",
-      "bytes": 57
-    },
-    {
-      "path": "legacy/styles/30-fdInsaatFiyatStili.css",
-      "sha256": "0a721ec12e039f647d844d1b3f658d7ad20816c54c95cc598cd31a1d7402d27f",
-      "bytes": 66
-    },
-    {
-      "path": "legacy/styles/31-fdFiyatTeklifV2Stili.css",
-      "sha256": "0a721ec12e039f647d844d1b3f658d7ad20816c54c95cc598cd31a1d7402d27f",
-      "bytes": 66
-    },
-    {
-      "path": "legacy/styles/32-fdFiyatTeklifV3Stili.css",
-      "sha256": "0a721ec12e039f647d844d1b3f658d7ad20816c54c95cc598cd31a1d7402d27f",
-      "bytes": 66
-    },
-    {
-      "path": "legacy/styles/33-fdFiyatTeklifV4Stili.css",
-      "sha256": "0a721ec12e039f647d844d1b3f658d7ad20816c54c95cc598cd31a1d7402d27f",
-      "bytes": 66
-    },
-    {
-      "path": "legacy/styles/35-fdKiraTasarimV214Style.css",
-      "sha256": "642e28d8ebbda34e7169fb25e775f4b658bd058448de665cece101f3ea2cc9ca",
-      "bytes": 161
-    },
-    {
-      "path": "legacy/styles/39-fdTopluZamDonemStilV249.css",
-      "sha256": "9e69e88f41a25ffb61e68ee3e435369e3229c3e1e7c28c645a4ff006799d5fd1",
-      "bytes": 75
-    },
-    {
-      "path": "legacy/styles/40-fdAracTasarimV222.css",
-      "sha256": "a52f43cef1af290ea58419cf8e2505b97379c7d5188bcd5e0f4e63c3a1ac63db",
-      "bytes": 55
-    },
-    {
-      "path": "legacy/styles/41-fdAyarTasarimV225.css",
-      "sha256": "98a2c54f177efdf8273606110515c516af680dfe5e28a1bfa66576a4c0e3c446",
-      "bytes": 54
-    },
-    {
-      "path": "legacy/styles/45-fdPriceRowOrderStyle.css",
-      "sha256": "0a721ec12e039f647d844d1b3f658d7ad20816c54c95cc598cd31a1d7402d27f",
-      "bytes": 66
     },
     {
       "path": "modules/alisfiyat/manifest.json",
