@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261201-s68-a2bc4e40fa00",
+  "release": "fd-modular-20261201-s68-162acecfe775",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "8dd7eb97fb611b7c133f97481dae826b05e6c99ea53c1adbd69ba5f302b46584",
+      "sha256": "388d21cc0d3ea97806ddd179580f9087ba742bb2e0dd5f7b38133bdd4c8acfa2",
       "bytes": 67998
     },
     {
@@ -272,11 +272,6 @@
       "bytes": 82
     },
     {
-      "path": "legacy/06-evrakTakipScripti.js",
-      "sha256": "ab6bb8d4a5875a1c7d4967b7876024f72a5160361c29c8c526cc4cfc04f4a957",
-      "bytes": 10706
-    },
-    {
       "path": "legacy/07-cksTamSayfaScripti.js",
       "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
       "bytes": 64
@@ -302,11 +297,6 @@
       "bytes": 64
     },
     {
-      "path": "legacy/12-fdTopluDuzeltmelerV132.js",
-      "sha256": "2d9f431b3832f058d56f4b3584bf92a4bf97dfbe9b9086aebcf904feb9060961",
-      "bytes": 11790
-    },
-    {
       "path": "legacy/13-fdCksPdfAktarimV134.js",
       "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
       "bytes": 64
@@ -325,11 +315,6 @@
       "path": "legacy/16-fdCksCokluDuzenleV143.js",
       "sha256": "5781649171605ed72e85d05691d60924b8c3359edd34eb01c4149cdf29665e7a",
       "bytes": 64
-    },
-    {
-      "path": "legacy/17-fdV144KatmanOturumAbonelik.js",
-      "sha256": "c82df1a39684353b302af10e2fd3d7f87817b85144528d66855f005b487d130a",
-      "bytes": 4467
     },
     {
       "path": "legacy/18-fdCksDuzenlemeGuvenligiV145.js",
@@ -357,21 +342,6 @@
       "bytes": 64
     },
     {
-      "path": "legacy/23-fdPdfVeFiltreV149.js",
-      "sha256": "c0289e8142b2aa0e3f79348cd4d78ed76690191e3aabd2fbef662d07d88d8491",
-      "bytes": 14096
-    },
-    {
-      "path": "legacy/24-fdHizliBelgeVardiyaFiltreV150.js",
-      "sha256": "9e2816f374e94561a4539b5a8577b68c601a1f58cfd504fc87697ddffc48d271",
-      "bytes": 1016
-    },
-    {
-      "path": "legacy/25-fdElKitabiKiraPdfV151.js",
-      "sha256": "9e8ae687fc2df456463c7bc60931124611f24064af4435dae8ca6ec0f20dee69",
-      "bytes": 1751
-    },
-    {
       "path": "legacy/26-fdKiraSozlesmeDogrudanV152.js",
       "sha256": "06ba8afbc1112270d3f6ae9d81a64bd222531b2f78a5ad10127c374a502b2321",
       "bytes": 58
@@ -385,21 +355,6 @@
       "path": "legacy/28-fdKiraPdfKesintisizV155.js",
       "sha256": "06ba8afbc1112270d3f6ae9d81a64bd222531b2f78a5ad10127c374a502b2321",
       "bytes": 58
-    },
-    {
-      "path": "legacy/29-fdBordroBelgeleriV184.js",
-      "sha256": "30b54b95c91dd291b41fc704f823770fa857d5f636d539ce6dcee571f0d99c42",
-      "bytes": 2727
-    },
-    {
-      "path": "legacy/30-fdBildirimSistemi.js",
-      "sha256": "8f0f7f1c6e55a8f68f0c36896fd5334fd6ccd29da8d3463c34771f3ebd5bbae7",
-      "bytes": 22199
-    },
-    {
-      "path": "legacy/31-fdKvkkAydinlatmaSistemi.js",
-      "sha256": "65a3cb0ccc960ea4ae34e61b174d192c34a6ae341c6e214b474ed7c93aa14018",
-      "bytes": 6930
     },
     {
       "path": "legacy/34-fdVarlikKisileriV150.js",
@@ -425,16 +380,6 @@
       "path": "legacy/38-fdKiraTasarimV214.js",
       "sha256": "b741eccd25e62a5bcd8f32eae9a9dc746e91bed6eb9e61e688cc4d9e75c84937",
       "bytes": 70
-    },
-    {
-      "path": "legacy/39-fdPersonelTasarimV217.js",
-      "sha256": "851c2557f65fe8e3d33d8fa85090cba50a85bc9f60ff919ff66680b32c2877a3",
-      "bytes": 1860
-    },
-    {
-      "path": "legacy/40-fdHesapDonemKorumaV220.js",
-      "sha256": "95d3e230b6fabefd3ff3e9fffc0b6caff548591de9b4f1407e30f09f8a524770",
-      "bytes": 4222
     },
     {
       "path": "legacy/41-fdTopluZamDonemV249.js",
@@ -465,26 +410,6 @@
       "path": "legacy/46-fdUnifiedOutputUiV227.js",
       "sha256": "4d8e560055d61e57ecd5f46e771bb03f4953c613db229fe280061138a6566c58",
       "bytes": 31764
-    },
-    {
-      "path": "legacy/50-fdAttendanceRenderPerformance.js",
-      "sha256": "6c0dc29405bcdad4a9e37b5e45555c9575244b14d61b0da7848d96383d35e2f3",
-      "bytes": 963
-    },
-    {
-      "path": "legacy/51-fdPriceWhatsappSettingsV233.js",
-      "sha256": "763cb94fe5d48f5048f9ae17a90652e140052b3e5ec25039b146c9c8db655ec8",
-      "bytes": 14375
-    },
-    {
-      "path": "legacy/52-fdPersonelWhatsappTercihleriScript.js",
-      "sha256": "fabbb6d186ec06ea9f6633a336b1379699f0ee80f363bea1de03e9f8eb5436d0",
-      "bytes": 13244
-    },
-    {
-      "path": "legacy/53-fdPersonnelTemplateCatalogV264.js",
-      "sha256": "74385f7e50d7005e42f26a3914390cd9ed6c0dde4957dee7bf0b39cf556a5066",
-      "bytes": 10787
     },
     {
       "path": "legacy/54-fdWhatsappFullTemplatePreviewV262.js",
@@ -522,39 +447,9 @@
       "bytes": 28
     },
     {
-      "path": "legacy/styles/07-evrakOnizlemeStilleri.css",
-      "sha256": "5580816cf58b3012eca8afe820413f2f19e641485e225e99d306ea9f86ed1b74",
-      "bytes": 15448
-    },
-    {
-      "path": "legacy/styles/08.css",
-      "sha256": "3803752109844b3169585a86be01f783732cbe9e12af968573fc1b2dd10244c9",
-      "bytes": 466
-    },
-    {
       "path": "legacy/styles/09.css",
       "sha256": "91597b4ced2fb8d1b8104a4222beea333136ca17345f1ca6433baa2d7e265e77",
       "bytes": 168
-    },
-    {
-      "path": "legacy/styles/10.css",
-      "sha256": "109d6b50e7ca113adaada3fcce01e51737e0595c4e4943ecdc7d38f4cd54c362",
-      "bytes": 1651
-    },
-    {
-      "path": "legacy/styles/13.css",
-      "sha256": "120459e52d2e1eb54eb1235ef8891a692e7bbf323f6b46a781e86779c13d84a8",
-      "bytes": 1667
-    },
-    {
-      "path": "legacy/styles/14-tapuCksStili.css",
-      "sha256": "39ee202ba38e32f9e6d6bb06773381852314d0e7a27ae3186f85b53a2e170538",
-      "bytes": 1505
-    },
-    {
-      "path": "legacy/styles/15-fdTopluDuzeltmelerV132Stil.css",
-      "sha256": "7c394563fc8c11b6cb7f324e165ebb45471e8fa819b9e870878188427a7eec78",
-      "bytes": 2525
     },
     {
       "path": "legacy/styles/16-fdCksPdfAktarimV134Stil.css",
@@ -592,21 +487,6 @@
       "bytes": 54
     },
     {
-      "path": "legacy/styles/23-fdPdfVeFiltreV149Stil.css",
-      "sha256": "7336484b04ab8ffcd7d14bb7cb24098796cd56d45aa66b166cfc387af4a038a0",
-      "bytes": 718
-    },
-    {
-      "path": "legacy/styles/24-fdBordroBelgeleriV184Stil.css",
-      "sha256": "6363e124bdb50fc17a1a9c582c2bc1bb6cb1caa6ec8d1012a0790e7d1083d512",
-      "bytes": 384
-    },
-    {
-      "path": "legacy/styles/27-fdVarlikKisileriV150Style.css",
-      "sha256": "3197afc24a208fbc2411a8cd9651211a272dcd23f81e238dd3c23c2b1185781d",
-      "bytes": 273
-    },
-    {
       "path": "legacy/styles/28-fdVarlikKisileriV151Style.css",
       "sha256": "154a0b52152ad79d0d322de4410fb0f09038a4ba842676eca283c97767988be9",
       "bytes": 56
@@ -637,29 +517,9 @@
       "bytes": 66
     },
     {
-      "path": "legacy/styles/34-magicpassDurumSutunuKesinHiza.css",
-      "sha256": "3c02abade7e8eafddab7fc3e23d915cfc532149ad7a52d38dc021f6ece60ff2d",
-      "bytes": 1477
-    },
-    {
       "path": "legacy/styles/35-fdKiraTasarimV214Style.css",
       "sha256": "642e28d8ebbda34e7169fb25e775f4b658bd058448de665cece101f3ea2cc9ca",
       "bytes": 161
-    },
-    {
-      "path": "legacy/styles/36-fdPersonelTasarimV217Style.css",
-      "sha256": "0976c33eb2b48671e7efd08de5a6dc5789f8d01d888bbb7b85b95003fcc77d21",
-      "bytes": 5152
-    },
-    {
-      "path": "legacy/styles/37-fdPersonelOkunurlukV220.css",
-      "sha256": "ff5ae8d353bcfbc7e8d3c383d951e13380088f1f751bfc307a761cac95bfcdbb",
-      "bytes": 1008
-    },
-    {
-      "path": "legacy/styles/38-fdAttendanceBalanceDisplayV268.css",
-      "sha256": "21de1d8be38d1ad2feea1c5e67ce476ed76c0fb71fbda24f05850c43c5dbbfed",
-      "bytes": 1523
     },
     {
       "path": "legacy/styles/39-fdTopluZamDonemStilV249.css",
@@ -675,16 +535,6 @@
       "path": "legacy/styles/41-fdAyarTasarimV225.css",
       "sha256": "98a2c54f177efdf8273606110515c516af680dfe5e28a1bfa66576a4c0e3c446",
       "bytes": 54
-    },
-    {
-      "path": "legacy/styles/42-fdTapuTasarimV226.css",
-      "sha256": "2df79aa96f0611df87df9f07f85ec4fb11f48331a234844d1d01d6aff5b8e434",
-      "bytes": 741
-    },
-    {
-      "path": "legacy/styles/43-fdUnifiedOutputStyleV227.css",
-      "sha256": "72b6b0301e0f81373a649b51ae01a6fc5256ab3dd92cc11ab9ed5e5fc67b3153",
-      "bytes": 5230
     },
     {
       "path": "legacy/styles/45-fdPriceRowOrderStyle.css",
