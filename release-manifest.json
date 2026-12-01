@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261130-s68-bdc90d4392b2",
+  "release": "fd-modular-20261201-s68-49bbd0a7bbce",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "6f1408ed5dbc2cfaa6a447d3cfcf2382af38612bc2d6dbc71cacea0f5f0cc1b3",
+      "sha256": "6698a04b67902c206ca1a4baf1f66919db183f3f1bf866d0b7ba8aee58af28cb",
       "bytes": 67998
     },
     {
