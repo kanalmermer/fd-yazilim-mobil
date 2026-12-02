@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261202-s68-47f9429a6174",
+  "release": "fd-modular-20261202-s68-924d3e1cc5ea",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "d6847c9cc932414c6d9119386429fe898a8344e3c391ee434983dc669e044d3e",
+      "sha256": "5e76f75b165db7168431fd861eba6fb25fd796819cf8b409f7a299a0adc95b43",
       "bytes": 70481
     },
     {
@@ -618,8 +618,8 @@
     },
     {
       "path": "modules/izin/module.js",
-      "sha256": "e72467538cf3743efe4eb7cbf0236058c3810a319237767cb299d9c5222bf9da",
-      "bytes": 122130
+      "sha256": "44409afcf5c2ed4bc9e9335f5b4d6f6c82441d9b96a5d9a0d446a7a82a13a29e",
+      "bytes": 122343
     },
     {
       "path": "modules/izin/style.css",
@@ -1238,8 +1238,8 @@
     },
     {
       "path": "shared/output/core.js",
-      "sha256": "327bd759d86e6a6eb77d8605a05256c3cc7b4a4d48c82f1b7a261e900ed2f160",
-      "bytes": 89490
+      "sha256": "c4d2093a5896d53818dae22dd0d8df0e5e8f69752d96c74a0408a5e1f7a9e936",
+      "bytes": 89565
     },
     {
       "path": "shared/output/pdf-and-filter.css",
