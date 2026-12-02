@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261202-s68-3afc869ee152",
+  "release": "fd-modular-20261202-s68-bb3280b1e8ff",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,8 +53,8 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "44948fb1edd4851e29d05a748843d2eca5039a3e8e601d82ee43bf42557aabfd",
-      "bytes": 67998
+      "sha256": "0634407447f4335d2a6614db41b9d3cfe3b357fd41e33d8bf92e84a56d22df2d",
+      "bytes": 70481
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -133,8 +133,8 @@
     },
     {
       "path": "core/module-loader.js",
-      "sha256": "f6e0627bbefe97ea6763c377d69b8d338fe9b10ef266664d972b97c98a05b99c",
-      "bytes": 18280
+      "sha256": "9bc1003eaabefb5f135ad3dfb84dc356c33e0e3e1c3abe33ebd81ebbeac62989",
+      "bytes": 18852
     },
     {
       "path": "core/navigation-runtime.js",
@@ -337,11 +337,6 @@
       "bytes": 16183
     },
     {
-      "path": "modules/aylikrapor/style.css",
-      "sha256": "7893b9e0d98bc53ba257914209fc47ef19b4d8fc05d2e05835cda2e730a01012",
-      "bytes": 97
-    },
-    {
       "path": "modules/aylikrapor/view.html",
       "sha256": "d6623505b7352358ccc4fbd0c5d81e4818ca843eb49f77976d849c00e92d19c3",
       "bytes": 90
@@ -352,11 +347,6 @@
       "bytes": 4035
     },
     {
-      "path": "modules/belgehazirla/style.css",
-      "sha256": "80b1b93391989e3cf6a08321d68c345d271741145aaede40574ab48c1f279e88",
-      "bytes": 69
-    },
-    {
       "path": "modules/belgehazirla/view.html",
       "sha256": "3fa1f34becde7a14dedf87e32d0121b2a3c6b591815f5024a19110ecbf84d255",
       "bytes": 77
@@ -365,11 +355,6 @@
       "path": "modules/belgepdf/module.js",
       "sha256": "a0b18919ef0d4061190d181bc00dc25e814b5b93ed9e21329d6097ef82c44001",
       "bytes": 5603
-    },
-    {
-      "path": "modules/belgepdf/style.css",
-      "sha256": "3c07cad154c55194e2bd02b2a68cc81d19581a8131bbf01a12ce8c589a148644",
-      "bytes": 72
     },
     {
       "path": "modules/belgepdf/view.html",
@@ -395,11 +380,6 @@
       "path": "modules/bildirimizni/module.js",
       "sha256": "7e921463d3e929801c4f88f0f2f9147db880796c5ac300fb7dbd60afd78fd56f",
       "bytes": 1812
-    },
-    {
-      "path": "modules/bildirimizni/style.css",
-      "sha256": "222626339204df8d441c04ba3f63e0ffd86268181366ddbe45051bd97cc353ce",
-      "bytes": 68
     },
     {
       "path": "modules/bildirimizni/view.html",
@@ -472,11 +452,6 @@
       "bytes": 16874
     },
     {
-      "path": "modules/dosyabaglantisi/style.css",
-      "sha256": "c3723f3e4e978e99a74909f96aa9ce4cc799c5269de10b30ec6a1b90a2c9db27",
-      "bytes": 58
-    },
-    {
       "path": "modules/dosyabaglantisi/view.html",
       "sha256": "e2b40e8000aed0ff7be82009a7e91987a27d9f8704e1ddfe3cfaa932cbec9431",
       "bytes": 99
@@ -487,11 +462,6 @@
       "bytes": 3488
     },
     {
-      "path": "modules/drivebelge/style.css",
-      "sha256": "1579d091db971978fbbf5af8fbe353c5a9d3d5130b8d5db95307890fc1c857e4",
-      "bytes": 75
-    },
-    {
       "path": "modules/drivebelge/view.html",
       "sha256": "98a76f36392f55ebd26813660e2ccfacbac8a8ec31287a4ff8c8b7ee7eee9bce",
       "bytes": 77
@@ -500,11 +470,6 @@
       "path": "modules/ekodeme/module.js",
       "sha256": "39f2f0b897684e9f6e7a7ab1dd594bd70efe9a4296c913446cb1bf2d981869fe",
       "bytes": 27203
-    },
-    {
-      "path": "modules/ekodeme/style.css",
-      "sha256": "aafdb7c80dbec262ba15b5ab98a568e723d90755efe395c9016a66d94526cd83",
-      "bytes": 137
     },
     {
       "path": "modules/ekodeme/view.html",
@@ -532,11 +497,6 @@
       "bytes": 2930
     },
     {
-      "path": "modules/excelcikti/style.css",
-      "sha256": "36dd881075f45dc9a4c1faa5470ac65e515d9879fc141daa8b1a809c7818b9fa",
-      "bytes": 70
-    },
-    {
       "path": "modules/excelcikti/view.html",
       "sha256": "357b8aefe3a8816904d73c0ed2c724d623419c5e83ea231a3499ae11c77e7cb9",
       "bytes": 82
@@ -547,11 +507,6 @@
       "bytes": 10985
     },
     {
-      "path": "modules/genelpdf/style.css",
-      "sha256": "03198b7184cdefd84f8db361a248fbf9f8d6dad9ba5e94f8e3e06acdbc98d8ad",
-      "bytes": 73
-    },
-    {
       "path": "modules/genelpdf/view.html",
       "sha256": "1a755062be43850a802abc82f38eb149b8f7f7c319a8676e9a3d97e580926ca2",
       "bytes": 72
@@ -560,11 +515,6 @@
       "path": "modules/gunlukhatirlatma/module.js",
       "sha256": "bd346b6383ff2891e4b3a752589284f8c89678262baa2233428036b0c28d0118",
       "bytes": 7786
-    },
-    {
-      "path": "modules/gunlukhatirlatma/style.css",
-      "sha256": "1d3b06b8eb9fe82d06c0e6d651c3f825b68ab90cf01e56fd63fffe9ea6881132",
-      "bytes": 73
     },
     {
       "path": "modules/gunlukhatirlatma/view.html",
@@ -592,11 +542,6 @@
       "bytes": 8651
     },
     {
-      "path": "modules/hareketaktar/style.css",
-      "sha256": "5ae1c1a063ca8ba42e8dceabb954b03dd90134fdf3557173a44ec940331902b6",
-      "bytes": 41
-    },
-    {
       "path": "modules/hareketaktar/view.html",
       "sha256": "b0d28a939dbfc3bc61d5ce16169ee2c1f40b00ffb72fead8fafb61a99b14398b",
       "bytes": 77
@@ -605,11 +550,6 @@
       "path": "modules/icra/module.js",
       "sha256": "568c4a034318cdb6b7c10d6e24357e3e02d9c310aa9e26c141972510779ad036",
       "bytes": 128674
-    },
-    {
-      "path": "modules/icra/style.css",
-      "sha256": "4726691411bf32d90c5e6a3951ab3d6d6d93672e9fbbedfcbca1ec10543b9189",
-      "bytes": 96
     },
     {
       "path": "modules/icra/view.html",
@@ -697,11 +637,6 @@
       "bytes": 2049
     },
     {
-      "path": "modules/kayithatirlatma/style.css",
-      "sha256": "4bc13c87bad6b7bd49f6fbc32951624de3b1168b4cf9db8e6b10acee8e732524",
-      "bytes": 75
-    },
-    {
       "path": "modules/kayithatirlatma/view.html",
       "sha256": "8219d5e16608b0fa97d19e3f570ff93219fdd4495e744fd74cbbd380ecbcd810",
       "bytes": 1404
@@ -725,11 +660,6 @@
       "path": "modules/kkd/module.js",
       "sha256": "31f01c800b4da9263bec8bd4ad56f8e15dfd2438de4f7891f4c0d1690866567f",
       "bytes": 25867
-    },
-    {
-      "path": "modules/kkd/style.css",
-      "sha256": "9daf5f0276e04944088c1a4dfd5de80914c0c6034e6fbcf218879f2ef8378066",
-      "bytes": 174
     },
     {
       "path": "modules/kkd/view.html",
@@ -772,11 +702,6 @@
       "bytes": 3582
     },
     {
-      "path": "modules/manuelduzeltme/style.css",
-      "sha256": "221e5e8c8e304be4eb9fb80759bd25c2c3710c3bc848045d1f05b614b6a9a33a",
-      "bytes": 72
-    },
-    {
       "path": "modules/manuelduzeltme/view.html",
       "sha256": "5a6135d03790263f05b38d07aed032ca097f5939eea1f62f649d25a73641973a",
       "bytes": 1777
@@ -785,11 +710,6 @@
       "path": "modules/mesaiaktar/module.js",
       "sha256": "1695dafacc67a409054d1fd1c41998d2065790ba2df180160d59dacfa7e31ca3",
       "bytes": 6607
-    },
-    {
-      "path": "modules/mesaiaktar/style.css",
-      "sha256": "f1ebb068f46e4c9de297ee6d561c2dfa321e4d8a7fa44a0733c3f9b407dd8b8f",
-      "bytes": 67
     },
     {
       "path": "modules/mesaiaktar/view.html",
@@ -802,11 +722,6 @@
       "bytes": 3330
     },
     {
-      "path": "modules/pdfonizleme/style.css",
-      "sha256": "0af9e64bfd488939346daaabdc480d06b5d99b0a62a8d6e73bc196f72a706aa2",
-      "bytes": 75
-    },
-    {
       "path": "modules/pdfonizleme/view.html",
       "sha256": "21c16335cc09fed0da0203d15460a4c1b19add34e64033245ef2a8238cb8479d",
       "bytes": 424
@@ -815,11 +730,6 @@
       "path": "modules/personelaktar/module.js",
       "sha256": "7fe656f2f5118eee81c6f6f8650446a8b0e854cca49613897aa87c12531ab6f7",
       "bytes": 21285
-    },
-    {
-      "path": "modules/personelaktar/style.css",
-      "sha256": "f06e1e02fe06afae4372314ab8cf7ff05d5a601bf76732a8ab2cfd2bd5321f38",
-      "bytes": 90
     },
     {
       "path": "modules/personelaktar/view.html",
@@ -937,11 +847,6 @@
       "bytes": 6014
     },
     {
-      "path": "modules/prim/style.css",
-      "sha256": "399ae6972faa25784d121e0c40d90d9565dd977ad76c7f8b64b51b33571abff1",
-      "bytes": 103
-    },
-    {
       "path": "modules/prim/view.html",
       "sha256": "f4a55101980d6c6d9d5ae940f8ae68bd4972318479d116e4f51362d5649a8758",
       "bytes": 2405
@@ -965,11 +870,6 @@
       "path": "modules/saatkarsilastirma/module.js",
       "sha256": "2d6293c83338fcdb4262b706575a4e4dec149dbcd9656bc06879cf08849975e8",
       "bytes": 5917
-    },
-    {
-      "path": "modules/saatkarsilastirma/style.css",
-      "sha256": "391d178715a7051008c2c9f8d014f4c0bc53eaeac3f868cfb9e0b2504d6547c8",
-      "bytes": 64
     },
     {
       "path": "modules/saatkarsilastirma/view.html",
@@ -1012,11 +912,6 @@
       "bytes": 11928
     },
     {
-      "path": "modules/tablogoruntu/style.css",
-      "sha256": "59453bbd2b16c305cae9ea275eedee810c13beeaffb6fc9aa194c054ad4360f7",
-      "bytes": 78
-    },
-    {
       "path": "modules/tablogoruntu/view.html",
       "sha256": "6727738d861b2d76c842be8f4aa32b620c2eaf5f55b6f7711b68b025dabc437e",
       "bytes": 73
@@ -1040,11 +935,6 @@
       "path": "modules/topluplan/module.js",
       "sha256": "4169d103b5b2171e6d845c26b261c5b3476534780420b1ce0bd0bb4a1b82df85",
       "bytes": 5400
-    },
-    {
-      "path": "modules/topluplan/style.css",
-      "sha256": "df0e1b3c07d3055ae346d904e98182a28faeadd76daa6f9e61ee4656c26ba05d",
-      "bytes": 75
     },
     {
       "path": "modules/topluplan/view.html",
@@ -1102,11 +992,6 @@
       "bytes": 9090
     },
     {
-      "path": "modules/vardiyaatama/style.css",
-      "sha256": "269a23a6fea8105649caddca1c5a90dd33ae60751ea59dc74ced1960cabfff08",
-      "bytes": 50
-    },
-    {
       "path": "modules/vardiyaatama/view.html",
       "sha256": "d5de1afb2f11871cb5836be51f7579226c3c89e18f037eb5273c3bdbdfd42b50",
       "bytes": 106
@@ -1147,11 +1032,6 @@
       "bytes": 10038
     },
     {
-      "path": "modules/wordbelge/style.css",
-      "sha256": "3e36cf255fc246bf0e908120e645cebd92b86898600871cbb30658d8add85380",
-      "bytes": 69
-    },
-    {
       "path": "modules/wordbelge/view.html",
       "sha256": "0685635a8d34a6f91bfc73b312c08ee3908e5ce5aab54a71d5ad12c9ff4c6d8e",
       "bytes": 76
@@ -1160,11 +1040,6 @@
       "path": "modules/wordonizleme/module.js",
       "sha256": "489072c684452ef3cc1ea3c52c168a1b8f463295a3c81b057e54ce8fc48df126",
       "bytes": 3602
-    },
-    {
-      "path": "modules/wordonizleme/style.css",
-      "sha256": "b37a047bb1e8ad88709682581899c1ae20f93df03eb6bc89700bf5c1ddf91182",
-      "bytes": 70
     },
     {
       "path": "modules/wordonizleme/view.html",
