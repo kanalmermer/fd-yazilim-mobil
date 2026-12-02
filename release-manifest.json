@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261202-s68-be1de5eaee2b",
+  "release": "fd-modular-20261202-s68-47f9429a6174",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -53,7 +53,7 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "488b4b4494c6d75ed153d9d64e782d2f8e7e7d837faf7add96a47618a16e5f1c",
+      "sha256": "d6847c9cc932414c6d9119386429fe898a8344e3c391ee434983dc669e044d3e",
       "bytes": 70481
     },
     {
@@ -618,18 +618,18 @@
     },
     {
       "path": "modules/izin/module.js",
-      "sha256": "59baf0b988c0ea28ba7b49cc7d69a9ebf4ed4bbbe818f70c7c584d5c4054155d",
-      "bytes": 107832
+      "sha256": "e72467538cf3743efe4eb7cbf0236058c3810a319237767cb299d9c5222bf9da",
+      "bytes": 122130
     },
     {
       "path": "modules/izin/style.css",
-      "sha256": "0ab940b0cd7f851ea8bc9bf71537cb29b04eacc71004795b573e0f2bd376276f",
-      "bytes": 6568
+      "sha256": "9c402f5eb20e81475171e68b1de575667aff2804b73362dd0e7984559cb603ef",
+      "bytes": 9415
     },
     {
       "path": "modules/izin/view.html",
-      "sha256": "5bf3c29620dfb2aae89e5bfda6a5c127e51bfaa708add9a6551ea4918f7b54bd",
-      "bytes": 22482
+      "sha256": "8d7f5c4ebd9c1dcd83d9277a39034215b64958d533a8d9aa5e26f573cb843f26",
+      "bytes": 24989
     },
     {
       "path": "modules/kayithatirlatma/module.js",
