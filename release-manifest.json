@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261205-s68-19dd6ffe036e",
+  "release": "fd-modular-20261205-s68-94c09e724677",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "0b25208ad8042920f4895e1bafcb77c3a20f641c0d2d079645e82ef3ac9bd888",
+      "sha256": "53cf12fed50931d35368b1097b5d1e0d8583c3db18deb23c371162710e226a41",
       "bytes": 92327,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sourceRelease": "fd-modular-20261205-s68-94c09e724677"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -939,9 +939,9 @@
     },
     {
       "path": "modules/personelform/module.js",
-      "sha256": "787170446a7fe0217321d659efe4cce37701aa066dbee6116be4c1c091b64a32",
-      "bytes": 59699,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sha256": "01be4b8771cef35b387fcd2fe1b49c81f55c6da309b245b3dae06f13d3e26a42",
+      "bytes": 59766,
+      "sourceRelease": "fd-modular-20261205-s68-94c09e724677"
     },
     {
       "path": "modules/personelform/style.css",
