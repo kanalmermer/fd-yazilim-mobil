@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261203-s68-74199f3fa6fd",
+  "release": "fd-modular-20261205-s68-19dd6ffe036e",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "e1b0e5d0d1c804d110cc2faa42ea61e94aa29ac9f9d2346a51b42c35fee8f491",
+      "sha256": "0b25208ad8042920f4895e1bafcb77c3a20f641c0d2d079645e82ef3ac9bd888",
       "bytes": 92327,
-      "sourceRelease": "fd-modular-20261203-s68-74199f3fa6fd"
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -939,9 +939,9 @@
     },
     {
       "path": "modules/personelform/module.js",
-      "sha256": "175f9f3191033e431ec8fe8e9cab0282ea68fba95a7fd9c127177254425e0a10",
-      "bytes": 54910,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "787170446a7fe0217321d659efe4cce37701aa066dbee6116be4c1c091b64a32",
+      "bytes": 59699,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "modules/personelform/style.css",
@@ -1131,9 +1131,9 @@
     },
     {
       "path": "modules/toplusaat/module.js",
-      "sha256": "60b44434c80df4f210e37b947e8127b437019cbd491e7500b20d5eb71ff94887",
-      "bytes": 25331,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "41f1b0e1a6d1353461b29972f6d929999248102bac1b108cea01a1e0588225f6",
+      "bytes": 25129,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "modules/toplusaat/style.css",
@@ -1341,9 +1341,9 @@
     },
     {
       "path": "shared/attendance-summary-data.js",
-      "sha256": "3e7d6e43e459106679c682925df69cc1fcb7b1b2d83ea141be60990810e4cba4",
-      "bytes": 21304,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d104173b6b8d3409b0f0afa1a47bbe2342d0f5217796a02b9a5c29a7664030f6",
+      "bytes": 21394,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/attendance-summary-output.js",
@@ -1365,9 +1365,9 @@
     },
     {
       "path": "shared/bonus-data.js",
-      "sha256": "5476a358bfe7e4b888de3b482c74411196d8394cced73b8163ebe0599abbceaa",
-      "bytes": 7967,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "7977bc80819bd65a9ee593927266209a2f86d9d4e07863a34ed85c9c6c49c8ac",
+      "bytes": 8183,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/cks-data.js",
@@ -1377,9 +1377,9 @@
     },
     {
       "path": "shared/company-branches.js",
-      "sha256": "b5a6f4288db7919bcd350653577d8dfc7cfe06aca1b659db34b15a2152461385",
-      "bytes": 3650,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "e76e998c743fa4309db01ee065ca25a3bd39e726831c70e0602bb14480b63362",
+      "bytes": 5271,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/company-tools-home.css",
@@ -1539,9 +1539,9 @@
     },
     {
       "path": "shared/payroll-matrix.js",
-      "sha256": "854254e7cfd3d96db4c14cf490578f9dcd3f0b0d22eba3597be755d3f16c054a",
-      "bytes": 28730,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d3722fbb5d656cc6a4791d439154a3bfec87ade42da452b70cad0f612adb3348",
+      "bytes": 28615,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/payroll-overtime.js",
@@ -1563,9 +1563,9 @@
     },
     {
       "path": "shared/personnel-fast.js",
-      "sha256": "425788be3a511e42e9414fdc44d0a5f9f862e8854ec6fb2d32908f599cdac586",
-      "bytes": 17483,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d72a3ab06ea06ba98c7392865adc040d8ed2d423a3d85747b7dcfc6fa24b35a9",
+      "bytes": 17371,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/personnel-photo.css",
@@ -1581,9 +1581,9 @@
     },
     {
       "path": "shared/personnel-runtime.js",
-      "sha256": "d2f29d07d3172bc0008ccb4d683ad1581f28f24f10b6b76bcb0aa42cad49b483",
-      "bytes": 231548,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "cd3dbf85f90a47bac316263b2f33c8ec3c8871beb2dff960dc1b82abbb97b58d",
+      "bytes": 231558,
+      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
     },
     {
       "path": "shared/personnel-templates/catalog.js",
