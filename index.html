@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261207-s68-61b6db9f93fa/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261207-s68-61b6db9f93fa">
-<script src="./releases/fd-modular-20261207-s68-61b6db9f93fa/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261207-s68-2deda8ccc7b5/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261207-s68-2deda8ccc7b5">
+<script src="./releases/fd-modular-20261207-s68-2deda8ccc7b5/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -627,7 +627,7 @@
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-holiday-color.css">
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-workspace.js"></script>
 <script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/bonus-data.js"></script>
-<script src="./releases/fd-modular-20261207-s68-61b6db9f93fa/shared/payroll-matrix.js"></script>
+<script src="./releases/fd-modular-20261207-s68-2deda8ccc7b5/shared/payroll-matrix.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/payroll-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-overtime.js"></script>
 <script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/attendance-summary-data.js"></script>
@@ -716,7 +716,7 @@
 
 
 <link rel="stylesheet" id="fdBordroBelgeleriV184Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-templates/payroll-document.css">
-<script id="fdBordroBelgeleriV184" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-templates/payroll-document-entrypoints.js"></script>
+<script id="fdBordroBelgeleriV184" src="./releases/fd-modular-20261207-s68-2deda8ccc7b5/shared/personnel-templates/payroll-document-entrypoints.js"></script>
 
 <script id="fdBildirimSistemi" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notifications/delivery-and-acknowledgement.js"></script>
 
@@ -772,6 +772,7 @@
 <div id="bordroBelgeleriModal" data-fd-module-placeholder="bordro" style="display:none"></div>
 <div id="bordroBelgeOnizleme" data-fd-module-placeholder="bordro" style="display:none"></div>
 <div id="bordroMaasKarsilastirmaModal" data-fd-module-placeholder="bordro" style="display:none"></div>
+<div id="bordroPuantajKarsilastirmaModal" data-fd-module-placeholder="bordro" style="display:none"></div>
 </body>
 <link rel="stylesheet" id="magicpassDurumSutunuKesinHiza" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/magicpassDurumSutunuKesinHiza.css">
 
@@ -861,14 +862,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v493';
+      const anahtar='fd-pwa-yenileme-v494';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=493',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=494',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });
