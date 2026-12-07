@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261207-s68-b3dcd576cfe5",
+  "release": "fd-modular-20261207-s68-127fcedfbe66",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "d47b25f58832e74ee16d632f0fb7d9c4d06d849787a9dde453944b1aa547aa92",
-      "bytes": 92394,
-      "sourceRelease": "fd-modular-20261207-s68-b3dcd576cfe5"
+      "sha256": "664b9d752913607c515333b97af2f8a9344ba9bab8fc03a67146b3c35e422adf",
+      "bytes": 92395,
+      "sourceRelease": "fd-modular-20261207-s68-127fcedfbe66"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -465,21 +465,21 @@
     },
     {
       "path": "modules/bordro/module.js",
-      "sha256": "ea4b6ddbc9c36ca2ab76f1559ffda72704fac1f6a2d8964c425fa298d849a40a",
-      "bytes": 77856,
-      "sourceRelease": "fd-modular-20261207-s68-b3dcd576cfe5"
+      "sha256": "d92d6d82ead54acca8dd14fe060ccec3907dfe629b9fe274df7c07e273abe0d9",
+      "bytes": 82606,
+      "sourceRelease": "fd-modular-20261207-s68-127fcedfbe66"
     },
     {
       "path": "modules/bordro/style.css",
-      "sha256": "1b8b49d050ab9ac5df81983ae79a658a4b0d666b39bfb2de4fa5836a1d39ff55",
-      "bytes": 7219,
-      "sourceRelease": "fd-modular-20261207-s68-2deda8ccc7b5"
+      "sha256": "cfd072b4185bb94391f1521ced85abd47e14899330240e3a4d8b8bdd4bdb124a",
+      "bytes": 11940,
+      "sourceRelease": "fd-modular-20261207-s68-127fcedfbe66"
     },
     {
       "path": "modules/bordro/view.html",
-      "sha256": "7566eb3bd01de6052f71b6a24c1a637f7cd923b9bb747b383164f96015c47058",
-      "bytes": 4451,
-      "sourceRelease": "fd-modular-20261207-s68-2deda8ccc7b5"
+      "sha256": "755b1f15a87bbe320c170e41813aca55d4d36daf39467c31e6b8e331a7228e72",
+      "bytes": 4360,
+      "sourceRelease": "fd-modular-20261207-s68-127fcedfbe66"
     },
     {
       "path": "modules/cikisuyari/module.js",
