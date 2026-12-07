@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261207-s68-2deda8ccc7b5",
+  "release": "fd-modular-20261207-s68-b3dcd576cfe5",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "14f8b89c665448612b417f714ba079226756ae088709a6cd6d318a60c69c5660",
+      "sha256": "d47b25f58832e74ee16d632f0fb7d9c4d06d849787a9dde453944b1aa547aa92",
       "bytes": 92394,
-      "sourceRelease": "fd-modular-20261207-s68-2deda8ccc7b5"
+      "sourceRelease": "fd-modular-20261207-s68-b3dcd576cfe5"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -465,9 +465,9 @@
     },
     {
       "path": "modules/bordro/module.js",
-      "sha256": "78c27ea9dc7d5906f2077be27b1353b7c2b90a919437955fd432be85b5e5a638",
-      "bytes": 76096,
-      "sourceRelease": "fd-modular-20261207-s68-2deda8ccc7b5"
+      "sha256": "ea4b6ddbc9c36ca2ab76f1559ffda72704fac1f6a2d8964c425fa298d849a40a",
+      "bytes": 77856,
+      "sourceRelease": "fd-modular-20261207-s68-b3dcd576cfe5"
     },
     {
       "path": "modules/bordro/style.css",
