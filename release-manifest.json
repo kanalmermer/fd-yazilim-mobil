@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261207-s68-5f44c324fa64",
+  "release": "fd-modular-20261207-s68-2736963fcce0",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "036bdb0e16062498f962c1f816b7105b0ddbf45104fa40460d2da6a5748cb148",
+      "sha256": "4c16020f5b94edd8ac6b9dff29241fe7649691abda83b4e1583c6ccd6311473b",
       "bytes": 92327,
-      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
+      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -363,15 +363,15 @@
     },
     {
       "path": "modules/avans/module.js",
-      "sha256": "ae9f88581dd8f83a48749ab38b40ffb7841f575cd45579fc15f1107c5bc666ae",
-      "bytes": 57135,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "b871b746d6f75bfe14e7c505c2cf83bbd8e0eb68866697102838cdb1f3c9309a",
+      "bytes": 57378,
+      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
     },
     {
       "path": "modules/avans/style.css",
-      "sha256": "218cece0a2f99ea95e50b2413d3e425c169367f8fe5e731e8cd7607de5efdb51",
-      "bytes": 7204,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "17f92e62b3fe4efea8e8c77a25e31c9ab7465f6e3f1c94f387af462e6419b96a",
+      "bytes": 7406,
+      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
     },
     {
       "path": "modules/avans/view.html",
@@ -1281,9 +1281,9 @@
     },
     {
       "path": "shared/advance-postponement.js",
-      "sha256": "877247bd043cd231a1492dd6855fc43bf7e3838af46f1039578724f87f44bc00",
-      "bytes": 10056,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "9a825e8d8b025b59f762f2880c1594b9d3f376391be2c5aafbfa067126503486",
+      "bytes": 13304,
+      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
     },
     {
       "path": "shared/asset-people-data.js",
