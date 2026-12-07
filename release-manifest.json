@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261205-s68-94c09e724677",
+  "release": "fd-modular-20261207-s68-5f44c324fa64",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "53cf12fed50931d35368b1097b5d1e0d8583c3db18deb23c371162710e226a41",
+      "sha256": "036bdb0e16062498f962c1f816b7105b0ddbf45104fa40460d2da6a5748cb148",
       "bytes": 92327,
-      "sourceRelease": "fd-modular-20261205-s68-94c09e724677"
+      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -99,9 +99,9 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "d8ded3c0b3b9e9d1a22f00d1313a0e419d9ac6d42ec688af96afc7a5a2ee6299",
-      "bytes": 67018,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "ea4ea6f375484e23588cbc3afabe493281fa4099322cf857f1ed22aa9b754148",
+      "bytes": 68272,
+      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
     },
     {
       "path": "core/document-entrypoints.js",
@@ -1023,9 +1023,9 @@
     },
     {
       "path": "modules/puantaj/module.js",
-      "sha256": "1a9e07fb0709fcc5db0e6bf44a247a517c7fe6182d0af64f48ede3c89162b9be",
-      "bytes": 6951,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "78fd5ba1fefb615256470e061a1de4cb2cfdfdce1670c6e7a95612853f45fe9f",
+      "bytes": 7237,
+      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
     },
     {
       "path": "modules/puantaj/style.css",
@@ -1131,9 +1131,9 @@
     },
     {
       "path": "modules/toplusaat/module.js",
-      "sha256": "41f1b0e1a6d1353461b29972f6d929999248102bac1b108cea01a1e0588225f6",
-      "bytes": 25129,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sha256": "49ef80449c2688edd7a081d66ba3647144c5ecc9b5379f995d1cf6f5e595ff9a",
+      "bytes": 28305,
+      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
     },
     {
       "path": "modules/toplusaat/style.css",
@@ -1581,9 +1581,9 @@
     },
     {
       "path": "shared/personnel-runtime.js",
-      "sha256": "cd3dbf85f90a47bac316263b2f33c8ec3c8871beb2dff960dc1b82abbb97b58d",
-      "bytes": 231558,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sha256": "2ac2df82296436a3ba40c1d45f296e0e1857b479536fb01bbfe8e939097ab28e",
+      "bytes": 231984,
+      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
     },
     {
       "path": "shared/personnel-templates/catalog.js",
