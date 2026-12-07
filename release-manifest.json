@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261207-s68-2736963fcce0",
+  "release": "fd-modular-20261207-s68-126b0d544afb",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "4c16020f5b94edd8ac6b9dff29241fe7649691abda83b4e1583c6ccd6311473b",
+      "sha256": "de755dbfaa95c74d87f0fe089511559c46944ae9357c7a9ebc1037d8c9046922",
       "bytes": 92327,
-      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
+      "sourceRelease": "fd-modular-20261207-s68-126b0d544afb"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1521,9 +1521,9 @@
     },
     {
       "path": "shared/page-layout.css",
-      "sha256": "793fe04a05efaa30da151a44179e8dd8d0262fa80f9079c48868cc84a28a7dce",
-      "bytes": 4476,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "1912fb2912fe043996de0ed447863983c381273524664b41ffff9e13c497beec",
+      "bytes": 4868,
+      "sourceRelease": "fd-modular-20261207-s68-126b0d544afb"
     },
     {
       "path": "shared/page-loading.js",
@@ -1539,9 +1539,9 @@
     },
     {
       "path": "shared/payroll-matrix.js",
-      "sha256": "d3722fbb5d656cc6a4791d439154a3bfec87ade42da452b70cad0f612adb3348",
-      "bytes": 28615,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sha256": "b8fd67ba90ab85f408baad563e7ab55a96abc7286c492d5a3aee8f995a763f8a",
+      "bytes": 35276,
+      "sourceRelease": "fd-modular-20261207-s68-126b0d544afb"
     },
     {
       "path": "shared/payroll-overtime.js",

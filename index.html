@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261207-s68-2736963fcce0/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261207-s68-2736963fcce0">
-<script src="./releases/fd-modular-20261207-s68-2736963fcce0/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261207-s68-126b0d544afb/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261207-s68-126b0d544afb">
+<script src="./releases/fd-modular-20261207-s68-126b0d544afb/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -627,7 +627,7 @@
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-holiday-color.css">
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-workspace.js"></script>
 <script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/bonus-data.js"></script>
-<script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/payroll-matrix.js"></script>
+<script src="./releases/fd-modular-20261207-s68-126b0d544afb/shared/payroll-matrix.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/payroll-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-overtime.js"></script>
 <script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/attendance-summary-data.js"></script>
@@ -831,7 +831,7 @@
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-fast.js"></script>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-queue-ui.css">
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-summary.css">
-<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/page-layout.css">
+<link rel="stylesheet" href="./releases/fd-modular-20261207-s68-126b0d544afb/shared/page-layout.css">
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/list-pagination.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/page-loading.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/vehicle-pages.js"></script>
@@ -861,14 +861,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v491';
+      const anahtar='fd-pwa-yenileme-v492';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=491',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=492',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });
