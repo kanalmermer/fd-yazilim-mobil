@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261209-s68-a05c35037f8e",
+  "release": "fd-modular-20261209-s68-9666875eb500",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "16956f276f0cd9a6c8f42886a262618a1784a93aa74c8a430299688e94e503e4",
+      "sha256": "9f34e05a8f5f593b0412c8ea0026f2d5fd4109c1943c17f35546495d031add0d",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
+      "sourceRelease": "fd-modular-20261209-s68-9666875eb500"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -99,9 +99,9 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "b24095d5c1c16bb8829b3b6deab19f87a2b168fd1f779e62a835144ac125585d",
-      "bytes": 70984,
-      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
+      "sha256": "f1435ff2d0b4e35f003475a84f560a9847a9409a7e3c4eee5224949b96427c9e",
+      "bytes": 74602,
+      "sourceRelease": "fd-modular-20261209-s68-9666875eb500"
     },
     {
       "path": "core/document-entrypoints.js",
