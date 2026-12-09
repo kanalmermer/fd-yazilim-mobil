@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261207-s68-127fcedfbe66",
+  "release": "fd-modular-20261209-s68-e806c82e58f2",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "664b9d752913607c515333b97af2f8a9344ba9bab8fc03a67146b3c35e422adf",
+      "sha256": "4488eef9e5d606767029937cc5f672b1bbcf563f1c00aaab59d4aa4a18cf6998",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261207-s68-127fcedfbe66"
+      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1101,21 +1101,21 @@
     },
     {
       "path": "modules/tapu/module.js",
-      "sha256": "a433ae5f57f7cb5abb6775319ff4f7f52865d765298a5a69ff6c77ea99e47ef0",
-      "bytes": 33961,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "9c96ab2e50b181b9acdb1ea41cb62302a7f2fc2608362c5085ed2d125f624da3",
+      "bytes": 33906,
+      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
     },
     {
       "path": "modules/tapu/style.css",
-      "sha256": "4e22eae7b9dae99929f81a8149370a26881882755e3375d453a26ffa7458f00f",
-      "bytes": 9550,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "83429c8523026d47c4bdd5a6b9440ce912a4ce2f51b41d3d94cfd4b9e4756a71",
+      "bytes": 9790,
+      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
     },
     {
       "path": "modules/tapu/view.html",
-      "sha256": "64248520379177420c94c36409293c0d2252ec745be1d2af11d3b1f9d0d160b1",
-      "bytes": 7438,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "bf94f9a649e553096afb240df0f4d1f1cadac6def66461708ff080d829590f2e",
+      "bytes": 7608,
+      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
     },
     {
       "path": "modules/topluplan/module.js",
