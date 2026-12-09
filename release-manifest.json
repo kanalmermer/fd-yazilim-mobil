@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261209-s68-1c5b8e96b2ed",
+  "release": "fd-modular-20261209-s68-a05c35037f8e",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "6fa1d19488e578cb555d4471558c06ca9c8d8d1abafeee23e7c0a66138269459",
+      "sha256": "16956f276f0cd9a6c8f42886a262618a1784a93aa74c8a430299688e94e503e4",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261209-s68-1c5b8e96b2ed"
+      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -99,9 +99,9 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "ea4ea6f375484e23588cbc3afabe493281fa4099322cf857f1ed22aa9b754148",
-      "bytes": 68272,
-      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
+      "sha256": "b24095d5c1c16bb8829b3b6deab19f87a2b168fd1f779e62a835144ac125585d",
+      "bytes": 70984,
+      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
     },
     {
       "path": "core/document-entrypoints.js",
@@ -1311,9 +1311,9 @@
     },
     {
       "path": "shared/attendance-fast.js",
-      "sha256": "deecc3e273d9504c0e96100ffcd1ebb3a160ea99b5893050c5493e4337cffb8f",
-      "bytes": 32953,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "f3ec63171d39e8a6b54e504937bfcd9f0bf9e66b7a93c273c0bdaa7266162cb5",
+      "bytes": 32982,
+      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
     },
     {
       "path": "shared/attendance-holiday-shift-label.css",
@@ -1443,9 +1443,9 @@
     },
     {
       "path": "shared/isg-session-integration.js",
-      "sha256": "807ff88cf4b6bb3c65523701ae29806dd0386f9f9caeeb82a946a7443aa49438",
-      "bytes": 22479,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "2f51a6ee0cbe0694be6f2255acac1eb13b4976a896082aedd3977d7f63176559",
+      "bytes": 22531,
+      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
     },
     {
       "path": "shared/leave-dashboard.js",
