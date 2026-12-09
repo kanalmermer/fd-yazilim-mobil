@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261209-s68-e806c82e58f2",
+  "release": "fd-modular-20261209-s68-1c5b8e96b2ed",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "4488eef9e5d606767029937cc5f672b1bbcf563f1c00aaab59d4aa4a18cf6998",
+      "sha256": "6fa1d19488e578cb555d4471558c06ca9c8d8d1abafeee23e7c0a66138269459",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
+      "sourceRelease": "fd-modular-20261209-s68-1c5b8e96b2ed"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1101,9 +1101,9 @@
     },
     {
       "path": "modules/tapu/module.js",
-      "sha256": "9c96ab2e50b181b9acdb1ea41cb62302a7f2fc2608362c5085ed2d125f624da3",
-      "bytes": 33906,
-      "sourceRelease": "fd-modular-20261209-s68-e806c82e58f2"
+      "sha256": "0639db016aa74929ee32510ccda4725f999713b490ddd66469d1c673d04b3b4f",
+      "bytes": 36923,
+      "sourceRelease": "fd-modular-20261209-s68-1c5b8e96b2ed"
     },
     {
       "path": "modules/tapu/style.css",
