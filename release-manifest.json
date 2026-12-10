@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261210-s68-16c4daa94ace",
+  "release": "fd-modular-20261210-s68-9d85f5208e02",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "112130e4268f0be2043c243c029b8ff1dd38639b04782a1118beea283f54ab85",
+      "sha256": "a8657020585aee476c0274ad288e61c770eea6cfb31aeb56751e2fe66c3d8b22",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261210-s68-16c4daa94ace"
+      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -819,21 +819,21 @@
     },
     {
       "path": "modules/kurgecmisi/module.js",
-      "sha256": "01720f4a0760467c74b305d90886109d8a239a055ebaa518178b3df4de364a96",
-      "bytes": 2892,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "9bcbea189db8dd6c8fad0a102e073d1bf2a5c0f39ca84f121eeaeeb994a2c3ac",
+      "bytes": 6031,
+      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
     },
     {
       "path": "modules/kurgecmisi/style.css",
-      "sha256": "ba22fa2c627e60f63e8ed392d04c5f9d024af8b224de12f05397939765bc3feb",
-      "bytes": 2252,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "ea314b04af683df28e5bd7e0ca88955193d1ecf69eef2ad858a1c05b41d35dfd",
+      "bytes": 2618,
+      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
     },
     {
       "path": "modules/kurgecmisi/view.html",
-      "sha256": "19c7870c08d43cc3f4a1bb659ac7ee62705dfe294a20fe2328715b43b8fdae7f",
-      "bytes": 1138,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "6a178887fe48e220d8db01a8e300a4bf609864c8b495c17970b1055a86b851f5",
+      "bytes": 2618,
+      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
     },
     {
       "path": "modules/manuelduzeltme/module.js",
@@ -1413,9 +1413,9 @@
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "3319717c0d61225e48143edc471e3ede8237609baea5ed1472bdbb25d9902892",
-      "bytes": 81599,
-      "sourceRelease": "fd-modular-20261210-s68-16c4daa94ace"
+      "sha256": "9923c97c91c9a671ebd06356321e0912ce168ef29c44067ac1ad60f58175def4",
+      "bytes": 82506,
+      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
     },
     {
       "path": "shared/enforcement-data.js",
