@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261210-s68-a7fc554c4f48/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261210-s68-a7fc554c4f48">
-<script src="./releases/fd-modular-20261210-s68-a7fc554c4f48/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261210-s68-a718d476774f/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261210-s68-a718d476774f">
+<script src="./releases/fd-modular-20261210-s68-a718d476774f/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -659,13 +659,13 @@
 <div id="modalTapuDetay" data-fd-module-placeholder="tapu" style="display:none"></div>
 <div id="modalTapuOnizleme" data-fd-module-placeholder="tapu" style="display:none"></div>
 
-<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/title-data.js"></script>
+<script src="./releases/fd-modular-20261210-s68-a718d476774f/shared/title-data.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/title-entrypoints.js"></script>
 <link rel="stylesheet" id="tapuCksStili" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/tapuCksStili.css">
 <div id="modalTapuCksGenel" data-fd-module-placeholder="cks" style="display:none"></div>
 <div id="modalTapuCksKayit" data-fd-module-placeholder="cks" style="display:none"></div>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/cks-data.js"></script>
-<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/title-cks-history.js"></script>
+<script src="./releases/fd-modular-20261210-s68-a718d476774f/shared/title-cks-history.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/cks-entrypoints.js"></script>
 
 <!-- TAPU TAKİP MODÜLÜ BİTİŞ -->
@@ -862,14 +862,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v503';
+      const anahtar='fd-pwa-yenileme-v504';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=503',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=504',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });
