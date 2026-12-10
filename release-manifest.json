@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261210-s68-9d85f5208e02",
+  "release": "fd-modular-20261210-s68-a7fc554c4f48",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "a8657020585aee476c0274ad288e61c770eea6cfb31aeb56751e2fe66c3d8b22",
+      "sha256": "8cb1bebfd50e634483c204c02111ed16c7fe40680b0d34a3726971f45d836a24",
       "bytes": 92395,
-      "sourceRelease": "fd-modular-20261210-s68-9d85f5208e02"
+      "sourceRelease": "fd-modular-20261210-s68-a7fc554c4f48"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -363,9 +363,9 @@
     },
     {
       "path": "modules/avans/module.js",
-      "sha256": "b871b746d6f75bfe14e7c505c2cf83bbd8e0eb68866697102838cdb1f3c9309a",
-      "bytes": 57378,
-      "sourceRelease": "fd-modular-20261207-s68-2736963fcce0"
+      "sha256": "5084025be31d1cfc9ffd99159ba929d8b10c76a84f4348fda4ae2b2366a0f334",
+      "bytes": 60218,
+      "sourceRelease": "fd-modular-20261210-s68-a7fc554c4f48"
     },
     {
       "path": "modules/avans/style.css",
@@ -375,9 +375,9 @@
     },
     {
       "path": "modules/avans/view.html",
-      "sha256": "2412a01f1427dfd37ebe518df172ee78e9d1385f06f64ee28600aec719c9b4e8",
-      "bytes": 10461,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "2d7b21d3f75df8d9b860290db2077e93debc3d0250520bd809aca6c0f79b41ef",
+      "bytes": 10547,
+      "sourceRelease": "fd-modular-20261210-s68-a7fc554c4f48"
     },
     {
       "path": "modules/ayarlar/module.js",
