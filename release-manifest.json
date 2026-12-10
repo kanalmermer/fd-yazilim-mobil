@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261210-s68-a718d476774f",
+  "release": "fd-modular-20261210-s68-18347fcf62e3",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "03caa11369130e4ca1cf3af8e4faf9c81272982d96e5794a463c623c2b72cb83",
+      "sha256": "ba3aaecb6e222bf8dfcec9fa3758798625ef4663dc0d7f7e96e05afd3092d8b6",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261210-s68-a718d476774f"
+      "sourceRelease": "fd-modular-20261210-s68-18347fcf62e3"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -501,15 +501,15 @@
     },
     {
       "path": "modules/cks/module.js",
-      "sha256": "54d84c0e472f5a461fcb62b1b5f3602ce3d03eef621095f60ea5293f48df0950",
-      "bytes": 119247,
-      "sourceRelease": "fd-modular-20261210-s68-a718d476774f"
+      "sha256": "985ddc6125fa3276d3bff3cceb67021a206e4310a7394690380e979c633707c1",
+      "bytes": 119740,
+      "sourceRelease": "fd-modular-20261210-s68-18347fcf62e3"
     },
     {
       "path": "modules/cks/style.css",
-      "sha256": "8db8b890b6ea9b9c6dba390b5ee71fc27e950c2aacb9bbac177eaa0cb51f707e",
-      "bytes": 21022,
-      "sourceRelease": "fd-modular-20261210-s68-a718d476774f"
+      "sha256": "8df07dd8c68def1400a95d8d4c99547b3923086dc2fd2889784bcd5ec885038c",
+      "bytes": 22392,
+      "sourceRelease": "fd-modular-20261210-s68-18347fcf62e3"
     },
     {
       "path": "modules/cks/view.html",
