@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FD YAZILIM | Akıllı Yazılım Çözümleri</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e30a17'/%3E%3Ccircle cx='27' cy='32' r='16' fill='white'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23e30a17'/%3E%3Cpolygon points='44,24 45.9,29.4 51.6,29.5 47,32.9 48.6,38.4 44,35.2 39.4,38.4 41,32.9 36.4,29.5 42.1,29.4' fill='white'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#e30a17">
+    <!-- PDF ve Excel Kütüphaneleri -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" data-fd-personnel-style-slot="00.css" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/base.css">
+
+
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/policy-badges.css">
+
+
+
+
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261211-s68-ddde429649fc/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261211-s68-ddde429649fc">
+<script src="./releases/fd-modular-20261211-s68-ddde429649fc/core/catalog.js"></script>
+<script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+</head>
+<body>
+
+<!-- GLOBAL LOADING OVERLAY -->
+<div id="globalOverlay">
+    <div class="big-spinner"></div>
+    <h3 id="overlayTitle">Lütfen Bekleyiniz...</h3>
+    <p id="overlaySub">Veriler E-Tablo'dan getiriliyor</p>
+    <div id="overlayProgress" class="overlay-progress"><div class="overlay-progress-track"><span id="overlayProgressFill"></span></div><strong id="overlayProgressText">0%</strong></div>
+</div>
+
+<!-- ÖZEL SAĞ TIKLAMA MENÜSÜ -->
+<div id="fdTopluZamModal" data-fd-module-placeholder="ucretguncelleme" style="display:none"></div>
+<div id="fdUcretGecmisiModal" data-fd-module-placeholder="ucretguncelleme" style="display:none"></div>
+<div id="customContextMenu" data-fd-module-placeholder="puantaj" style="display:none"></div>
+
+<!-- PRİM HAKKI MANUEL DÜZENLEME ONAYI -->
+<div id="modalPrimHakki" data-fd-module-placeholder="prim" style="display:none"></div>
+
+<!-- 1. GİRİŞ EKRANI -->
+<div id="loginScreen">
+    <div class="login-shell">
+        <section class="login-intro" aria-label="FD YAZILIM tanıtımı">
+            <div class="login-logo"><img class="fd-logo fd-logo-login" data-fd-logo alt="FD YAZILIM — Akıllı Yazılım Çözümleri"></div>
+            <div class="login-kicker">Kurumsal Yönetim Platformu</div>
+            <h1>İş süreçleriniz için daha akıllı bir merkez.</h1>
+            <p>Personelden sevkiyata, araçlardan belgelere kadar operasyonunuzu güvenli ve düzenli biçimde tek ekrandan yönetin.</p>
+            <div class="login-features">
+                <div class="login-feature"><span>✓</span> Tek merkezden yönetim</div>
+                <div class="login-feature"><span>✓</span> Güvenli bulut altyapısı</div>
+                <div class="login-feature"><span>✓</span> Hızlı raporlama</div>
+                <div class="login-feature"><span>✓</span> Kuruma özel yapı</div>
+            </div>
+        </section>
+        <div class="login-card">
+            <div class="login-card-brand"><img class="fd-logo fd-logo-mobile" data-fd-logo alt="FD YAZILIM — Akıllı Yazılım Çözümleri"></div>
+            <h2>Hoş geldiniz</h2>
+            <p>Devam etmek için hesap bilgilerinizle giriş yapın.</p>
+            <form class="auth-form" id="loginForm" autocomplete="on">
+                <div class="form-group">
+                    <label for="loginUser">Kullanıcı adı</label>
+                    <input type="text" id="loginUser" name="username" required autocomplete="username" placeholder="Kullanıcı adınızı girin">
+                </div>
+                <div class="form-group" id="loginCompanyGroup">
+                    <label for="loginCompany">Şirket</label>
+                    <select id="loginCompany">
+                        <option value="6f04d1b9-95c9-4504-95d0-3392163a8e96" selected>KANAL MERMER</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="loginPass">Şifre</label>
+                    <input type="password" id="loginPass" name="password" required autocomplete="current-password" placeholder="Şifrenizi girin">
+                </div>
+                <label class="remember-login" for="rememberLogin"><input type="checkbox" id="rememberLogin"> Kullanıcı adımı, şirketi ve şifremi hatırla</label>
+                <small class="login-password-note">Şifreniz uygulama koduna veya açık tarayıcı verisine yazılmaz; cihazınızın güvenli parola yöneticisinde saklanır.</small>
+                <button type="submit" id="btnLoginSubmit" class="btn-portal">Güvenli giriş yap</button>
+                <div id="loginAlert" class="alert-error" role="alert">Kullanıcı adı veya şifre hatalı!</div>
+            </form>
+            <button type="button" id="fdPwaYukleBtn" class="mobil-uygulama-link" style="width:100%;cursor:pointer">📱 Telefon Uygulamasını Yükle</button>
+            <div class="login-security">🔒 Güvenli kurumsal erişim</div>
+        </div>
+    </div>
+</div>
+
+<!-- TOP BAR -->
+<div id="portalTopbar" class="portal-topbar" style="display: none;">
+    <div class="portal-brand"><img class="fd-logo fd-logo-topbar" data-fd-logo alt="FD YAZILIM — Akıllı Yazılım Çözümleri"></div>
+    <div class="portal-user">
+        <span id="userBadgeSpan" class="badge badge-user">Kullanıcı</span>
+        <span id="activeCompanySpan" class="badge" style="display:none; background:#0f766e; color:#fff;"></span>
+        <span>👤 <strong id="activeUserSpan">Admin</strong></span>
+        <button id="fdBildirimIzinBtn" type="button" class="btn-push-permission" onclick="fdBildirimleriAc()" title="Bu telefonda bildirimleri aç">🔔 Bildirimleri Aç</button>
+        <button id="btnKendiSifre" class="btn-back-hub" style="display:inline-flex;" onclick="kendiSifreModaliniGoster()" title="Kendi &#351;ifrenizi de&#287;i&#351;tirin">&#128273; &#350;ifrem</button>
+        <button class="btn-logout" onclick="logout()">Çıkış Yap 🚪</button>
+    </div>
+</div>
+
+<!-- ACILAN MODULLER ICIN UYGULAMA SEKME CUBUGU -->
+<nav id="fdAppTabBar" class="fd-app-tabs" aria-label="Acik uygulama sekmeleri"><button type="button" class="fd-app-tab fd-app-tab-home active" data-fd-tab="home" onclick="fdUygulamaSekmesineGec('home')"><span class="fd-app-tab-icon" aria-hidden="true">&#8962;</span><span class="fd-app-tab-label">Ana Ekran</span></button><div id="fdAppTabList" style="display:contents"></div></nav>
+
+<!-- 2. UYGULAMA SEÇİM HUB'I -->
+<div id="appHub">
+    <div class="workspace-launcher">
+<button type="button" class="workspace-card" data-ana-menu-modul="alisfiyat" style="display:none" onclick="anaMenuModulunuAc('alisfiyat',event)"><span class="workspace-card-icon" aria-hidden="true">🧾</span><span><strong>Alış Fiyat Takibi</strong><small>Tedarikçi faturaları, ürün fiyat geçmişi ve rapor tercihleri</small></span><b>Modülü aç →</b></button>
+
+        <button type="button" class="workspace-card" onclick="openPersonnelWorkspace()">
+            <span class="workspace-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span><strong>Personel İşlemleri</strong><small>Personel kayıtları, izin takibi, puantaj ve prim</small></span>
+            <b>Çalışma alanını aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openAracTakipApp(event)">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#1d4ed8,#06b6d4);" aria-hidden="true">🚘</span>
+            <span><strong>Araç Takip</strong><small>Araç kartları, muayene, sigorta, kasko ve bakım geçmişi</small></span>
+            <b style="color:#0369a1;">Araçları aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openPoliceTakipApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#0f766e,#14b8a6);" aria-hidden="true">🛡️</span>
+            <span><strong>Poliçe Takip</strong><small>Araç, daire, işyeri ve diğer sigorta poliçelerini tek yerden yönetin</small></span>
+            <b style="color:#0f766e;">Poliçeleri aç →</b>
+        </button>        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openIrsaliyeTakipApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#7c3aed,#a855f7);" aria-hidden="true">🚚</span>
+            <span><strong>Taşıma İrsaliyesi Takip</strong><small>Haftalık irsaliye, firma ve faturalandırma takibi</small></span>
+            <b style="color:#7c3aed;">İrsaliyeleri aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openKiraTakipApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#7c2d12,#f59e0b);" aria-hidden="true">🏠</span>
+            <span><strong>Kira Takip</strong><small>Daireler, kiracılar, ödemeler, poliçeler ve sahip raporları</small></span>
+            <b style="color:#b45309;">Kira yönetimini aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openTapuTakipApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#065f46,#10b981);" aria-hidden="true">🏡</span>
+            <span><strong>Tapu Takip</strong><small>Taşınmaz, malik, hisse ve ada-parsel kayıtlarını yönetin</small></span>
+            <b style="color:#047857;">Tapuları aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" data-ana-menu-modul="evrak" style="display:none; margin-top:14px;" onclick="anaMenuModulunuAc('evrak',event)">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#4338ca,#8b5cf6);" aria-hidden="true">🗂️</span>
+            <span><strong>Evrak Takip</strong><small>Şirket belgeleri, kategoriler ve yıllara göre sürüm geçmişi</small></span>
+            <b style="color:#4338ca;">Evrak arşivini aç →</b>
+        </button>        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openIhracatApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#0f766e,#22c55e);" aria-hidden="true">🌍</span>
+            <span><strong>İhracat ve Yüklemeler</strong><small>Firma, çeki listesi, yükleme görselleri ve dış ticaret belgeleri</small></span>
+            <b style="color:#0f766e;">İhracat kayıtlarını aç →</b>
+        </button>
+        <button type="button" class="workspace-card company-admin-action" style="display:none; margin-top:14px;" onclick="openSirketApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#0f766e,#14b8a6);" aria-hidden="true">🏢</span>
+            <span><strong>Şirket ve Şube Yönetimi</strong><small>Şirket bilgileri, şubeler ve sorumlu kayıtları</small></span>
+            <b style="color:#0f766e;">Yönetimi aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openAdminModal()">
+            <span class="workspace-card-icon" style="background:#b91c1c;" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M12 15v2"/></svg></span>
+            <span><strong>Kullanıcı ve Yetki Yönetimi</strong><small>Kullanıcı hesaplarını ve kişiye özel erişimleri yönetin</small></span>
+            <b style="color:#b91c1c;">Yönetimi aç →</b>
+        </button>
+
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openAyarlarApp()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#475569,#0f172a);" aria-hidden="true">⚙️</span>
+            <span><strong>Ayarlar</strong><small>Prim, puantaj, izin, hatırlatma ve belge ayarları</small></span>
+            <b style="color:#334155;">Ayarları aç →</b>
+        </button>
+        <button type="button" class="workspace-card workspace-admin-action" style="display:none; margin-top:14px;" onclick="openWhatsappMesajlari()">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#16a34a,#0f766e);" aria-hidden="true">💬</span>
+            <span><strong>WhatsApp Mesajları</strong><small>Gelen mesajları görün; personele anlık veya planlı mesaj gönderin</small></span>
+            <b style="color:#15803d;">Mesajları aç →</b>
+        </button>
+        <button type="button" id="fdxWorkCenterCard" class="workspace-card workspace-admin-action" data-ana-menu-modul="isMerkezi" style="display:none; margin-top:14px;" onclick="anaMenuModulunuAc('isMerkezi',event)">
+            <span class="workspace-card-icon" style="background:linear-gradient(135deg,#0f766e,#06b6d4);" aria-hidden="true">🎯</span>
+            <span><strong>Denetim Merkezi</strong><small>Personel talepleri, dönem kapanışı ve ayrıntılı denetim izi</small></span>
+            <b style="color:#0f766e;">İşleri aç →</b>
+        </button>
+    </div>
+    <details id="adminSessionPanel" class="dashboard-panel admin-session-panel" ontoggle="localStorage.setItem('fdOturumPaneliAcik',this.open?'1':'0');if(this.open)kullaniciOturumPaneliniYukle(false)">
+        <summary class="dashboard-panel-head">
+            <div><h3>👥 Kullanıcılar ve Oturum Durumu</h3><span>Çevrimiçi ve çevrimdışı giriş yapan kullanıcılar · karta dokunarak geçmişi görün</span></div>
+            <div class="admin-session-summary"><span id="adminSessionActiveCount" class="admin-session-count">0 aktif</span><span id="adminSessionOfflineCount" class="admin-session-count offline">0 çevrimdışı</span><span id="adminSessionTotalCount" class="admin-session-count total">0 kullanıcı</span><button type="button" class="btn-modern btn-detail-modern" onclick="event.preventDefault();event.stopPropagation();kullaniciOturumPaneliniYukle(true)">Listele</button><span class="admin-session-chevron">⌄</span></div>
+        </summary>
+        <div id="adminSessionBody" class="admin-session-table-wrap"><div class="dashboard-empty">Oturum bilgileri yükleniyor...</div></div>
+    </details>
+    <div class="dashboard-home">
+        <div class="dashboard-welcome">
+            <div>
+                <div class="dashboard-eyebrow">FD YAZILIM</div>
+                <h2>Genel bakış</h2>
+                <p>İnsan kaynakları süreçlerinizin güncel özeti.</p>
+            </div>
+            <div class="dashboard-date" id="dashboardDate">—</div>
+        </div>
+
+        <section class="dashboard-stats" aria-label="Özet istatistikler">
+            <article class="dashboard-stat" style="--stat-color:#0284c7;"><div class="dashboard-stat-label">Aktif personel</div><strong class="dashboard-stat-value" id="dashAktifPersonel">0</strong><span class="dashboard-stat-note">Sistemde kayıtlı çalışanlar</span></article>
+            <article class="dashboard-stat" style="--stat-color:#10b981;"><div class="dashboard-stat-label">Bugün izinli</div><strong class="dashboard-stat-value" id="dashBugunIzinli">0</strong><span class="dashboard-stat-note">Devam eden izin kayıtları</span></article>
+            <article class="dashboard-stat" style="--stat-color:#8b5cf6;"><div class="dashboard-stat-label">Bu ay işe başlayan</div><strong class="dashboard-stat-value" id="dashYeniBaslayan">0</strong><span class="dashboard-stat-note">İçinde bulunduğumuz ay</span></article>
+            <article class="dashboard-stat" style="--stat-color:#f59e0b;"><div class="dashboard-stat-label">Şube sayısı</div><strong class="dashboard-stat-value" id="dashSubeSayisi">0</strong><span class="dashboard-stat-note">Aktif şube dağılımı</span></article>
+        </section>
+
+        <div class="dashboard-layout">
+            <section class="dashboard-panel">
+                <div class="dashboard-panel-head"><div><h3>Güncel izinler</h3><span>Bugün izinli olan çalışanlar</span></div><span id="dashIzinAdet">0 kayıt</span></div>
+                <div class="dashboard-list" id="dashIzinListesi"></div>
+            </section>
+            <aside class="dashboard-panel">
+                <div class="dashboard-panel-head"><div><h3>Hızlı erişim</h3><span>İşlem yapmak için bir modül seçin</span></div></div>
+                <div class="dashboard-actions">
+                    <button type="button" class="app-card" onclick="openPersonelApp()"><div class="app-icon-box">👥</div><div class="app-content"><div class="app-title">Personel yönetimi</div><div class="app-action-text">Çalışan kayıtlarını görüntüle</div></div></button>
+                    <button type="button" class="app-card" onclick="openIzinTakipApp()"><div class="app-icon-box" style="background:#dcfce7;color:#15803d;">🏖️</div><div class="app-content"><div class="app-title">İzin takip sistemi</div><div class="app-action-text" style="color:#15803d;">İzinleri yönet</div></div></button>
+                    <button type="button" class="app-card" onclick="openPuantajApp()"><div class="app-icon-box" style="background:#fef3c7;color:#b45309;">📊</div><div class="app-content"><div class="app-title">Prim ve puantaj</div><div class="app-action-text" style="color:#b45309;">Aylık kayıtları aç</div></div></button>
+                    <button type="button" class="app-card dashboard-admin-action" style="display:none;" onclick="openAdminModal()"><div class="app-icon-box" style="background:#fee2e2;color:#b91c1c;">🔐</div><div class="app-content"><div class="app-title">Kullanıcı ve yetki</div><div class="app-action-text" style="color:#b91c1c;">Yönetim panelini aç</div></div></button>
+                </div>
+            </aside>
+        </div>
+    </div>
+    <div class="hub-header">
+        <h2>Uygulama Portalı</h2>
+        <p>Lütfen işlem yapmak istediğiniz modülü seçiniz</p>
+    </div>
+
+    <div class="app-grid">
+        <div class="app-card" onclick="openPersonelApp()">
+            <div class="app-icon-box">👥</div>
+            <div class="app-content">
+                <div class="app-title">Personel Yönetimi</div>
+                <div class="app-action-text">Modüle Git ➔</div>
+            </div>
+        </div>
+
+        <div class="app-card" onclick="openIzinTakipApp()">
+            <div class="app-icon-box" style="background:#dcfce7; color:#15803d;">🏖️</div>
+            <div class="app-content">
+                <div class="app-title">İzin Takip Sistemi</div>
+                <div class="app-action-text" style="color:#15803d;">Modüle Git ➔</div>
+            </div>
+        </div>
+
+        <div class="app-card" onclick="openPuantajApp()">
+            <div class="app-icon-box" style="background:#fef3c7; color:#d97706;">📊</div>
+            <div class="app-content">
+                <div class="app-title">Prim & Puantaj Takip</div>
+                <div class="app-action-text" style="color:#d97706;">Modüle Git ➔</div>
+            </div>
+        </div>
+
+        <div class="app-card" id="cardAdminPanel" style="display: none;" onclick="openAdminModal()">
+            <div class="app-icon-box" style="background:#fee2e2; color:#b91c1c;">🔐</div>
+            <div class="app-content">
+                <div class="app-title">Kullanıcı & Yetki</div>
+                <div class="app-action-text" style="color:#b91c1c;">Yönetim Paneli ➔</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="whatsappMesajApp" data-fd-module-placeholder="bildirim" style="display:none"></div>
+
+<div id="modalBildirimIzni" data-fd-module-placeholder="bildirimizni" style="display:none"></div>
+
+<div id="modalGelenBildirim" class="modal-overlay" data-force-open="true" style="z-index:210000;background:rgba(15,23,42,.82);backdrop-filter:blur(5px);">
+    <div class="modal-card" style="max-width:520px;">
+        <div class="modal-header"><div><h3>🔔 Okunmamış Bildirim</h3><small>Devam etmek için bildirimi okuyup onaylayın.</small></div></div>
+        <div class="modal-body">
+            <div class="push-message-card"><h4 id="fdGelenBildirimBaslik">Bildirim</h4><p id="fdGelenBildirimMesaj"></p></div>
+            <div id="fdGelenBildirimDurum" style="display:none;margin:10px 0;color:#b91c1c;font-weight:750;"></div>
+            <button id="fdGelenBildirimOnayBtn" type="button" class="btn-submit" onclick="fdGelenBildirimiOnayla()">Okudum, Devam Et</button>
+        </div>
+    </div>
+</div>
+
+<div id="ihracatApp" data-fd-module-placeholder="ihracat" style="display:none"></div>
+
+<div id="modalIhracatFirma" data-fd-module-placeholder="ihracat" style="display:none"></div>
+
+<div id="ihracatYuklemeFormEkrani" data-fd-module-placeholder="ihracat" style="display:none"></div>
+
+<!-- MERKEZİ POLİÇE TAKİP -->
+<div id="policeTakipApp" data-fd-module-placeholder="police" style="display:none"></div>
+<div id="modalPoliceVarlikGecmis" data-fd-module-placeholder="police" style="display:none"></div>
+<div id="modalPoliceOnizleme" data-fd-module-placeholder="police" style="display:none"></div>
+<div id="modalPoliceKayit" data-fd-module-placeholder="police" style="display:none"></div>
+<!-- ARAÇ TAKİP MODÜLÜ -->
+<div id="modalIhracatCekiKopyala" data-fd-module-placeholder="ihracat" style="display:none"></div>
+
+<div id="aracTakipApp" data-fd-module-placeholder="arac" style="display:none"></div>
+<div id="modalAracCeza" data-fd-module-placeholder="arac" style="display:none"></div>
+<div id="modalTrafikCezaGecmisi" data-fd-module-placeholder="arac" style="display:none"></div>
+<div id="aracCezaNedenListesi" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracKayit" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracBakim" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAkaryakit" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAkaryakitAracDetay" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAkaryakitTuketimNotu" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracMtvGecmis" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracMtvOdeme" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracSigorta" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracBelgeler" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracVize" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracVizeKusurDetay" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracExport" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<div id="modalAracDetay" data-fd-module-placeholder="arac" style="display:none"></div>
+
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/10.css">
+
+<!-- PERSONEL DASHBOARD -->
+<div id="ayarlarApp" data-fd-module-placeholder="ayarlar" style="display:none"></div>
+<div id="varlikKisileriApp" data-fd-module-placeholder="varlikkisileri" style="display:none"></div>
+<div id="fdVarlikKisiDetay" data-fd-module-placeholder="varlikkisileri" style="display:none"></div>
+<div id="fdVarlikKisiModal" data-fd-module-placeholder="varlikkisileri" style="display:none"></div>
+
+<div id="personelDashboardApp" style="display:none;">
+    <div class="app-header-bar">
+        <div class="workspace-nav" aria-label="Personel işlemleri menüsü">
+            <button type="button" class="active" onclick="openPersonelDashboard()">Dashboard</button>
+            <button type="button" onclick="openPersonelApp()">Personel Kayıtları</button>
+            <button type="button" onclick="openIzinTakipApp()">İzin Takibi</button>
+            <button type="button" onclick="openPuantajApp()">Puantaj</button>
+            <button type="button" onclick="openPrimApp()">Prim Takibi</button>
+            <button type="button" onclick="openAvansApp()">Avans</button>
+            <button type="button" onclick="openIcraApp()">İcra Takip</button>
+        </div>
+    </div>
+    <main style="max-width:1280px; margin:0 auto; padding:22px;">
+        <section id="fdxPdksSummary" class="dashboard-panel fdx-pdks-card" style="display:none;">
+            <div class="dashboard-panel-head"><div><h3>⏱ PDKS Otomatik Aktarım Durumu</h3><span id="fdxPdksScheduleTimes">08:30 · 13:30 · 17:30 · 20:30 · 23:30</span></div><button id="fdxPdksRefresh" type="button" class="btn-modern btn-detail-modern" onclick="fdxPdksDurumunuYukle()">Listele</button></div>
+            <div id="fdxPdksState" class="fdx-pdks-state"><span class="fdx-pdks-dot"></span><span>Aktarım durumu yükleniyor...</span></div>
+            <div id="fdxPdksGrid" class="fdx-pdks-grid"></div>
+            <div id="fdxPdksNote" class="fdx-pdks-note">Aktarım durumu okunuyor...</div>
+        </section>
+        <div id="personelDashboardContainer"></div>
+        <div id="fdPersonelOzetPanelleri" data-fd-module-placeholder="personelozet" style="display:none"></div>
+    </main>
+</div>
+
+<!-- 3. PERSONEL YÖNETİMİ MODÜLÜ -->
+<div id="personelApp" style="display: none;">
+    <div class="app-header-bar">
+        <div class="workspace-nav" aria-label="Personel işlemleri menüsü">
+            <button type="button" onclick="openPersonelDashboard()">Dashboard</button>
+            <button type="button" class="active" onclick="openPersonelApp()">Personel Kayıtları</button>
+            <button type="button" onclick="openIzinTakipApp()">İzin Takibi</button>
+            <button type="button" onclick="openPuantajApp()">Puantaj</button>
+            <button type="button" onclick="openPrimApp()">Prim Takibi</button>
+            <button type="button" onclick="openAvansApp()">Avans</button>
+            <button type="button" onclick="openIcraApp()">İcra Takip</button>
+        </div>
+        <span style="font-weight: 700; color: #0284c7;">👥 Personel Yönetim Modülü</span>
+    </div>
+
+    <div id="personelListeIcerik" data-fd-module-placeholder="personelliste" style="display:none"></div>
+</div>
+
+<!-- 4. İZİN TAKİP SİSTEMİ MODÜLÜ -->
+<div id="izinTakipApp" data-fd-module-placeholder="izin" style="display:none"></div>
+
+<!-- 5. PRİM & PUANTAJ TAKİP MODÜLÜ -->
+<div id="puantajApp" data-fd-shared-placeholder="payroll" style="display:none"></div>
+
+<!-- AVANS TAKİP MODÜLÜ -->
+<div id="avansApp" data-fd-module-placeholder="avans" style="display:none"></div>
+
+<!-- YÜZEN PERSONEL DETAY MODALI -->
+<!-- ŞİRKET VE ŞUBE YÖNETİMİ -->
+<!-- İCRA TAKİP MODÜLÜ -->
+<div id="icraApp" data-fd-module-placeholder="icra" style="display:none"></div>
+
+<div id="ekOdemeApp" data-fd-module-placeholder="ekodeme" style="display:none"></div>
+
+<div id="kkdApp" data-fd-module-placeholder="kkd" style="display:none"></div>
+
+<div id="vardiyaApp" data-fd-module-placeholder="vardiya" style="display:none"></div>
+
+<div id="magicpassApp" style="display:none;">
+    <div class="app-header-bar"><div class="workspace-nav" aria-label="Personel işlemleri menüsü"></div></div>
+    <div class="app-layout"><main style="width:100%;padding:18px;max-width:1500px;margin:0 auto;">
+        <div class="module-subnav" id="magicpassAltSekmeler" style="margin-bottom:12px;">
+            <button type="button" class="active" onclick="magicpassSekmeAc('magicpass-tab-liste',this)">📋 Aylık Giriş–Çıkış Listesi</button>
+            <button type="button" onclick="magicpassSekmeAc('magicpass-tab-gunluk',this)">📅 Günlük Personel Raporu</button>
+            <button type="button" onclick="magicpassSekmeAc('magicpass-tab-vardiya',this)">🕒 Vardiya Tanımı</button>
+        </div>
+
+        <section id="magicpass-tab-liste" class="tab-content active">
+            <div class="card" style="margin-bottom:12px;">
+                <div class="card-header" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+                    <div><h2>🪪 Aylık Personel Giriş–Çıkış Raporu</h2><p style="margin:5px 0 0;color:#64748b;">Soldan personeli seçin; giriş, çıkış, geç kalma, erken çıkma ve günlük mesaiyi sağdaki aylık listeden inceleyin.</p></div>
+                    <div class="magicpass-toolbar">
+                        <div class="form-group"><label>Ay</label><input id="magicpassAy" type="month" onchange="magicpassAylikCizelgeyiCiz()"></div>
+                        <button type="button" class="btn-export" style="background:#475569;color:#fff;" onclick="magicpassAyDegistir(-1)">← Önceki Ay</button>
+                        <button type="button" class="btn-export" style="background:#475569;color:#fff;" onclick="magicpassAyDegistir(1)">Sonraki Ay →</button>
+                        <button type="button" class="btn-export" style="background:#0f766e;color:#fff;" onclick="magicpassSabitDosyayiOtomatikOku(true)">&#128260; Giri&#351;&ndash;&#199;&#305;k&#305;&#351; Aktar</button>
+                        <button type="button" class="btn-export workspace-admin-action" style="display:none;background:#7c3aed;color:#fff;" onclick="magicpassTopluSaatDoldurmaAc()">📝 Tarih Aralığını Doldur</button>
+
+                    </div>
+                </div>
+            </div>
+            <div class="magicpass-rapor-layout">
+                <aside class="card magicpass-personel-panel">
+                    <h3>Personeller</h3>
+                    <input id="magicpassPersonelAra" type="text" placeholder="🔍 Personel veya cihaz no ara..." oninput="magicpassPersonelListesiCiz()">
+                    <select id="magicpassSubeFiltre" onchange="magicpassSubeFiltreDegisti()"><option value="">Tüm Şubeler</option></select>
+                    <select id="magicpassPersonel" hidden onchange="magicpassAylikCizelgeyiCiz()"><option value="">Personel seçin</option></select>
+                    <div id="magicpassSolPersonelListesi"></div>
+                </aside>
+                <section class="card magicpass-rapor-panel">
+                    <div class="card-header" style="gap:10px;flex-wrap:wrap;">
+                        <div class="fd-attendance-person"><span id="fdAttendancePersonPhoto" hidden></span><div class="fd-attendance-person-text"><h2 id="magicpassSeciliPersonelBaslik">Personel seçin</h2><p id="magicpassSeciliPersonelBilgi" style="margin:4px 0 0;color:#64748b;"></p></div></div>
+                        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto;">
+
+                            <button type="button" class="btn-export btn-excel" onclick="magicpassAylikExcelAl()">📊 Excel</button>
+                            <button type="button" class="btn-export btn-pdf" onclick="magicpassAylikPdfAl()">📄 PDF</button>
+                            <button type="button" class="btn-export btn-del-modern" style="background:#dc2626;color:#fff;" onclick="magicpassSeciliAyinHamHareketleriniSil()">&#128465; Ay&#305;n Ham Kay&#305;tlar&#305;n&#305; Sil</button>
+                        </div>
+                    </div>
+                    <div id="magicpassOzet" class="magicpass-ozet"></div>
+                    <div class="table-wrapper magicpass-aylik-table-wrap"><table id="magicpassAylikTablo">
+                        <thead><tr><th class="magicpass-secim-baslik"><input class="magicpass-gun-sec" type="checkbox" aria-label="Tüm günleri seç" onchange="magicpassTumGunleriSec(this.checked)"></th><th class="magicpass-tarih-baslik">Tarih / Gün</th><th>Vardiya</th><th>Giriş</th><th>Çıkış</th><th>Normal</th><th>Geç</th><th>Erken</th><th>Fazla Mesai</th><th>Toplam Çalışma</th><th>Durum / Uyarı</th><th>İşlem</th></tr></thead>
+                        <tbody></tbody>
+                    </table></div>
+                    <small style="display:block;margin-top:10px;color:#64748b;">Haftalık plan Vardiya sekmesinden otomatik alınır. Günlük bir istisna olduğunda ilgili güne sağ tıklayarak özel vardiya atayabilirsiniz.</small>
+                </section>
+            </div>
+        </section>
+
+        <section id="magicpass-tab-gunluk" class="tab-content">
+            <div id="fdGunlukRaporKart" data-fd-module-placeholder="gunlukrapor" style="display:none"></div>
+        </section>
+
+        <section id="magicpass-tab-vardiya" class="tab-content">
+            <div id="fdVardiyaTanimKart" class="vardiya-tanim-karti" data-fd-module-placeholder="vardiyatanim" style="display:none"></div>            <div class="card" style="margin-top:12px;">
+                <div class="card-header"><div><h2>📌 MagicPass Dosya Kaynağı</h2><p style="margin:5px 0 0;color:#64748b;">Giriş-çıkış hareket dosyasını seçin.</p></div></div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:12px;">
+                    <button type="button" class="btn-export" style="background:#0f766e;color:#fff;" onclick="magicpassDosyaBaglantisiniAyarla()">📌 TXT Dosyasını Seç ve Sabitle</button>
+                    <button type="button" class="btn-export" style="background:#475569;color:#fff;" onclick="magicpassSabitDosyayiOtomatikOku(true)">🔄 Giriş–Çıkış Aktar</button>
+                    <span id="ayarMagicDosyaDurumu" style="color:#64748b;font-size:.78rem;">Henüz sabit dosya seçilmedi.</span>
+                </div>
+            </div>
+
+        </section>
+
+        <div id="magicpassVardiyaMenu">
+            <button onclick="magicpassSeciliGunlereVardiyaAta('gunduz')">☀️ Gündüz vardiyası</button>
+            <button onclick="magicpassSeciliGunlereVardiyaAta('gece')">🌙 Gece vardiyası</button>
+            <button onclick="magicpassSeciliGunlereVardiyaAta('izin')">🏖️ İzin / Çalışma yok</button>
+            <button onclick="magicpassSeciliGunlereVardiyaAta('')">🧹 Özel atamayı kaldır</button>
+        </div>
+    </main></div>
+</div>
+<div id="vardiyaBaslikVardiyaMenu" data-fd-module-placeholder="vardiya" style="display:none"></div>
+<div id="modalMagicpassDuzeltme" data-fd-module-placeholder="manuelduzeltme" style="display:none"></div>
+<div id="modalMagicpassTopluSaat" data-fd-module-placeholder="toplusaat" style="display:none"></div><div id="kiraTakipApp" data-fd-module-placeholder="kira" style="display:none"></div>
+<div id="modalKiraSahipDetay" data-fd-module-placeholder="kira" style="display:none"></div>
+<div id="modalKiraAbonelik" data-fd-module-placeholder="kira" style="display:none"></div>
+<div id="modalKiraZam" data-fd-module-placeholder="kira" style="display:none"></div>
+<div id="modalKiraSozlesmeOnizleme" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraSahip" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraDaire" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraKirayaVer" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraDaireDetay" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraOdeme" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraPolice" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="modalKiraMasraf" data-fd-module-placeholder="kira" style="display:none"></div>
+
+<div id="irsaliyeTakipApp" data-fd-module-placeholder="irsaliye" style="display:none"></div>
+
+<div id="modalIrsaliyeFatura" data-fd-module-placeholder="irsaliye" style="display:none"></div>
+<div id="modalGunlukHatirlatmalar" data-fd-module-placeholder="gunlukhatirlatma" style="display:none"></div>
+<div id="modalPersonelKayitHatirlatma" data-fd-module-placeholder="kayithatirlatma" style="display:none"></div>
+
+<div id="modalIrsaliyePlakaGecmisi" data-fd-module-placeholder="irsaliye" style="display:none"></div>
+
+<div id="modalEkOdemeHareketleri" data-fd-module-placeholder="ekodeme" style="display:none"></div>
+
+<div id="modalAvansGecmisi" data-fd-module-placeholder="avans" style="display:none"></div>
+
+<div id="modalKkdGecmisi" data-fd-module-placeholder="kkd" style="display:none"></div>
+
+<div id="modalIcraGecmisi" data-fd-module-placeholder="icra" style="display:none"></div>
+
+<div id="modalIcraDetay" data-fd-module-placeholder="icra" style="display:none"></div>
+
+<div id="modalIcraPdf" data-fd-module-placeholder="pdfonizleme" style="display:none"></div>
+
+<div id="evrakTakipApp" data-fd-module-placeholder="evrak" style="display:none"></div>
+<div id="modalEvrakBelge" data-fd-module-placeholder="evrak" style="display:none"></div>
+<div id="modalEvrakSurumleri" data-fd-module-placeholder="evrak" style="display:none"></div>
+<div id="modalEvrakOnizleme" data-fd-module-placeholder="evrak" style="display:none"></div><div id="modalEvrakKategori" data-fd-module-placeholder="evrak" style="display:none"></div>
+<div id="modalEvrakWhatsappKisiler" data-fd-module-placeholder="evrak" style="display:none"></div>
+<div id="modalEvrakWhatsappGonder" data-fd-module-placeholder="evrak" style="display:none"></div><div id="sirketApp" data-fd-module-placeholder="sirket" style="display:none"></div>
+
+<div id="modalKvkkAydinlatma" class="modal-overlay" style="z-index:100000;background:rgba(15,23,42,.82);backdrop-filter:blur(5px);">
+    <div class="modal-card" style="width:min(820px,96vw);max-width:820px;height:min(760px,94vh);max-height:94vh;">
+        <div class="modal-header" style="background:linear-gradient(135deg,#0f4c6e,#0f766e);color:#fff;">
+            <div><h3 style="color:#fff;">🔐 KVKK Aydınlatma Metni</h3><small id="kvkkModalSurum" style="display:block;margin-top:3px;color:#ccfbf1;">Metin yükleniyor...</small></div>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;min-height:0;padding:0;">
+            <div id="kvkkModalYukleniyor" style="padding:32px;text-align:center;color:#475569;">Aydınlatma metni güvenli sunucudan alınıyor...</div>
+            <div id="kvkkModalIcerik" style="display:none;flex:1;min-height:0;overflow:auto;padding:20px 22px;white-space:pre-wrap;line-height:1.65;color:#253247;background:#fff;"></div>
+            <div id="kvkkModalHata" style="display:none;margin:18px;padding:12px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#b91c1c;"></div>
+        </div>
+        <div style="padding:13px 16px;border-top:1px solid #dbe5ef;background:#f8fafc;">
+            <label id="kvkkOnaySatiri" style="display:none;align-items:flex-start;gap:10px;color:#334155;font-weight:700;line-height:1.4;cursor:pointer;"><input id="kvkkOkudum" type="checkbox" style="margin-top:3px;transform:scale(1.15);" onchange="document.getElementById('kvkkOnaylaBtn').disabled=!this.checked"> <span>Aydınlatma metnini okudum ve tarafıma sunulduğunu teyit ediyorum.</span></label>
+            <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px;"><button type="button" class="btn-cancel" style="width:auto;margin:0;" onclick="logout()">Oturumu Kapat</button><button id="kvkkOnaylaBtn" type="button" class="btn-submit" style="width:auto;margin:0;" disabled onclick="kvkkAydinlatmayiOnayla()">Okudum, Devam Et</button></div>
+        </div>
+    </div>
+</div>
+
+<div id="modalPersonelDetay" data-fd-module-placeholder="personeldetay" style="display:none"></div>
+
+<div id="modalYillikPersonelBelge" data-fd-module-placeholder="personelbelge" style="display:none"></div>
+
+<div id="modalPersonelBelge" class="modal-overlay">
+    <div class="modal-card" style="width:min(1120px,98vw);max-width:1120px;height:96vh;max-height:96vh;">
+        <div class="modal-header">
+            <div><h3 id="personelBelgeBaslik">📄 Personel Belgesi</h3><small id="personelBelgeDosyaAdi" style="display:block;margin-top:2px;color:#64748b;"></small></div>
+            <button class="modal-close" onclick="personelBelgeOnizlemeKapat()">✕</button>
+        </div>
+        <div id="personelBelgeOnizleme" class="modal-body" style="flex:1;min-height:0;overflow:auto;padding:16px;background:#cbd5e1;"></div>
+        <div class="personel-word-actions" style="display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #dbe5ef;background:#f8fafc;">
+            <button type="button" class="btn-cancel" style="width:auto;margin:0;" onclick="personelBelgeOnizlemeKapat()">Kapat</button>
+            <button type="button" class="btn-modern btn-detail-modern" onclick="personelBelgeWordIndir()">⬇️ Word İndir</button>
+            <button id="personelBelgePdfIndirBtn" type="button" class="btn-modern btn-detail-modern" style="display:none;" onclick="personelBelgeAktifPdfIndir()">⬇️ PDF İndir</button>
+            <button type="button" class="btn-submit" style="width:auto;margin:0;" onclick="personelBelgeYazdir()">🖨️ Yazdır</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalMagicpassTopluPlan" data-fd-module-placeholder="topluplan" style="display:none"></div>
+<!-- YÜZEN PERSONEL KAYIT / DÜZENLEME MODALI -->
+<div id="modalPersonel" data-fd-module-placeholder="personelform" style="display:none"></div>
+
+<!-- PERSONEL EXCEL TOPLU AKTARIM ÖNİZLEME -->
+<div id="modalPersonelTopluAktar" data-fd-module-placeholder="personelaktar" style="display:none"></div>
+
+<!-- İZİN EXCEL TOPLU AKTARIM ÖNİZLEME -->
+<div id="modalIzinTopluAktar" data-fd-module-placeholder="izin" style="display:none"></div>
+<!-- PERSONEL DIŞA AKTARMA MODALI -->
+<div id="modalPersonelExport" data-fd-module-placeholder="personelcikti" style="display:none"></div>
+
+<!-- ADMİN YÖNETİMİ MODALI -->
+<div id="modalAdmin" data-fd-module-placeholder="kullanici" style="display:none"></div>
+
+<div id="modalZorunluSifre" class="modal-overlay" style="z-index:220000;">
+    <div class="modal-card" style="max-width:520px;">
+        <div class="modal-header" style="background:linear-gradient(135deg,#7c2d12,#c2410c);"><h3 id="sifreDegistirBaslik">🔐 İlk Giriş Şifrenizi Değiştirin</h3></div>
+        <form class="modal-body" onsubmit="zorunluSifreDegistir(event)">
+            <p id="sifreDegistirAciklama" style="margin:0 0 16px;color:#475569;line-height:1.55;">Güvenliğiniz için geçici şifreyle devam edemezsiniz. Uygulamayı kullanmadan önce yalnızca sizin bileceğiniz yeni bir şifre belirleyin.</p>
+            <div class="form-group"><label>Yeni Şifre</label><input id="zorunluYeniSifre" type="password" autocomplete="new-password" data-case-preserve="true" required></div>
+            <div class="form-group"><label>Yeni Şifre Tekrar</label><input id="zorunluYeniSifreTekrar" type="password" autocomplete="new-password" data-case-preserve="true" required></div>
+            <label style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;font-weight:700;"><input type="checkbox" style="width:auto;" onchange="zorunluSifreleriGoster(this.checked)"> Şifreleri göster</label>
+            <small style="display:block;margin-bottom:14px;color:#64748b;">Şifreniz en az 6 karakter olmalıdır. Harf türü veya rakam zorunluluğu yoktur.</small>
+            <div style="display:flex;gap:9px;"><button id="sifreDegistirIptal" type="button" class="btn-cancel" style="margin:0;" onclick="zorunluSifreDegisikligindenCik()">Çıkış Yap</button><button id="sifreDegistirKaydet" type="submit" class="btn-submit" style="margin:0;">Şifremi Değiştir ve Devam Et</button></div>
+        </form>
+    </div>
+</div>
+<!-- DİLEKÇE BASKI ALANI -->
+<div id="modalCikisUyari" data-fd-module-placeholder="cikisuyari" style="display:none"></div>
+
+<div id="dilekceRaporu" data-fd-module-placeholder="izin" style="display:none"></div>
+
+<div id="izinTopluDilekceRaporu" data-fd-module-placeholder="izin" style="display:none"></div>
+
+<div id="mazeretsizTutanakRaporu" data-fd-module-placeholder="izin" style="display:none"></div>
+
+<div id="modalDilekceOnizleme" data-fd-module-placeholder="izin" style="display:none"></div>
+
+<script id="kullaniciYetkilendirmeModulu" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/permissions.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/user-accounts.js"></script>
+<script id="fdUserEntrypoints" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/user-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/export-compat.js"></script>
+<script id="fdModuleEntrypoints" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/module-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/session.js"></script>
+<script src="./releases/fd-modular-20261209-s68-9666875eb500/core/data-access.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/utilities.js"></script>
+<script id="notification-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notification-runtime.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/rental-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/rental-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/policy-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/policy-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/vehicle-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/vehicle-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/asset-people-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/asset-people-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/settings-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/settings-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/company-branches.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/company-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/waybill-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/waybill-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/extra-payment-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/extra-payment-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/kkd-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/advance-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/advance-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/financial-save-safety.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/enforcement-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/enforcement-entrypoints.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-holiday-color.css">
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-workspace.js"></script>
+<script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/bonus-data.js"></script>
+<script src="./releases/fd-modular-20261207-s68-2deda8ccc7b5/shared/payroll-matrix.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/payroll-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/payroll-overtime.js"></script>
+<script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/attendance-summary-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-summary-output.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-summary-ui.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-report-layout.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/bonus-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/leave-dashboard.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/leave-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/leave-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/weekly-roster-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/whatsapp-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-photo.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-holiday-shift-label.css">
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-holiday-shift-label.js"></script>
+<script id="personnel-runtime" src="./releases/fd-modular-20261207-s68-5f44c324fa64/shared/personnel-runtime.js"></script>
+<script id="navigation-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/navigation-runtime.js"></script>
+<script id="output-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output-runtime.js"></script>
+<script id="application-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/application-runtime.js"></script>
+<script id="application-bootstrap" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/application-bootstrap.js"></script>
+
+<!-- TAPU TAKİP MODÜLÜ BAŞLANGIÇ -->
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/13.css">
+
+<div id="tapuTakipApp" data-fd-module-placeholder="tapu" style="display:none"></div>
+
+<div id="modalTapuKayit" data-fd-module-placeholder="tapu" style="display:none"></div>
+
+<div id="modalTapuDetay" data-fd-module-placeholder="tapu" style="display:none"></div>
+<div id="modalTapuOnizleme" data-fd-module-placeholder="tapu" style="display:none"></div>
+
+<script src="./releases/fd-modular-20261210-s68-a718d476774f/shared/title-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/title-entrypoints.js"></script>
+<link rel="stylesheet" id="tapuCksStili" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/tapuCksStili.css">
+<div id="modalTapuCksGenel" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="modalTapuCksKayit" data-fd-module-placeholder="cks" style="display:none"></div>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/cks-data.js"></script>
+<script src="./releases/fd-modular-20261210-s68-a718d476774f/shared/title-cks-history.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/cks-entrypoints.js"></script>
+
+<!-- TAPU TAKİP MODÜLÜ BİTİŞ -->
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/document-data.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/document-entrypoints.js"></script>
+<script id="evrakTakipScripti" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakTakipScripti.js"></script>
+
+
+
+
+
+<link rel="stylesheet" id="fdTopluDuzeltmelerV132Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdTopluDuzeltmelerV132Stil.css">
+<script id="fdTopluDuzeltmelerV132" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdTopluDuzeltmelerV132.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" id="fdV144KatmanVeAbonelikStil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/overlay-layer.css">
+<script id="fdV144KatmanOturumAbonelik" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdV144KatmanOturumAbonelik.js"></script>
+
+
+
+
+
+
+<script id="fdTapuCksEslemeV146" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/title-cks-matching.js"></script>
+
+
+
+
+
+<link rel="stylesheet" id="fdPdfVeFiltreV149Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output/pdf-and-filter.css">
+<script id="fdPdfVeFiltreV149" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output/pdf-and-filter.js"></script>
+
+<script id="fdHizliBelgeVardiyaFiltreV150" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdHizliBelgeVardiyaFiltreV150.js"></script>
+<script id="fdElKitabiKiraPdfV151" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-templates/drive-preview-entrypoints.js"></script>
+
+
+
+<link rel="stylesheet" id="fdBordroBelgeleriV184Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-templates/payroll-document.css">
+<script id="fdBordroBelgeleriV184" src="./releases/fd-modular-20261207-s68-2deda8ccc7b5/shared/personnel-templates/payroll-document-entrypoints.js"></script>
+
+<script id="fdBildirimSistemi" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notifications/delivery-and-acknowledgement.js"></script>
+
+<script id="fdKvkkAydinlatmaSistemi" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notifications/privacy-notice.js"></script>
+
+<link rel="stylesheet" id="fdxWorkCenterStyles" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/work-center-common.css">
+
+<div id="workCenterApp" data-fd-module-placeholder="workcenter" style="display:none"></div>
+<div id="fdxMyRequestsModal" data-fd-module-placeholder="workcenter" style="display:none"></div>
+<div id="fdxReviewModal" data-fd-module-placeholder="workcenter" style="display:none"></div>
+<div id="fdxAuditDetailModal" data-fd-module-placeholder="workcenter" style="display:none"></div>
+<script id="fdxWorkCenterFreshV1" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/workcenter-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/work-center-services.js"></script>
+
+<link rel="stylesheet" id="fdOperasyonGenisletmeV149Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/company-tools-home.css">
+<div id="fdOrtakModal" data-fd-module-placeholder="companytools" style="display:none"></div>
+<div id="fdTakvimKayitModal" data-fd-module-placeholder="companytools" style="display:none"></div>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/company-tools-entrypoints.js"></script>
+<script id="fdOperasyonGenisletmeV149" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/company-tools-home.js"></script>
+<link rel="stylesheet" id="fdVarlikKisileriV150Style" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdVarlikKisileriV150Style.css">
+
+
+<script id="fdVarlikKisileriV150" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/asset-people-registration.js"></script>
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/price-entrypoints.js"></script>
+
+
+
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/order-entrypoints.js"></script>
+<div id="cksTakipApp" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="modalCksYilBelge" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="fdCksPdfKontrolModal" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="fdCksTapuSecModal" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="fdCksCokluDuzenleModal" data-fd-module-placeholder="cks" style="display:none"></div>
+<div id="insaatFiyatApp" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtDosyaModal" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtYeniSayfaModal" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtEditorModal" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtGecmisModal" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtBelgeModal" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtUrunListesi" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtFirmaListesi" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtBirimListesi" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdFtBelgeInput" data-fd-module-placeholder="insaatfiyat" style="display:none"></div>
+<div id="fdSiparisApp" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="fdSiparisBirimListesi" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="fdSiparisFirmaModal" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="fdSiparisUrunModal" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="fdSiparisFormModal" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="fdSiparisTeslimatModal" data-fd-module-placeholder="siparistakip" style="display:none"></div>
+<div id="isgApp" data-fd-module-placeholder="isg" style="display:none"></div>
+<div id="bordroBelgeleriModal" data-fd-module-placeholder="bordro" style="display:none"></div>
+<div id="bordroBelgeOnizleme" data-fd-module-placeholder="bordro" style="display:none"></div>
+<div id="bordroMaasKarsilastirmaModal" data-fd-module-placeholder="bordro" style="display:none"></div>
+<div id="bordroPuantajKarsilastirmaModal" data-fd-module-placeholder="bordro" style="display:none"></div>
+</body>
+<link rel="stylesheet" id="magicpassDurumSutunuKesinHiza" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/magicpassDurumSutunuKesinHiza.css">
+
+
+<link rel="stylesheet" id="fdPersonelTasarimV217Style" data-fd-personnel-style-slot="36-fdPersonelTasarimV217Style.css" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdPersonelTasarimV217Style.css">
+<script id="fdPersonelTasarimV217" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdPersonelTasarimV217.js"></script>
+<link rel="stylesheet" id="fdPersonelOkunurlukV220" data-fd-personnel-style-slot="37-fdPersonelOkunurlukV220.css" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdPersonelOkunurlukV220.css">
+<link rel="stylesheet" id="fdAttendanceBalanceDisplayV268" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdAttendanceBalanceDisplayV268.css">
+<script id="fdHesapDonemKorumaV220" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdHesapDonemKorumaV220.js"></script>
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/attendance-assignment-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/attendance-file-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/attendance-import-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/overtime-import-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/salary-entrypoints.js"></script>
+
+
+
+
+
+<link rel="stylesheet" id="fdTapuTasarimV226" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdTapuTasarimV226.css">
+
+<link rel="stylesheet" id="fdUnifiedOutputStyleV227" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output/ui.css">
+<script id="fdUnifiedOutputCoreV227" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output/core.js"></script>
+<script id="fdUnifiedOutputUiV227" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/output/ui.js"></script>
+
+
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/isg-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261209-s68-a05c35037f8e/shared/isg-session-integration.js"></script>
+<script id="fdAttendanceRenderPerformance" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdAttendanceRenderPerformance.js"></script>
+
+<script id="fdPriceWhatsappSettingsV233" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/whatsapp/price-template-inspector.js"></script>
+<script id="fdPersonelWhatsappTercihleriScript" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/whatsapp/personnel-preferences.js"></script>
+<script id="fdPersonnelTemplateCatalogV264" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-templates/catalog.js"></script>
+
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/personnel-document-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/personnel-import-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/personnel-detail-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/personnel-export-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/personnel-list-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/bulk-hours-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/module-integration.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/daily-report-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/shift-definition-entrypoints.js"></script>
+<div id="fdAiPerde" data-fd-module-placeholder="asistan" style="display:none"></div>
+<div id="fdAiPanel" data-fd-module-placeholder="asistan" style="display:none"></div>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/assistant-launcher.css">
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/assistant-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261207-s68-2736963fcce0/shared/advance-postponement.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-safety.css">
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-safety.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-fast.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-fast.css">
+<script src="./releases/fd-modular-20261205-s68-19dd6ffe036e/shared/personnel-fast.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-fast.css">
+<script src="./releases/fd-modular-20261209-s68-a05c35037f8e/shared/attendance-fast.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-queue-ui.css">
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-summary.css">
+<link rel="stylesheet" href="./releases/fd-modular-20261211-s68-ddde429649fc/shared/page-layout.css">
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/list-pagination.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/page-loading.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/vehicle-pages.js"></script>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-photo.css">
+<div id="alisFiyatApp" style="display:none" data-fd-module-placeholder="alisfiyat"></div>
+<link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/edm-tracker.css">
+<script src="./releases/fd-modular-20261210-s68-9d85f5208e02/shared/edm-tracker.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/edm-entrypoints.js"></script>
+<div id="kurGecmisiApp" style="display:none" data-fd-module-placeholder="kurgecmisi"></div>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/currency-history.js"></script>
+<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/currency-entrypoints.js"></script>
+<script id="fdPwaKurulumScripti">
+(function(){
+  let kurulumOlayi=null;
+  const dugme=document.getElementById('fdPwaYukleBtn');
+  const kurulu=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(kurulu&&dugme)dugme.style.display='none';
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();kurulumOlayi=e;if(dugme)dugme.style.display='flex'});
+  window.addEventListener('appinstalled',function(){kurulumOlayi=null;if(dugme)dugme.style.display='none'});
+  if(dugme)dugme.addEventListener('click',async function(){
+    if(kurulumOlayi){kurulumOlayi.prompt();await kurulumOlayi.userChoice;kurulumOlayi=null;return}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(ios?'Safari’de Paylaş düğmesine dokunun, ardından Ana Ekrana Ekle seçeneğini seçin.':'Chrome sağ üst menüsünden Uygulamayı yükle veya Ana ekrana ekle seçeneğini seçin.');
+  });
+  if('serviceWorker' in navigator){
+    let surumYenileniyor=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(surumYenileniyor)return;
+      surumYenileniyor=true;
+      const anahtar='fd-pwa-yenileme-v512';
+      if(sessionStorage.getItem(anahtar))return;
+      sessionStorage.setItem(anahtar,'1');
+      window.location.reload();
+    });
+    window.addEventListener('load',async function(){
+      try{
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=512',{updateViaCache:'none'});
+        await kayit.update();
+      }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
+    });
+  }
+})();
+</script>
+</html>
