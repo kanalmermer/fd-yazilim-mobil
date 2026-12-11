@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261211-s68-da2c57ffe3b6",
+  "release": "fd-modular-20261211-s68-ddde429649fc",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "0a5d232cb5afdf177393a550ee261e33c4ba96b6bb5c15b4cf3196ca0e0a205a",
+      "sha256": "1bc2331be1e72775616629a9a3d2e6536fab89c306399272324de805d21df8db",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261211-s68-da2c57ffe3b6"
+      "sourceRelease": "fd-modular-20261211-s68-ddde429649fc"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -327,15 +327,15 @@
     },
     {
       "path": "modules/arac/module.js",
-      "sha256": "ea4f1afa6c170583140ae106eab371e52e2d474a0252b2bc6103ac9100556a74",
-      "bytes": 232967,
-      "sourceRelease": "fd-modular-20261211-s68-f0edd90925f3"
+      "sha256": "7ebf935064897fe3eb95e5760729169ecdef6463221f7b1dd12ca533a2820a22",
+      "bytes": 239349,
+      "sourceRelease": "fd-modular-20261211-s68-ddde429649fc"
     },
     {
       "path": "modules/arac/style.css",
-      "sha256": "eec4585da2621bfb5da2f5b98483d663b6f76167dd1202618a33007ff1cf1a78",
-      "bytes": 25549,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "12aa0bc77d93a1414eb157a954e5909778cd182011b88e22a14c2571126c5d0f",
+      "bytes": 27165,
+      "sourceRelease": "fd-modular-20261211-s68-ddde429649fc"
     },
     {
       "path": "modules/arac/view.html",
@@ -1521,9 +1521,9 @@
     },
     {
       "path": "shared/page-layout.css",
-      "sha256": "3be43abd38b2d47b03bb5ba6d2bc95352840240c72b71321b3ded636b5c6311d",
-      "bytes": 6609,
-      "sourceRelease": "fd-modular-20261207-s68-61b6db9f93fa"
+      "sha256": "dee27a28d12175b56efabce996516ab3a5c29b4b48671d72c753612c56ae3b0f",
+      "bytes": 6454,
+      "sourceRelease": "fd-modular-20261211-s68-ddde429649fc"
     },
     {
       "path": "shared/page-loading.js",
