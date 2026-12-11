@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261211-s68-8c1903f601a5",
+  "release": "fd-modular-20261211-s68-40cf98eb58d2",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "6e611f78257fa4ec56342ed8a8219f9a18fc5dcd2bb3f7ded9c8558a4ed0a2eb",
+      "sha256": "0b120a18e834d96b68e32a0872692ffc19615cbb7013da726f6b685969e1514e",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261211-s68-8c1903f601a5"
+      "sourceRelease": "fd-modular-20261211-s68-40cf98eb58d2"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -999,9 +999,9 @@
     },
     {
       "path": "modules/police/style.css",
-      "sha256": "41df152898654d74c0f378cc1f0b4aad4ffd6a64244ee3ba75a608db0b5e405a",
-      "bytes": 5568,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "a8bdd4da1039ad2cab4ff874be6b8b200d002fc13f26403f49cc95fc5ecd94a4",
+      "bytes": 8402,
+      "sourceRelease": "fd-modular-20261211-s68-40cf98eb58d2"
     },
     {
       "path": "modules/police/view.html",
