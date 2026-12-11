@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261210-s68-2e63ad636c16",
+  "release": "fd-modular-20261211-s68-f0edd90925f3",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "900de9eed4612db7721f40fe74b863235da538e1eacdaafeb1cd94e39c0727ff",
+      "sha256": "91da0760e1f164c95bcd771ab9eed431bc99e6855337805c226071c3bca7a4e4",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261210-s68-2e63ad636c16"
+      "sourceRelease": "fd-modular-20261211-s68-f0edd90925f3"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -327,9 +327,9 @@
     },
     {
       "path": "modules/arac/module.js",
-      "sha256": "714c57413187fcd3b5f6a8c095456e6ed75016514e4c054e4ba7dfca83ab2139",
-      "bytes": 233153,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "ea4f1afa6c170583140ae106eab371e52e2d474a0252b2bc6103ac9100556a74",
+      "bytes": 232967,
+      "sourceRelease": "fd-modular-20261211-s68-f0edd90925f3"
     },
     {
       "path": "modules/arac/style.css",
