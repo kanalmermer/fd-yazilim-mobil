@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261211-s68-ddde429649fc",
+  "release": "fd-modular-20261214-s68-5cac7d601f83",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "1bc2331be1e72775616629a9a3d2e6536fab89c306399272324de805d21df8db",
+      "sha256": "bfb19880c285bb0601bd89cfd06cd4628391fe9ca5b97b3f1e43dff05c182433",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261211-s68-ddde429649fc"
+      "sourceRelease": "fd-modular-20261214-s68-5cac7d601f83"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -99,9 +99,9 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "f1435ff2d0b4e35f003475a84f560a9847a9409a7e3c4eee5224949b96427c9e",
-      "bytes": 74602,
-      "sourceRelease": "fd-modular-20261209-s68-9666875eb500"
+      "sha256": "f10c8aca8c611b3c1be3412ef8ffe8843e9284a085864d356724c5e532e6f77a",
+      "bytes": 75781,
+      "sourceRelease": "fd-modular-20261214-s68-5cac7d601f83"
     },
     {
       "path": "core/document-entrypoints.js",
@@ -1311,9 +1311,9 @@
     },
     {
       "path": "shared/attendance-fast.js",
-      "sha256": "f3ec63171d39e8a6b54e504937bfcd9f0bf9e66b7a93c273c0bdaa7266162cb5",
-      "bytes": 32982,
-      "sourceRelease": "fd-modular-20261209-s68-a05c35037f8e"
+      "sha256": "a1271aea5cf8b3dc5e4bb3833c01f07d94f5990f0551fa86a50b4e1990df0e57",
+      "bytes": 35943,
+      "sourceRelease": "fd-modular-20261214-s68-5cac7d601f83"
     },
     {
       "path": "shared/attendance-holiday-shift-label.css",
@@ -1563,9 +1563,9 @@
     },
     {
       "path": "shared/personnel-fast.js",
-      "sha256": "d72a3ab06ea06ba98c7392865adc040d8ed2d423a3d85747b7dcfc6fa24b35a9",
-      "bytes": 17371,
-      "sourceRelease": "fd-modular-20261205-s68-19dd6ffe036e"
+      "sha256": "ef352e918232951d8013e00b99822aefddc536afe6621aa7a86768e945110767",
+      "bytes": 18421,
+      "sourceRelease": "fd-modular-20261214-s68-5cac7d601f83"
     },
     {
       "path": "shared/personnel-photo.css",
