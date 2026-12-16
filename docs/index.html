@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261215-s68-e680f383840a/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261215-s68-e680f383840a">
-<script src="./releases/fd-modular-20261215-s68-e680f383840a/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261216-s68-b341b2f33dfa/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261216-s68-b341b2f33dfa">
+<script src="./releases/fd-modular-20261216-s68-b341b2f33dfa/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -345,7 +345,7 @@
     </div>
     <main style="max-width:1280px; margin:0 auto; padding:22px;">
         <section id="fdxPdksSummary" class="dashboard-panel fdx-pdks-card" style="display:none;">
-            <div class="dashboard-panel-head"><div><h3>⏱ PDKS Otomatik Aktarım Durumu</h3><span id="fdxPdksScheduleTimes">08:30 · 13:30 · 17:30 · 20:30 · 23:30</span></div><button id="fdxPdksRefresh" type="button" class="btn-modern btn-detail-modern" onclick="fdxPdksDurumunuYukle()">Listele</button></div>
+            <div class="dashboard-panel-head"><div><h3>⏱ PDKS Otomatik Aktarım Durumu</h3><span id="fdxPdksScheduleTimes">Plan okunuyor…</span></div><button id="fdxPdksRefresh" type="button" class="btn-modern btn-detail-modern" onclick="fdxPdksDurumunuYukle()">Listele</button></div>
             <div id="fdxPdksState" class="fdx-pdks-state"><span class="fdx-pdks-dot"></span><span>Aktarım durumu yükleniyor...</span></div>
             <div id="fdxPdksGrid" class="fdx-pdks-grid"></div>
             <div id="fdxPdksNote" class="fdx-pdks-note">Aktarım durumu okunuyor...</div>
@@ -602,7 +602,7 @@
 <script src="./releases/fd-modular-20261214-s68-5cac7d601f83/core/data-access.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/utilities.js"></script>
 <script id="notification-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notification-runtime.js"></script>
-<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/rental-data.js"></script>
+<script src="./releases/fd-modular-20261216-s68-b341b2f33dfa/shared/rental-data.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/rental-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/policy-data.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/policy-entrypoints.js"></script>
@@ -729,7 +729,7 @@
 <div id="fdxReviewModal" data-fd-module-placeholder="workcenter" style="display:none"></div>
 <div id="fdxAuditDetailModal" data-fd-module-placeholder="workcenter" style="display:none"></div>
 <script id="fdxWorkCenterFreshV1" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/workcenter-entrypoints.js"></script>
-<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/work-center-services.js"></script>
+<script src="./releases/fd-modular-20261216-s68-b341b2f33dfa/shared/work-center-services.js"></script>
 
 <link rel="stylesheet" id="fdOperasyonGenisletmeV149Stil" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/company-tools-home.css">
 <div id="fdOrtakModal" data-fd-module-placeholder="companytools" style="display:none"></div>
@@ -862,14 +862,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v514';
+      const anahtar='fd-pwa-yenileme-v515';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=514',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=515',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });

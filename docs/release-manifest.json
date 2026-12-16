@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261215-s68-e680f383840a",
+  "release": "fd-modular-20261216-s68-b341b2f33dfa",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "cf77cc5a212b650af4cc9ef672c540ba06ba91ddb7752060364c983d28b55eeb",
+      "sha256": "9a68aae3eb7ee59576d472c0b242e33db9efc0086bb0d038c957470aacc69075",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261215-s68-e680f383840a"
+      "sourceRelease": "fd-modular-20261216-s68-b341b2f33dfa"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -771,9 +771,9 @@
     },
     {
       "path": "modules/kira/module.js",
-      "sha256": "c498646a02da43f4cfaa038095985c46df2ea29af1902bd98077a8d3e8a1487d",
-      "bytes": 220657,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "298116e9499a636eb59ae350310196e86b59fe6588ec146bf9d7f4babfca7007",
+      "bytes": 220184,
+      "sourceRelease": "fd-modular-20261216-s68-b341b2f33dfa"
     },
     {
       "path": "modules/kira/style.css",
@@ -1623,9 +1623,9 @@
     },
     {
       "path": "shared/rental-data.js",
-      "sha256": "20062bc25d5176d280fd8e11ce01e2cb1706cc55cd11f9b8fed19b2a3705ece2",
-      "bytes": 12421,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "42a3ab7ed9601652b5b0bf2faf6d7ab9a77ba9808702b2cb5af5307991d83440",
+      "bytes": 12543,
+      "sourceRelease": "fd-modular-20261216-s68-b341b2f33dfa"
     },
     {
       "path": "shared/settings-data.js",
@@ -1851,9 +1851,9 @@
     },
     {
       "path": "shared/work-center-services.js",
-      "sha256": "1735c3c06622e081432093e99e0709251fc642bc03ead39281afbf85f621315c",
-      "bytes": 11214,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d7fc4511aadfd0b91833785f3e9ddaec2190e012c482bdc52e03dd156faeed89",
+      "bytes": 13366,
+      "sourceRelease": "fd-modular-20261216-s68-b341b2f33dfa"
     }
   ]
 }
