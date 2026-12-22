@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261219-s68-53ba8f94a33f/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261219-s68-53ba8f94a33f">
-<script src="./releases/fd-modular-20261219-s68-53ba8f94a33f/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261222-s68-1326728eea32/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261222-s68-1326728eea32">
+<script src="./releases/fd-modular-20261222-s68-1326728eea32/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -598,7 +598,7 @@
 <script id="fdUserEntrypoints" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/user-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/export-compat.js"></script>
 <script id="fdModuleEntrypoints" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/module-entrypoints.js"></script>
-<script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/session.js"></script>
+<script src="./releases/fd-modular-20261222-s68-1326728eea32/core/session.js"></script>
 <script src="./releases/fd-modular-20261216-s68-02991222644e/core/data-access.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/utilities.js"></script>
 <script id="notification-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notification-runtime.js"></script>
@@ -720,7 +720,7 @@
 
 <script id="fdBildirimSistemi" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notifications/delivery-and-acknowledgement.js"></script>
 
-<script id="fdKvkkAydinlatmaSistemi" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notifications/privacy-notice.js"></script>
+<script id="fdKvkkAydinlatmaSistemi" src="./releases/fd-modular-20261222-s68-1326728eea32/shared/notifications/privacy-notice.js"></script>
 
 <link rel="stylesheet" id="fdxWorkCenterStyles" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/work-center-common.css">
 
@@ -862,14 +862,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v517';
+      const anahtar='fd-pwa-yenileme-v518';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=517',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=518',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });
