@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261222-s68-1326728eea32",
+  "release": "fd-modular-20261222-s68-2baaf21079c1",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "e93305d7d50e01bc30b9cd5dfe5b5599ffc20b459c496bc4a6b23762529e74c8",
+      "sha256": "4928d8f8ac74f4dc60b1f3047226c3af520d4aa0d3f815316db71afaa98b6268",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261222-s68-1326728eea32"
+      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -165,9 +165,9 @@
     },
     {
       "path": "core/navigation-runtime.js",
-      "sha256": "f2e5c0840b721c3e88d3fe494baada8d414286f5c477e74ffc33c92177fb4c49",
-      "bytes": 22219,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "04744c0b069a43152f7129c134b5a4c93478eb64b008631158848fb7bb5e9b7b",
+      "bytes": 22258,
+      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
     },
     {
       "path": "core/order-entrypoints.js",
@@ -249,9 +249,9 @@
     },
     {
       "path": "core/session.js",
-      "sha256": "a438cb3ac7319273422ee9215fd8cc95b9336c00f1dc2a2bfbe3240c4eb5767b",
-      "bytes": 39581,
-      "sourceRelease": "fd-modular-20261222-s68-1326728eea32"
+      "sha256": "da92d952a5422394d41a933d846904c71fd7d1a7cbf896d0fe41bdb9bd1890ee",
+      "bytes": 39617,
+      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
     },
     {
       "path": "core/settings-entrypoints.js",
@@ -1383,15 +1383,15 @@
     },
     {
       "path": "shared/company-tools-home.css",
-      "sha256": "fc600088f7dd6086a399f0111623eee32b0393d13298a5488ed319f770d7f85f",
-      "bytes": 677,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "b7144caad768d25876a87bb888f5ab8cc7a4867f95d7c5730ad2acf1ad693292",
+      "bytes": 8074,
+      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
     },
     {
       "path": "shared/company-tools-home.js",
-      "sha256": "e784be9ead8f297f8c8b17007b789b877501cd4c0ff402b94412934d3bb8abea",
-      "bytes": 2359,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d74f079591a1498720177147917137801e12fdb68661dadd5900bf2d619d9357",
+      "bytes": 15798,
+      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
     },
     {
       "path": "shared/currency-history.js",

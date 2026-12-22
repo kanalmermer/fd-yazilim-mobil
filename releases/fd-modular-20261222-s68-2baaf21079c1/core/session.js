@@ -42,7 +42,9 @@ function kullaniciOturumKalpAtisiniBaslat() {
 async function kullaniciOturumunuBaslat() {
         if (!SUPABASE_MODE || !supabaseClient || !activeUser?.supabaseUserId || !activeUser?.sirketId) return;
         try {
+            const sira = fdOturumSirasi;
             const { data:oturumVerisi } = await supabaseClient.auth.getSession();
+            if (sira !== fdOturumSirasi || !activeUser || (oturumVerisi?.session?.user?.id && oturumVerisi.session.user.id !== activeUser.supabaseUserId)) return;
             aktifKullaniciOturumToken = String(oturumVerisi?.session?.access_token || '');
             let oturum = null;
             try { oturum = JSON.parse(sessionStorage.getItem(KULLANICI_OTURUM_ANAHTARI) || 'null'); } catch (_) {}
@@ -59,7 +61,7 @@ async function kullaniciOturumunuBaslat() {
             };
             const { error } = await supabaseClient.from('portal_user_sessions').upsert(kayit, { onConflict:'id' });
             if (error) throw error;
-            kullaniciOturumKalpAtisiniBaslat();
+            if (sira === fdOturumSirasi) kullaniciOturumKalpAtisiniBaslat();
         } catch (error) {
             console.warn('Kullanıcı oturum kaydı başlatılamadı:', error);
         }
@@ -142,16 +144,49 @@ async function kullaniciOturumPaneliniYukle(bildirimGoster = false) {
         }
     }
 
-async function supabaseOturumuAc(kullanici, secilenSirketId = '') {
+// A restored login can finish after a manual login or sign-out on mobile.
+let fdOturumSirasi = 0;
+function fdOturumGecisi(kapaniyor = false) {
+    fdOturumSirasi++;
+    window.fdGorevMerkeziKapat?.();
+    window.fdKvkkOturumunuSifirla?.(kapaniyor);
+    return fdOturumSirasi;
+}
+
+function fdGirisEkraninaDon(mesaj = '') {
+    fdOturumGecisi();
+    clearInterval(kullaniciOturumKalpAtisiZamanlayici);
+    kullaniciOturumKalpAtisiZamanlayici = null;
+    aktifKullaniciOturumId = '';
+    aktifKullaniciOturumToken = '';
+    sessionStorage.removeItem(KULLANICI_OTURUM_ANAHTARI);
+    sessionStorage.removeItem('loggedInUser');
+    activeUser = null;
+    supabaseProfile = null;
+    window.fdPortalPrivateMemoryClear?.({ preserveCache:true });
+    fdPortalBellekOturumu = '';
+    showHub();
+    if (mesaj) {
+        const alan = document.getElementById('loginAlert');
+        alan.textContent = mesaj;
+        alan.style.display = 'block';
+    }
+}
+
+async function supabaseOturumuAc(kullanici, secilenSirketId = '', sira = fdOturumSirasi) {
+        const guncel = () => sira === fdOturumSirasi;
+        if (!guncel()) return false;
         const { data: profil, error } = await supabaseClient.from('profiles').select('id,company_id,employee_legacy_id,role,full_name,must_change_password').eq('id', kullanici.id).maybeSingle();
+        if (!guncel()) return false;
         if (error) throw error;
         if (!profil?.company_id) throw new Error('Bu kullanıcı henüz bir şirkete bağlanmamış. Yönetici tarafından kullanıcı yönetiminden tanımlanmalıdır.');
         if (secilenSirketId && String(profil.company_id) !== String(secilenSirketId)) {
             throw new Error('Bu kullanıcı seçilen şirkete tanımlı değil. Şirket seçimini kontrol edin.');
         }
-        supabaseProfile = profil;
         const isgHesabi = ['IsgUzmani','IsyeriHekimi'].includes(profil.role);
         const { data: sirket } = isgHesabi ? {data:null} : await supabaseClient.from('companies').select('id,short_name,title').eq('id', profil.company_id).maybeSingle();
+        if (!guncel()) return false;
+        supabaseProfile = profil;
         activeUser = { username: profil.full_name || kullanici.email, yetkiKullaniciAdi:String(kullanici.email || '').split('@')[0], rol: profil.role || 'Personel', tcNo: String(profil.employee_legacy_id || ''), sirketId: profil.company_id, sirketAdi: sirket?.short_name || sirket?.title || '', supabaseUserId: kullanici.id, sifreDegismeli:Boolean(profil.must_change_password) };
         if (!isgHesabi && fdPortalBellekOturumu !== fdPortalVeriOturumu()) {
             window.fdPortalPrivateMemoryClear?.({ preserveCache:true });
@@ -169,41 +204,52 @@ async function supabaseOturumuAc(kullanici, secilenSirketId = '') {
                 console.warn('Admin e-posta hesabı otomatik güncellenemedi:', epostaGecisHatasi);
             }
         }
+        if (!guncel()) return false;
         sessionStorage.setItem('loggedInUser', JSON.stringify(activeUser));
         await kullaniciOturumunuBaslat();
+        if (!guncel()) return false;
         if (isgHesabi) await window.fdIsgPrepareSession();
         else {
             await supabaseVerileriniYukle('baslangic');
+            if (!guncel()) return false;
             await supabaseKullanicilariYukle();
         }
+        if (!guncel()) return false;
         const acikModulKorunacak = typeof fdAktifUygulamaSekmesi !== 'undefined' && fdAktifUygulamaSekmesi !== 'home' && Boolean(fdGorunenUygulamaAlaniniBul());
-        if (acikModulKorunacak) fdSekmeCubugunuGuncelle();
+        if (acikModulKorunacak) {
+            fdSekmeCubugunuGuncelle();
+            window.fdKvkkErisimKontrolu?.();
+        }
         else showHub();
         if (!isgHesabi) initUI();
         setTimeout(()=>window.fdBekleyenBildirimiGoster?.(),350);
-        if ((['Personel','Yonetici'].includes(activeUser.rol) || isgHesabi) && activeUser.sifreDegismeli) setTimeout(zorunluSifreModaliniGoster, 50);
+        if ((['Personel','Yonetici'].includes(activeUser.rol) || isgHesabi) && activeUser.sifreDegismeli) setTimeout(() => { if (guncel()) zorunluSifreModaliniGoster(); }, 50);
+        return true;
     }
 
 async function supabaseKayitliOturumuGeriYukle() {
+        if (supabaseManuelGirisBaslatildi) return false;
+        const sira = fdOturumGecisi();
         try {
-            const { data, error } = await supabaseClient.auth.getSession();
+            let { data, error } = await supabaseClient.auth.getSession();
+            if (error?.name === 'AuthRetryableFetchError') {
+                await new Promise(resolve => setTimeout(resolve, 400));
+                if (sira !== fdOturumSirasi || supabaseManuelGirisBaslatildi) return false;
+                ({ data, error } = await supabaseClient.auth.getSession());
+            }
             if (error) throw error;
             // Kullanıcı giriş formunu gönderirken daha önceki oturumun eş zamanlı
             // olarak ekranı açmasına izin verme. Parola sonucu tek belirleyici olsun.
-            if (supabaseManuelGirisBaslatildi) return false;
+            if (sira !== fdOturumSirasi || supabaseManuelGirisBaslatildi) return false;
             if (!data?.session?.user) {
-                sessionStorage.removeItem('loggedInUser');
-                activeUser = null;
-                showHub();
+                fdGirisEkraninaDon();
                 return false;
             }
-            await supabaseOturumuAc(data.session.user, '');
-            return true;
+            return await supabaseOturumuAc(data.session.user, '', sira);
         } catch (error) {
+            if (sira !== fdOturumSirasi || supabaseManuelGirisBaslatildi) return false;
             console.warn('Kayıtlı oturum geri yüklenemedi:', error);
-            sessionStorage.removeItem('loggedInUser');
-            activeUser = null;
-            showHub();
+            fdGirisEkraninaDon('Kayıtlı oturum açılamadı. Lütfen yeniden giriş yapın.');
             return false;
         }
     }
@@ -311,14 +357,13 @@ async function girisParolasiniGuvenliKaydet(kullaniciAdi, parola) {
     }
 
 async function logout() {
-        await kullaniciOturumunuKapat();
-        if (SUPABASE_MODE) await supabaseClient.auth.signOut({ scope:'local' });
-        sessionStorage.removeItem('loggedInUser');
-        activeUser = null;
-        supabaseProfile = null;
-        window.fdPortalPrivateMemoryClear?.({ preserveCache:true });
-        fdPortalBellekOturumu = '';
-        showHub();
+        const sira = fdOturumGecisi(true);
+        try {
+            await kullaniciOturumunuKapat();
+            if (sira === fdOturumSirasi && SUPABASE_MODE) await supabaseClient.auth.signOut({ scope:'local' });
+        } finally {
+            if (sira === fdOturumSirasi) fdGirisEkraninaDon();
+        }
     }
 
 function sifreDegistirmeModaliniHazirla(zorunlu) {
@@ -491,6 +536,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         loginButton.disabled = true;
         loginButton.textContent = 'Kontrol ediliyor...';
         if (SUPABASE_MODE) {
+            const sira = fdOturumGecisi();
             try {
                 supabaseManuelGirisBaslatildi = true;
                 const kullaniciAdi = document.getElementById('loginUser').value.trim();
@@ -501,6 +547,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                 // Giriş ekranından yapılan her deneme bağımsız doğrulanır. Tarayıcıda
                 // kalmış geçerli bir oturum yanlış parolayı örtemez.
                 await supabaseClient.auth.signOut({ scope:'local' });
+                if (sira !== fdOturumSirasi) return;
                 sessionStorage.removeItem('loggedInUser');
                 activeUser = null;
                 supabaseProfile = null;
@@ -508,12 +555,14 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                 let sonGirisHatasi = null;
                 for (const email of supabaseKullaniciEpostalari(kullaniciAdi)) {
                     const sonuc = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (sira !== fdOturumSirasi) return;
                     if (!sonuc.error) { data = sonuc.data; break; }
                     sonGirisHatasi = sonuc.error;
                 }
                 if (!data?.user) throw sonGirisHatasi || new Error('Giriş yapılamadı.');
-                await supabaseOturumuAc(data.user, secilenSirketId);
+                if (!await supabaseOturumuAc(data.user, secilenSirketId, sira)) return;
                 await girisParolasiniGuvenliKaydet(kullaniciAdi, password);
+                if (sira !== fdOturumSirasi) return;
                 localStorage.setItem('lastSelectedCompanyId', secilenSirketId);
                 localStorage.setItem('lastSelectedCompanyName', document.getElementById('loginCompany').options[document.getElementById('loginCompany').selectedIndex]?.text || '');
                 if (document.getElementById('rememberLogin').checked) {
@@ -527,9 +576,9 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                 }
                 document.getElementById('loginAlert').style.display = 'none';
             } catch (error) {
-                await supabaseClient.auth.signOut({ scope:'local' });
-                document.getElementById('loginAlert').textContent = error.message || 'Giriş yapılamadı.';
-                document.getElementById('loginAlert').style.display = 'block';
+                if (sira !== fdOturumSirasi) return;
+                try { await supabaseClient.auth.signOut({ scope:'local' }); }
+                finally { if (sira === fdOturumSirasi) fdGirisEkraninaDon(error.message || 'Giriş yapılamadı.'); }
             } finally {
                 loginButton.disabled = false;
                 loginButton.textContent = 'Güvenli giriş yap';
