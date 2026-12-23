@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261222-s68-2baaf21079c1",
+  "release": "fd-modular-20261223-s68-c7297a8b416f",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -33,9 +33,9 @@
     },
     {
       "path": "core/attendance-assignment-entrypoints.js",
-      "sha256": "31abdbcc521682ad83b953799a3a4a05edc9e2402f9a47e800a2ec9ad475b539",
-      "bytes": 4250,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "9ef9a56924127739c7e069b3cb148287b352b2c20dea399aec7b02a0be25134e",
+      "bytes": 8718,
+      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
     },
     {
       "path": "core/attendance-file-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "4928d8f8ac74f4dc60b1f3047226c3af520d4aa0d3f815316db71afaa98b6268",
+      "sha256": "43d1127152e64c8de0e4747169360451550574f2cb20df5b4a5355a7e6676f4e",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
+      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1311,9 +1311,9 @@
     },
     {
       "path": "shared/attendance-fast.js",
-      "sha256": "a1271aea5cf8b3dc5e4bb3833c01f07d94f5990f0551fa86a50b4e1990df0e57",
-      "bytes": 35943,
-      "sourceRelease": "fd-modular-20261214-s68-5cac7d601f83"
+      "sha256": "c29cf06062fa2cc931ca9c077b2024a965dc13497d1ec4eb80fb3b412a89c99a",
+      "bytes": 41281,
+      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
     },
     {
       "path": "shared/attendance-holiday-shift-label.css",
