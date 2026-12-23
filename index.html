@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261223-s68-c7297a8b416f/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261223-s68-c7297a8b416f">
-<script src="./releases/fd-modular-20261223-s68-c7297a8b416f/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261223-s68-4c3518cf1f25/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261223-s68-4c3518cf1f25">
+<script src="./releases/fd-modular-20261223-s68-4c3518cf1f25/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -599,7 +599,7 @@
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/export-compat.js"></script>
 <script id="fdModuleEntrypoints" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/module-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261222-s68-2baaf21079c1/core/session.js"></script>
-<script src="./releases/fd-modular-20261216-s68-02991222644e/core/data-access.js"></script>
+<script src="./releases/fd-modular-20261223-s68-4c3518cf1f25/core/data-access.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/utilities.js"></script>
 <script id="notification-runtime" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/notification-runtime.js"></script>
 <script src="./releases/fd-modular-20261216-s68-b341b2f33dfa/shared/rental-data.js"></script>
@@ -783,7 +783,7 @@
 <link rel="stylesheet" id="fdAttendanceBalanceDisplayV268" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdAttendanceBalanceDisplayV268.css">
 <script id="fdHesapDonemKorumaV220" src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/fdHesapDonemKorumaV220.js"></script>
 
-<script src="./releases/fd-modular-20261223-s68-c7297a8b416f/core/attendance-assignment-entrypoints.js"></script>
+<script src="./releases/fd-modular-20261223-s68-4c3518cf1f25/core/attendance-assignment-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/attendance-file-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/attendance-import-entrypoints.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/overtime-import-entrypoints.js"></script>
@@ -829,7 +829,7 @@
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/personnel-fast.css">
 <script src="./releases/fd-modular-20261214-s68-5cac7d601f83/shared/personnel-fast.js"></script>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-fast.css">
-<script src="./releases/fd-modular-20261223-s68-c7297a8b416f/shared/attendance-fast.js"></script>
+<script src="./releases/fd-modular-20261223-s68-4c3518cf1f25/shared/attendance-fast.js"></script>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-queue-ui.css">
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/attendance-summary.css">
 <link rel="stylesheet" href="./releases/fd-modular-20261211-s68-ddde429649fc/shared/page-layout.css">
@@ -862,14 +862,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v520';
+      const anahtar='fd-pwa-yenileme-v521';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=520',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=521',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });

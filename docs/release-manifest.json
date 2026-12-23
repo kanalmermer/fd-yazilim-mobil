@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261223-s68-c7297a8b416f",
+  "release": "fd-modular-20261223-s68-4c3518cf1f25",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -33,9 +33,9 @@
     },
     {
       "path": "core/attendance-assignment-entrypoints.js",
-      "sha256": "9ef9a56924127739c7e069b3cb148287b352b2c20dea399aec7b02a0be25134e",
-      "bytes": 8718,
-      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
+      "sha256": "b8b777a84d14e6cb8dd7ceb3b43817d006e108e16e40e5938f0624917d495197",
+      "bytes": 8762,
+      "sourceRelease": "fd-modular-20261223-s68-4c3518cf1f25"
     },
     {
       "path": "core/attendance-file-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "43d1127152e64c8de0e4747169360451550574f2cb20df5b4a5355a7e6676f4e",
+      "sha256": "dca9bc40c92b610404b30006d768b1b5c11845fe9a99f339c9a94e75431f1702",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
+      "sourceRelease": "fd-modular-20261223-s68-4c3518cf1f25"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -99,9 +99,9 @@
     },
     {
       "path": "core/data-access.js",
-      "sha256": "995b5553a2fd5c3d112f0ea419cc034f70b168addb63d8d2466766d1159fdebb",
-      "bytes": 81819,
-      "sourceRelease": "fd-modular-20261216-s68-02991222644e"
+      "sha256": "2f644041eac59677523b8fd81b8caf760a06ec5f2d15812d92b036cb005a82a5",
+      "bytes": 82056,
+      "sourceRelease": "fd-modular-20261223-s68-4c3518cf1f25"
     },
     {
       "path": "core/document-entrypoints.js",
@@ -1311,9 +1311,9 @@
     },
     {
       "path": "shared/attendance-fast.js",
-      "sha256": "c29cf06062fa2cc931ca9c077b2024a965dc13497d1ec4eb80fb3b412a89c99a",
-      "bytes": 41281,
-      "sourceRelease": "fd-modular-20261223-s68-c7297a8b416f"
+      "sha256": "2d5d6e7f2edc4189d02dd5c6e265bb5d1b96d8b0f9b2a0e18024a7a1fe16a251",
+      "bytes": 44885,
+      "sourceRelease": "fd-modular-20261223-s68-4c3518cf1f25"
     },
     {
       "path": "shared/attendance-holiday-shift-label.css",

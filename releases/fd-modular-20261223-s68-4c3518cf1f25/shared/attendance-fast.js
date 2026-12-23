@@ -63,7 +63,7 @@
     function syncIdentity(){
         const current=actor();if(current===identity)return;
         closeLoading(loading);
-        leaveDaily();
+        stopFeed();leaveDaily();
         identity=current;prepared='';generation++;checks.clear();setCold(false);status('');
     }
     // This layer owns no global save/output elements. Percent means completed
@@ -156,7 +156,7 @@
     function refresh(options={}){
         try{
         if(!owned())return Promise.resolve(false);
-        syncIdentity();if(monthlyActive())return options.manual?monthlyRefresh():Promise.resolve(false);if(blocked())return Promise.resolve(false);
+        syncIdentity();if(monthlyActive())return options.manual?monthlyRefresh():monthlyBackground(options.focus===true);if(blocked())return Promise.resolve(false);
         const key=identity,day=reportDay(),selectedYear=year(),jobKey=key+'|'+(day||selectedYear);
         if(!day)leaveDaily();
         if(day&&dailyFailure===jobKey&&!options.force&&!options.opening&&!options.manual)return Promise.resolve(false);
@@ -273,21 +273,119 @@
         el('magicpassOzet')?.replaceChildren();const photo=el('fdAttendancePersonPhoto');if(photo){photo.replaceChildren();photo.hidden=true;}if(typeof magicpassSeciliGunler!=='undefined')magicpassSeciliGunler.clear();monthlyControls(false);setCold(false);
         const p=typeof personeller!=='undefined'?personeller.find(p=>String(p.id)===String(el('magicpassPersonel')?.value)):null;if(el('magicpassSeciliPersonelBaslik'))el('magicpassSeciliPersonelBaslik').textContent=p?.ad||'Personel seçin';if(el('magicpassSeciliPersonelBilgi'))el('magicpassSeciliPersonelBilgi').textContent=p?(p.sube||'')+' · '+(p.gorev||''):'';
     }
-    function monthlyInvalidate(){monthlyLoaded='';monthlyGeneration++;monthlyClear();status('');}
+    // Listing remains opt-in. Only follow the exact actor, company, employee and month requested.
+    let monthlyWanted='',retryTimer=0,retries=0,nextCheck=0;
+    const editing=()=>Boolean(root.fdVardiyaAtamaBekliyor?.()||visible(el('magicpassVardiyaMenu')));
+    // A broadcast is only a hint. Never put row data or identifiers on the wire,
+    // and never use the message payload as an authority for local state.
+    let feed=null,hintTimer=0,lastHintRead=0;
+    function stopFeed(){
+        const old=feed;feed=null;lastHintRead=0;root.clearTimeout(hintTimer);hintTimer=0;
+        if(old?.channel){
+            try{Promise.resolve(old.client.removeChannel(old.channel)).catch(()=>{});}catch(_){}
+        }
+    }
+    function canListen(entry){
+        return feed===entry&&owned()&&allowed(entry.key)&&entry.client===supabaseClient&&
+            monthlyActive()&&visible()&&monthlyWanted&&monthlyWanted===monthlySelection();
+    }
+    function receiveHint(entry){
+        if(!canListen(entry)||root.document.hidden||hintTimer)return;
+        // Coalesce a burst and cap the cost of unsolicited signals. Only an
+        // already listed view may re-read, using its own filters and permissions.
+        const delay=Math.max(90,Math.min(1000,lastHintRead+1000-Date.now()));
+        hintTimer=root.setTimeout(()=>{
+            hintTimer=0;
+            if(!canListen(entry)||root.document.hidden)return;
+            lastHintRead=Date.now();
+            if(monthlyJob?.selection===monthlyWanted){
+                // A read started before the remote commit cannot satisfy this hint.
+                monthlyGeneration++;monthlyJob.cancel();monthlyJob=null;monthlyButton();
+            }
+            monthlyBackground(true);
+        },delay);
+    }
+    function signalChange(){
+        const entry=feed;
+        if(!entry||!allowed(entry.key))return;
+        if(!entry.connected){entry.unsent=true;return;}
+        try{
+            Promise.resolve(entry.channel.send({type:'broadcast',event:'refresh',payload:{}})).catch(()=>{});
+        }catch(_){} // Transport failures never affect the result of the write.
+    }
+    async function watchMonthly(){
+        if(typeof supabaseClient.channel!=='function'||!root.crypto?.subtle)return;
+        const key=actor();
+        if(feed?.key===key&&feed.client===supabaseClient)return;
+        stopFeed();
+        const entry={key,client:supabaseClient,connected:false,joined:false,unsent:false};
+        feed=entry;
+        try{
+            const scope=new TextEncoder().encode('fd-monthly-v1/'+String(activeUser.sirketId));
+            const bytes=new Uint8Array(await root.crypto.subtle.digest('SHA-256',scope));
+            if(!canListen(entry)){if(feed===entry)stopFeed();return;}
+            const topic='fd-m-'+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+            entry.channel=entry.client.channel(topic,{config:{broadcast:{self:false}}});
+            entry.channel.on('broadcast',{event:'refresh'},()=>receiveHint(entry)).subscribe(state=>{
+                if(feed!==entry)return;
+                entry.connected=state==='SUBSCRIBED';
+                if(entry.connected){
+                    if(entry.joined)receiveHint(entry);
+                    entry.joined=true;
+                    if(entry.unsent){entry.unsent=false;signalChange();}
+                }else if(state==='CLOSED')stopFeed();
+            });
+        }catch(_){if(feed===entry)stopFeed();}
+    }
+    root.addEventListener('pagehide',stopFeed);
+    function cancelRetry(){root.clearTimeout(retryTimer);retryTimer=0;}
+    function monthlyInvalidate(){
+        root.clearTimeout(hintTimer);hintTimer=0;
+        monthlyWanted=monthlyLoaded='';monthlyGeneration++;cancelRetry();retries=nextCheck=0;
+        monthlyJob?.cancel();monthlyClear();status('');
+    }
+    function retryMonthly(){
+        cancelRetry();
+        if(!monthlyWanted||monthlyWanted!==monthlySelection()||root.document.hidden||!monthlyActive()||!visible())return;
+        const wait=Math.min(30000,2000*2**Math.min(4,retries++));
+        retryTimer=root.setTimeout(()=>{retryTimer=0;monthlyBackground(true);},wait);
+    }
+    function monthlyBackground(force=false){
+        if(!owned()||!monthlyActive()||!visible()||!allowed()||!monthlyWanted||monthlyWanted!==monthlySelection()||root.document.hidden)return Promise.resolve(false);
+        if(monthlyJob)return monthlyJob.promise;
+        if(blocked()||editing()&&monthlyLoaded===monthlyWanted){
+            if(monthlyLoaded!==monthlyWanted||force)retryMonthly();
+            return Promise.resolve(false);
+        }
+        if(!force&&Date.now()<nextCheck)return Promise.resolve(false);
+        return monthlyRefresh(false);
+    }
+    function connectionChanged(){
+        if(!owned()||!monthlyActive()||!monthlyWanted||monthlyWanted!==monthlySelection()||!visible()||!allowed())return;
+        nextCheck=0;
+        if(root.navigator.onLine===false){
+            monthlyJob?.cancel();
+            status('Bağlantı kesildi. Bağlantı gelince liste yenilenecek.');
+            if(monthlyLoaded!==monthlyWanted)monthlyClear('Bağlantı bekleniyor…');
+            retryMonthly();
+        }else monthlyBackground(true);
+    }
+    root.addEventListener('online',connectionChanged);
+    root.addEventListener('offline',connectionChanged);
     function monthlyButton(){
         const toolbar=el('magicpassAy')?.closest('.magicpass-toolbar');if(!toolbar)return;let b=el('fdAttendanceReload');if(!b){b=root.document.createElement('button');b.id='fdAttendanceReload';b.type='button';b.className='btn-export';b.textContent='Listele';b.title='Seçili personelin ve ayın kayıtlarını sunucudan yenile';b.style.cssText='background:#0f766e;color:#fff';b.onclick=()=>monthlyRefresh();toolbar.insertBefore(b,toolbar.querySelector('button'));}
-        b.disabled=Boolean(monthlyJob);
+        b.disabled=Boolean(monthlyJob?.manual);
     }
     function monthlyOpen(){
         leaveDaily();syncIdentity();initMonth();monthlyInvalidate();monthlyButton();if(!allowed()||!visible())return Promise.resolve(false);
         rebuildSelectors(prepared!==actor(),view());prepared=actor();monthlyClear();return Promise.resolve(true);
     }
     function monthlyBounds(){const month=el('magicpassAy')?.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month||''))throw Error('Geçerli bir ay seçin.');const first=new Date(month+'-01T12:00:00Z'),next=new Date(first);next.setUTCMonth(next.getUTCMonth()+1);const start=new Date(first),end=new Date(next);start.setUTCDate(start.getUTCDate()-8);end.setUTCDate(end.getUTCDate()+8);return{month,start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};}
-    async function monthlyRead(module,person,range,shared,current){
+    async function monthlyRead(module,person,range,shared,current,signal){
         const out=[],seen=new Set();for(let start=0;start<20000;start+=500){if(!current())throw Error('Liste seçimi değişti.');let q=isPersonelUser()?supabaseClient.rpc('portal_my_module_records',{requested_module:module}):supabaseClient.from('portal_records').select('legacy_id,data,company_id').eq('company_id',String(activeUser.sirketId)).eq('module',module);
             if(shared){if(!isPersonelUser())q=q.is('employee_legacy_id',null);q=q.or('and(data->>haftaBaslangic.gte.'+range.start+',data->>haftaBaslangic.lt.'+range.end+'),and(data->>tarih.gte.'+range.start+',data->>tarih.lt.'+range.end+')');}
             else{if(!isPersonelUser())q=q.eq('employee_legacy_id',person);if(module==='izinler')q=q.lte('data->>baslangic',range.end).gte('data->>bitis',range.start);else if(module==='puantaj')q=q.gte('data->>tarih',range.start).lt('data->>tarih',range.end);else q=q.or('and(data->>tarih.gte.'+range.start+',data->>tarih.lt.'+range.end+'),and(data->>zamanDamgasi.gte.'+range.start+'T00:00:00,data->>zamanDamgasi.lt.'+range.end+'T00:00:00)');}
-            const{data,error}=await q.order('legacy_id').range(start,start+499);if(!current())throw Error('Liste seçimi değişti.');if(error)throw error;if(!Array.isArray(data)||data.length>500)throw Error('Liste yanıtı geçersiz.');for(const row of data){const r={...(row.data||{}),id:row.data?.id??row.legacy_id};const legacyPayrollCompany=module==='puantaj'&&!shared&&!isPersonelUser()&&String(row.company_id||'')===String(activeUser.sirketId)&&/^sirket-\d+$/.test(String(r.sirketId||''))&&String(r.pId||r.personelId||'')===person;if(!r.id||seen.has(String(r.id))||r.sirketId&&String(r.sirketId)!==String(activeUser.sirketId)&&!legacyPayrollCompany||!shared&&String(r.pId||r.personelId||'')!==person)throw Error('Liste kayıt kapsamı doğrulanamadı.');seen.add(String(r.id));out.push(r);}if(data.length<500)return out;
+            const query=q.order('legacy_id').range(start,start+499);const{data,error}=await (query.abortSignal?query.abortSignal(signal):query);if(!current())throw Error('Liste seçimi değişti.');if(error)throw error;if(!Array.isArray(data)||data.length>500)throw Error('Liste yanıtı geçersiz.');for(const row of data){const r={...(row.data||{}),id:row.data?.id??row.legacy_id};const legacyPayrollCompany=module==='puantaj'&&!shared&&!isPersonelUser()&&String(row.company_id||'')===String(activeUser.sirketId)&&/^sirket-\d+$/.test(String(r.sirketId||''))&&String(r.pId||r.personelId||'')===person;if(!r.id||seen.has(String(r.id))||r.sirketId&&String(r.sirketId)!==String(activeUser.sirketId)&&!legacyPayrollCompany||!shared&&String(r.pId||r.personelId||'')!==person)throw Error('Liste kayıt kapsamı doğrulanamadı.');seen.add(String(r.id));out.push(r);}if(data.length<500)return out;
         }throw Error('Seçili kapsam kayıt sınırını aşıyor.');
     }
     function monthlyMergeArray(key,remote,before,predicate){
@@ -295,21 +393,104 @@
         for(const id of new Set([...current.keys(),...currentBase.keys(),...server.keys()])){const value=current.get(id),expected=currentBase.get(id);if(!same(value,initial.get(id))||!same(expected,initialBase.get(id))||!same(initial.get(id),initialBase.get(id))){if(value)local.push(value);if(expected)baseline.push(expected);}else if(server.has(id)){local.push(structuredClone(server.get(id)));baseline.push(structuredClone(server.get(id)));}}
         return{local,baseline};
     }
-    function monthlyRefresh(){
-        if(!owned()||!monthlyActive()||!allowed()||!visible()||blocked())return Promise.resolve(false);const selection=monthlySelection();if(monthlyJob?.selection===selection)return monthlyJob.promise;
-        const ticket=++monthlyGeneration,identity=actor(),month=el('magicpassAy')?.value;let selected=String(el('magicpassPersonel')?.value||'');const current=()=>ticket===monthlyGeneration&&allowed(identity)&&visible()&&monthlyActive()&&String(el('magicpassAy')?.value||'')===month&&String(el('magicpassPersonel')?.value||'')===selected&&!blocked();
-        let refreshLoading;let promise;promise=(async()=>{try{monthlyButton();monthlyLoaded='';monthlyClear('Kayıtlar yenileniyor…');if(el('fdAttendanceReload'))el('fdAttendanceReload').disabled=true;status('Kayıtlar yenileniyor…');refreshLoading=beginLoading(current);await new Promise(resolve=>root.requestAnimationFrame(()=>root.requestAnimationFrame(resolve)));if(!current())return false;
-            const metadata=['personeller','subeler'].filter(k=>!yuklenenVeriler.has(k));if(metadata.length){await supabaseVerileriniYukle('vardiya',year(),{anahtarlar:metadata,sirketYukle:false,onbellekKullan:false,yerelDegisiklikleriKoru:true,fdIsCurrent:current});if(!current())return false;rebuildSelectors(true,view());selected=String(el('magicpassPersonel')?.value||'');}
-            if(!selected)throw Error('Personel seçin.');if(isPersonelUser()&&selected!==String(activeUser.tcNo||''))throw Error('Personel kapsamı geçersiz.');const range=monthlyBounds(),company=String(activeUser.sirketId),inDates=d=>String(d||'')>=range.start&&String(d||'')<range.end,belongs=r=>!r.sirketId||String(r.sirketId)===company,own=r=>String(r.pId||r.personelId||'')===selected;
+    function monthlyRefresh(manual=true){
+        if(!owned()||!monthlyActive()||!allowed()||!visible())return Promise.resolve(false);
+        let selection=monthlySelection();
+        if(monthlyJob?.selection===selection&&(!manual||monthlyJob.manual))return monthlyJob.promise;
+        if(manual){
+            monthlyWanted=selection;retries=0;root.clearTimeout(hintTimer);hintTimer=0;
+            if(monthlyJob&&!monthlyJob.manual){monthlyGeneration++;monthlyJob.cancel();monthlyJob=null;}
+        }
+        if(monthlyWanted!==selection)return Promise.resolve(false);
+        if(blocked()||root.fdVardiyaAtamaBekliyor?.()||root.navigator.onLine===false){
+            status('Bağlantı veya devam eden işlem bekleniyor. Liste otomatik yenilenecek.');
+            retryMonthly();return Promise.resolve(false);
+        }
+        watchMonthly().catch(()=>{});cancelRetry();monthlyJob?.cancel();
+        const ticket=++monthlyGeneration,identity=actor(),controller=new AbortController();
+        const sameView=()=>ticket===monthlyGeneration&&owned()&&allowed(identity)&&visible()&&monthlyActive()&&monthlySelection()===selection&&monthlyWanted===selection;
+        const current=()=>sameView()&&!controller.signal.aborted&&!blocked()&&!root.fdVardiyaAtamaBekliyor?.()&&(manual||!editing()||monthlyLoaded!==selection);
+        const job={selection,manual,cancel:()=>controller.abort()};
+        const keep=monthlyLoaded===selection;
+        let refreshLoading,timeout;
+        const run=async()=>{
+            if(!sameView()||controller.signal.aborted)return false;
+            if(!keep){monthlyLoaded='';monthlyClear('Kayıtlar yenileniyor…');}
+            if(manual){
+                status('Kayıtlar yenileniyor…');refreshLoading=beginLoading(current);
+                await new Promise(resolve=>root.requestAnimationFrame(()=>root.requestAnimationFrame(resolve)));
+                if(!current())return false;
+            }
+            const metadata=['personeller','subeler'].filter(k=>!yuklenenVeriler.has(k));
+            if(metadata.length){
+                await supabaseVerileriniYukle('vardiya',year(),{anahtarlar:metadata,sirketYukle:false,onbellekKullan:false,yerelDegisiklikleriKoru:true,fdIsCurrent:current,fdReadSignal:controller.signal});
+                if(!current())return false;
+                const previous=el('magicpassPersonel')?.value;
+                rebuildSelectors(true,view());
+                if(previous&&previous!==el('magicpassPersonel')?.value){monthlyInvalidate();return false;}
+                selection=monthlyWanted=job.selection=monthlySelection();
+            }
+            const selected=String(el('magicpassPersonel')?.value||'');
+            if(!selected){monthlyInvalidate();status('Personel seçin.');return false;}
+            if(isPersonelUser()&&selected!==String(activeUser.tcNo||''))throw Error('Personel kapsamı geçersiz.');const range=monthlyBounds(),company=String(activeUser.sirketId),inDates=d=>String(d||'')>=range.start&&String(d||'')<range.end,belongs=r=>!r.sirketId||String(r.sirketId)===company,own=r=>String(r.pId||r.personelId||'')===selected;
             const vScope=r=>belongs(r)&&((own(r)&&(inDates(r.tarih)||inDates(String(r.zamanDamgasi||'').slice(0,10))))||(!r.pId&&!r.personelId&&(inDates(r.haftaBaslangic)||inDates(r.tarih)))),lScope=r=>belongs(r)&&own(r)&&r.baslangic<=range.end&&r.bitis>=range.start,pScope=r=>(belongs(r)||(!isPersonelUser()&&/^sirket-\d+$/.test(String(r.sirketId||''))))&&own(r)&&inDates(r.tarih);
             const beforeV=root.fdVardiyaArsivBirlesimAnligi(true),capture=k=>({local:structuredClone(veriDizisiniGetir(k)),baseline:JSON.parse(veriSonKayitGoruntuleri.get(k)||'[]')}),beforeL=capture('izinler'),beforeP=capture('puantaj');
-            const [personal,shared,leaves,payroll]=await Promise.all([monthlyRead('vardiya',selected,range,false,current),monthlyRead('vardiya',selected,range,true,current),monthlyRead('izinler',selected,range,false,current),monthlyRead('puantaj',selected,range,false,current)]);if(!current())return false;const combined=[...new Map([...personal,...shared].map(r=>[String(r.id),r])).values()];if(combined.some(r=>!vScope(r))||leaves.some(r=>!lScope(r))||payroll.some(r=>!pScope(r)))throw Error('Dönen kayıtlar seçili kapsamın dışında.');
+            const [personal,shared,leaves,payroll]=await Promise.all([['vardiya',false],['vardiya',true],['izinler',false],['puantaj',false]]
+                .map(([key,shared])=>monthlyRead(key,selected,range,shared,current,controller.signal)));
+            if(!current())return false;
+            const combined=[...new Map([...personal,...shared].map(r=>[String(r.id),r])).values()];if(combined.some(r=>!vScope(r))||leaves.some(r=>!lScope(r))||payroll.some(r=>!pScope(r)))throw Error('Dönen kayıtlar seçili kapsamın dışında.');
+            // An unchanged background poll must not disturb focus, scrolling or cached drafts.
+            const unchanged=(rows,scope,server)=>{
+                const byId=(a,b)=>String(a.id).localeCompare(String(b.id));
+                return fdVardiyaJsonAyniMi(rows.filter(scope).sort(byId),server.slice().sort(byId));
+            };
+            if(!manual&&keep&&unchanged(vardiyaKayitlari,vScope,combined)&&unchanged(izinler,lScope,leaves)&&unchanged(puantajVerileri,pScope,payroll)){
+                status('Kayıtlar güncellendi.');return true;
+            }
+            const checked=!manual&&keep?[...magicpassSeciliGunler]:[];
             const mergedL=monthlyMergeArray('izinler',leaves,beforeL,lScope),mergedP=monthlyMergeArray('puantaj',payroll,beforeP,pScope);if(!root.fdVardiyaKapsamliArsiviUygula(combined,beforeV,vScope))throw Error('Kayıtlar uygulanamadı.');izinler=mergedL.local;puantajVerileri=mergedP.local;veriSonKayitGoruntuleri.set('izinler',JSON.stringify(mergedL.baseline));veriSonKayitGoruntuleri.set('puantaj',JSON.stringify(mergedP.baseline));
-            monthlyLoaded=monthlySelection();monthlyApplying=true;try{magicpassAylikCizelgeyiCiz();}finally{monthlyApplying=false;}monthlyControls(true);status('Kayıtlar güncellendi.');veriOnbelleginiKaydet();return true;
-        }catch(error){if(current()){monthlyClear('Liste yenilenemedi. Listele’ye basarak tekrar deneyin.');status('Kayıtlar yenilenemedi: '+(error.message||error));}return false;}finally{closeLoading(refreshLoading);if(monthlyJob?.promise===promise){monthlyJob=null;if(el('fdAttendanceReload'))el('fdAttendanceReload').disabled=false;}}})();monthlyJob={selection,promise};return promise;
+            monthlyLoaded=monthlySelection();monthlyApplying=true;
+            try{magicpassAylikCizelgeyiCiz();}finally{monthlyApplying=false;}
+            for(const day of checked){
+                const row=[...el('magicpassAylikTablo').tBodies[0].rows].find(r=>r.dataset.tarih===day);
+                if(!row)continue;
+                const box=row.querySelector('.magicpass-gun-sec');if(box)box.checked=true;
+                magicpassGunSecildi(day,true);
+            }
+            monthlyControls(true);status('Kayıtlar güncellendi.');veriOnbelleginiKaydet();return true;
+        };
+        monthlyJob=job;monthlyButton();
+        const interrupted=new Promise(resolve=>{
+            controller.signal.addEventListener('abort',()=>resolve(false),{once:true});
+            timeout=root.setTimeout(job.cancel,15000);
+        });
+        job.promise=Promise.race([Promise.resolve().then(run),interrupted]).then(ok=>{
+            if(ok&&sameView()){retries=0;nextCheck=Date.now()+25000;}
+            return ok;
+        }).catch(error=>{
+            if(!sameView())return false;
+            const message=String(error?.message||error);
+            if(/kapsam|geçersiz|seçin|sınırını|yetki|permission denied/i.test(message)||['42501','PGRST301'].includes(error?.code)){
+                job.noRetry=true;status('Kayıtlar yenilenemedi: '+message);
+            }
+            return false;
+        }).then(ok=>{
+            if(!ok&&sameView()){
+                if(!keep)monthlyClear(job.noRetry?'Liste yenilenemedi. Seçimi kontrol edin.':'Liste yenilenemedi. Yeniden deneniyor…');
+                if(!job.noRetry){
+                    status((keep?'Son liste gösteriliyor. ':'')+'Kayıtlar yenilenemedi. Yeniden deneniyor…');
+                    nextCheck=0;retryMonthly();
+                }
+            }
+            return ok;
+        }).finally(()=>{
+            root.clearTimeout(timeout);closeLoading(refreshLoading);controller.abort();
+            if(monthlyJob===job){monthlyJob=null;monthlyButton();}
+        });
+        return job.promise;
     }
     const monthlyOriginalDraw=root.magicpassAylikCizelgeyiCiz;
-    root.magicpassAylikCizelgeyiCiz=function(...args){if(owned()&&monthlyActive()&&!monthlyApplying&&monthlyLoaded!==monthlySelection()){monthlyLoaded='';monthlyClear();return;}return monthlyOriginalDraw.apply(this,args);};
+    root.magicpassAylikCizelgeyiCiz=function(...args){if(owned()&&monthlyActive()&&!monthlyApplying&&monthlyLoaded!==monthlySelection()){if(monthlyWanted&&monthlyWanted!==monthlySelection())monthlyInvalidate();else if(!monthlyJob)monthlyClear();return;}return monthlyOriginalDraw.apply(this,args);};
 
     async function readArchive(queryPage,size=1000,isCurrent){
         if(typeof queryPage!=='function'||typeof isCurrent!=='function'||!Number.isInteger(size)||size<1||size>1000)throw Error('Giriş-çıkış arşiv okuma kapsamı geçersiz.');
@@ -333,10 +514,10 @@
         const inspect=(list,remote)=>{const ids=new Set();for(const row of list){if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Giriş-çıkış kaydı geçersiz.');const owner=String(row.sirketId||'').trim();if(owner&&owner!==company){if(remote)throw Error('Giriş-çıkış şirket kapsamı doğrulanamadı.');continue;}if(remote&&typeof isPersonelUser==='function'&&isPersonelUser()){const ownPerson=String(activeUser?.tcNo||'').trim();for(const field of ['pId','personelId','employee_legacy_id','tcNo']){const person=String(row[field]??'').trim();if(person&&person!==ownPerson)throw Error('Giriş-çıkış personel kapsamı doğrulanamadı.');}}if(typeof row.id!=='string'&&(typeof row.id!=='number'||!Number.isFinite(row.id)))throw Error('Giriş-çıkış kayıt kimliği geçersiz.');const id=String(row.id??'').trim();if(!id||ids.has(id))throw Error('Giriş-çıkış kayıt kimliği eksik veya yinelenmiş.');ids.add(id);}};
         inspect(rows,true);for(const list of [before.local,before.baseline,vardiyaKayitlari,snapshot])inspect(list,false);return true;
     }
-    root.fdAttendanceFast={open,refresh,readArchive,validateMerge,scopedMerge:monthlyMergeArray};
-    root.setInterval(()=>{if(visible()&&!root.document.hidden)refresh({priority:true}).catch(()=>{});},30000);
-    root.addEventListener('focus',()=>{if(visible())refresh({priority:true}).catch(()=>{});});
-    root.document.addEventListener('visibilitychange',()=>{if(root.document.hidden){generation++;dailyRequest?.abort();return;}if(visible())refresh({priority:true}).catch(()=>{});});
+    root.fdAttendanceFast={open,refresh,signalChange,readArchive,validateMerge,scopedMerge:monthlyMergeArray};
+    root.setInterval(()=>{if(feed&&(!visible()||!monthlyActive()||!allowed(feed.key)))stopFeed();if(visible()&&!root.document.hidden)refresh({priority:true}).catch(()=>{});},30000);
+    root.addEventListener('focus',()=>{if(visible())refresh({priority:true,focus:true}).catch(()=>{});});
+    root.document.addEventListener('visibilitychange',()=>{if(root.document.hidden){generation++;dailyRequest?.abort();monthlyJob?.cancel();return;}if(visible())refresh({priority:true,focus:true}).catch(()=>{});});
     root.document.addEventListener('change',event=>{if(!owned()||!filterIds.has(event.target?.id)||!visible())return;if(monthlyActive()){monthlyInvalidate();return;}if(!complete(year()))setCold(true);refresh({priority:true}).catch(()=>{});},true);
     root.document.addEventListener('click',event=>{
         if(!owned())return;
