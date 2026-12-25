@@ -16,8 +16,9 @@
   & .sa-head p,& .sa-hint,& small {display:block; font-size:13px; color:var(--sa-sub);font-weight:400; margin:4px 0 0}
   & nav {position:static;display:flex;width:100%;flex-wrap:wrap; gap:6px; background:#e6eef5; padding:6px; border-radius:12px; margin-bottom:14px;box-shadow:none}
   & button {position:static; display:inline-flex; align-items:center; justify-content:center; gap:7px; font:600 13px/1.25 "Segoe UI",Arial,sans-serif; text-decoration:none; cursor:pointer;
-    min-height:36px; width:auto; height:auto; margin:0; padding:9px 13px; color:#214364; background:white; border:1px solid #c7dbe8; border-radius:8px; box-shadow:none; text-transform:none; letter-spacing:0; transition:background .12s}
-  & button:hover {background:#ecf5fc;transform:none}
+    min-height:36px; width:auto; height:auto; margin:0; padding:9px 13px; color:#214364; border:1px solid #c7dbe8; border-radius:8px; box-shadow:none; text-transform:none; letter-spacing:0; transition:background .12s}
+  & button:where(:not([data-fd-output-own])),& button[data-act=print] {background:white}
+  & button:where(:not([data-fd-output-own])):hover,& button[data-act=print]:hover {background:#ecf5fc;transform:none}
   & button:focus-visible,& input:focus,& select:focus,& textarea:focus {outline:2px solid #0284c7; outline-offset:1px}
   & button.sa-primary {background:var(--sa-accent); color:white; border-color:var(--sa-accent)}
   & button.sa-primary:hover {background:#035d54}
@@ -86,7 +87,26 @@
   & footer {justify-content:flex-end;background:#f7fafc;border-top:1px solid var(--sa-line);border-bottom:none}
   & dialog form {display:flex;flex-direction:column;min-height:0;max-height:92dvh;margin:0;padding:0}
   & dialog form>[role=status] {margin:6px 18px}
+  & .sa-exports {
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+    & [data-export-status] {font-size:13px;color:var(--sa-sub);overflow-wrap:anywhere}
+    & [role=group] {display:flex;gap:8px}
+    & [role=group] button {min-width:94px;min-height:38px;color:#fff;border:none;border-radius:7px}
+    & [role=group] button:hover {filter:brightness(.93)}
+    & [role=group] button:disabled {opacity:.58;cursor:wait}
+    & [data-act=print] svg {width:17px;height:17px}
+    @media(max-width:560px) {
+      grid-template-columns:auto minmax(0,1fr);gap:6px;
+      & [role=group] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      & button,& [role=group] button {font-size:13px;min-height:42px;min-width:0;padding:8px 4px}
+      & [data-act=print] {min-width:42px}
+      & [data-act=print]:has(svg) span {display:none}
+      & [data-export-status] {grid-column:1/-1;grid-row:1}
+      & [data-export-status]:empty {display:none}
+    }
+  }
   & .sa-paper {width:1000px}
+  & .sa-paper:has(iframe[title="Teklif karşılaştırması"]) {width:1280px}
   & .sa-paper:has(iframe) {height:92dvh}
   & .sa-paper iframe {width:100%;flex:1;border:0;background:white;min-height:0}
   @media(max-width:720px){
@@ -153,13 +173,21 @@
     & .sa-bid-info button {font-size:13px}
     & .sa-bid-firms {margin:10px 0 20px;padding:13px 16px 15px;background:#f3f8fc;border:1px solid var(--sa-line);border-radius:11px}
     & .sa-bid-firms h3 {font-size:13px;margin:0 0 5px;color:#436481}
-    & .sa-bid-firm {display:grid;align-items:end;grid-template-columns:minmax(155px,1.5fr) 155px 108px minmax(146px,1fr) auto;gap:12px}
+    & .sa-bid-firm {display:grid;align-items:end;grid-template-columns:minmax(155px,1.5fr) 155px 108px minmax(146px,1fr);gap:12px}
     & .sa-bid-firm+.sa-bid-firm {border-top:1px solid #d1e1eb;margin-top:12px;padding-top:12px}
     & .sa-firm-title {display:flex;align-items:baseline;gap:8px;align-self:center;overflow-wrap:anywhere}
     & .sa-firm-title span {flex:none;background:#dae9f3;color:#234d6f;border-radius:6px;padding:2px 8px;font-weight:600}
     & .sa-bid-firm button {font-size:13px;color:#135d8b;min-height:38px}
     & .sa-bid-heading {justify-content:space-between}
     & .sa-bid-heading h3 {margin:0}
+    & .sa-bid-heading .sa-actions {margin-left:auto}
+    & button.sa-quote-output {display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:13px;color:#08665d;border-color:#9dcfc7}
+    & button.sa-quote-output svg {width:17px;height:17px}
+    & button.sa-quote-output:hover {background:#e7f6f3}
+    @media(max-width:560px){
+      & .sa-bid-heading .sa-actions {width:100%;justify-content:space-between}
+      & .sa-bid-heading [data-progress] {flex:1}
+    }
     & [data-progress] {font-size:12px;color:#405f77;font-weight:600}
     & .sa-bids>.sa-hint {margin:4px 0 12px}
     & .sa-bids .sa-scroll th {vertical-align:middle}
@@ -198,7 +226,7 @@
       & .sa-many .sa-scroll :is(th,td):first-child:not([colspan]) {position:sticky;left:0;background:#f5f9fc;box-shadow:1px 0 #d7e4ed}
     }
     @media(max-width:1000px){
-      & .sa-bid-firm {grid-template-columns:155px 110px 1fr auto;gap:9px}
+      & .sa-bid-firm {grid-template-columns:155px 110px 1fr;gap:9px}
       & .sa-firm-title {grid-column:1/-1}
       & .sa-picked {flex-basis:100%}
       & footer {gap:7px}
@@ -227,5 +255,44 @@
       & footer button {font-size:12px;padding:8px 6px;flex:1 1 auto}
       & footer [data-act=close] {display:none}
     }
+  }
+  & .sa-request-view {padding:4px 0}
+  & .sa-recipients {margin:16px 0 22px;border:1px solid var(--sa-line);border-radius:10px;overflow:hidden}
+  & .sa-recipient {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}
+  & .sa-recipient+.sa-recipient {border-top:1px solid var(--sa-line)}
+  & .sa-recipient div {min-width:0;overflow-wrap:anywhere}
+  & .sa-recipient button {flex:none}
+  & .sa-recipients .sa-hint:empty {display:none}
+  & .sa-quote .sa-bid-firms summary {font-size:13px;cursor:pointer;color:#275270;font-weight:600}
+  & .sa-quote .sa-bid-firms[open] summary {margin-bottom:14px}
+  & .sa-quote .sa-bid-firms {padding:12px 14px;margin-bottom:16px}
+  & .sa-quote .sa-pack {margin-top:7px;display:grid;gap:6px;min-width:110px}
+  & .sa-quote .sa-pack label {gap:3px;white-space:nowrap;font-size:12px}
+  & .sa-quote .sa-pack small {margin:0;font-weight:600;color:#06746a}
+  & .sa-quote .sa-pack small:empty {display:none}
+  & .sa-quote .sa-pack input:not([type]),& .sa-quote .sa-pack select,& .sa-quote select[data-price-unit] {min-width:0;max-width:100%;font-size:13px;min-height:32px;padding:6px 8px}
+  & .sa-quote select[data-price-unit] {max-width:185px;flex:1 0 108px}
+  & .sa-quote .sa-one select[data-price-unit] {margin-top:6px}
+  & .sa-quote .sa-price-option .sa-incomplete,& .sa-quote .sa-incomplete {font-size:12px;color:#905407}
+  & .sa-quote .sa-one:has(.sa-pack) th:nth-child(2) {min-width:140px}
+  @media(min-width:721px){
+   & .sa-quote .sa-many td:has([data-price-unit]) {min-width:228px}
+   & .sa-quote .sa-price-option:has([data-price-unit]) {
+    display:grid;grid-template-columns:minmax(96px,1.2fr) minmax(93px,1fr);gap:7px;
+    & .sa-price-input {grid-area:2/1}
+    & select {grid-area:2/2;min-height:38px}
+    & .sa-line-total {grid-area:3/1/4/-1}
+    & .sa-pick {grid-area:4/1/5/-1;justify-self:start}
+   }
+   & .sa-quote tr:has(.sa-low) .sa-price-option:has([data-price-unit]) [data-best] {grid-area:1/1/2/-1;display:block;min-height:18px}
+  }
+  @media(max-width:720px){
+   & .sa-recipient {align-items:stretch;flex-direction:column;padding:12px}
+   & .sa-quote .sa-pack {grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px 12px}
+   & .sa-quote .sa-pack small {grid-row:2;grid-column:1/-1}
+   & .sa-quote .sa-price-option select[data-price-unit] {grid-column:1;grid-row:2}
+   & .sa-quote .sa-bids td:has(.sa-pack) {gap:8px}
+   & .sa-quote .sa-one select[data-price-unit] {grid-column:2}
+   & .sa-quote .sa-one .sa-scroll td:has([data-rank]) {grid-template-columns:minmax(65px,32%) minmax(0,1fr)}
   }
 }

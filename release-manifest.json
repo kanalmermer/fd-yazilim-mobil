@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-9c5d80cd9ad0",
+  "release": "fd-modular-20261225-s68-fd637fdc4694",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "5356f6c52773ef4ad6eaa85573859f3dc24e09261d26f71a9a4ee2c8c447391d",
+      "sha256": "fe5bd77413f2a4862062cc88791195251d8f66f77e1dffccd7dd47d0b14d8b77",
       "bytes": 93220,
-      "sourceRelease": "fd-modular-20261225-s68-9c5d80cd9ad0"
+      "sourceRelease": "fd-modular-20261225-s68-fd637fdc4694"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1053,15 +1053,15 @@
     },
     {
       "path": "modules/satinalma/module.js",
-      "sha256": "a30f1c4a60c9237ec118c479853c69826d32e8b8eac3ca02f66ba0d9dcc1c607",
-      "bytes": 72596,
-      "sourceRelease": "fd-modular-20261225-s68-9c5d80cd9ad0"
+      "sha256": "2130586833cf3ad6a079d9a1a7e8a21daba488ceeac3b545e3e990aa5d39ba33",
+      "bytes": 82729,
+      "sourceRelease": "fd-modular-20261225-s68-fd637fdc4694"
     },
     {
       "path": "modules/satinalma/style.css",
-      "sha256": "8a5de24bf10ee3f55cd9d873f36b67456c3446745162b2396541aa6146bff197",
-      "bytes": 20960,
-      "sourceRelease": "fd-modular-20261225-s68-9c5d80cd9ad0"
+      "sha256": "983eb266502c57052ddde88b712e52941e6dbfe5a717d277b9b00224e652f39b",
+      "bytes": 21512,
+      "sourceRelease": "fd-modular-20261225-s68-fd637fdc4694"
     },
     {
       "path": "modules/satinalma/view.html",
