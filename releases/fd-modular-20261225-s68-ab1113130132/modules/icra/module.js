@@ -647,7 +647,7 @@ fdLienAssert(false);
             silId: bitis ? 'icraBitisPdfSil' : 'icraPdfSil',
             urlAlani: bitis ? 'bitisPdfUrl' : 'pdfUrl',
             adAlani: bitis ? 'bitisPdfAdi' : 'pdfAdi',
-            baslik: bitis ? 'İcra Bitiş / Borcu Yoktur Yazısı' : 'İcra Yazısı'
+            baslik: bitis ? 'İcra Bitiş / Haciz Kaldırma Yazısı' : 'İcra Yazısı'
         };
     }
 function icraPdfDurumunuGoster(icra, tur) {
@@ -658,9 +658,10 @@ fdLienAssert(false);
         if (!bilgi) return;
         const url = String(icra?.[alan.urlAlani] || '');
         const dosyaAdi = String(icra?.[alan.adAlani] || alan.baslik);
+        const bitisKorumali = tur === 'bitis' && icraYaziylaKapandiMi(icra);
         if (!url) {
             bilgi.textContent = tur === 'bitis'
-                ? 'Bitiş veya borcu yoktur yazısını buradan ekleyebilirsiniz. En fazla 10 MB.'
+                ? 'PDF ve tarih kaydedildiğinde dosya kapanır. En fazla 10 MB.'
                 : 'Kayıtlı icra yazısı bulunmuyor. En fazla 10 MB.';
             return;
         }
@@ -669,7 +670,7 @@ fdLienAssert(false);
                 <span style="color:#334155; font-weight:750;">📎 ${escapeHtml(dosyaAdi)}</span>
                 <span class="action-btns">
                     <button type="button" class="btn-modern btn-detail-modern" onclick='icraPdfAc(${JSON.stringify(url)}, ${JSON.stringify(String(icra?.dosyaNo || ''))}, ${JSON.stringify(alan.baslik)})'>👁️ Görüntüle</button>
-                    <button type="button" class="btn-modern btn-del-modern" onclick="icraPdfSilmekIcinIsaretle('${tur}')">🗑️ Sil</button>
+                    ${bitisKorumali ? '' : `<button type="button" class="btn-modern btn-del-modern" onclick="icraPdfSilmekIcinIsaretle('${tur}')">🗑️ Sil</button>`}
                 </span>
             </div>`;
     }
@@ -678,14 +679,40 @@ try{
 fdLienAssert(true);
 
         const alan = icraPdfAlanBilgisi(tur);
+        if (tur === 'bitis' && icralar.some(i=>String(i.id)===icraDuzenlenenKayitId && icraYaziylaKapandiMi(i))) {
+            return showToast('Kapanış yazısını değiştirmek için yeni PDF seçin.', 'warning');
+        }
         if (!await fdLienAwait(fdLienConfirm(`${alan.baslik} silinsin mi? Silme işlemi değişiklikleri kaydettiğinizde uygulanacaktır.`))) return;
         document.getElementById(alan.silId).value = '1';
         document.getElementById(alan.inputId).value = '';
+        if(tur==='bitis')fdBitisAlaniniAyarla(null);
         document.getElementById(alan.bilgiId).innerHTML =
             '<span style="display:block; padding:8px 9px; border:1px solid #fecaca; border-radius:8px; background:#fff1f2; color:#be123c; font-weight:800;">🗑️ Değişiklikleri kaydettiğinizde bu PDF silinecek.</span>';
     
 }catch(fdLienError){if(!fdLienValid())return;throw fdLienError;}
 }
+function fdBitisAlaniniAyarla(kayit){
+        const tarih=document.getElementById('icraBitisTarihi');
+        tarih.value=String(kayit?.bitisTarihi||'').slice(0,10);
+        tarih.required=icraYaziylaKapandiMi(kayit);
+        tarih.min=String(kayit?.yaziTarihi||'').slice(0,10);
+        tarih.max=icraBugunAnahtari();
+        document.getElementById('btnIcraKaydet').textContent='💾 Değişiklikleri Kaydet';
+    }
+async function fdBitisBelgesiSec(file){
+        const tarih=document.getElementById('icraBitisTarihi');
+        const input=document.getElementById('icraBitisPdf');
+        const id=icraDuzenlenenKayitId;
+        tarih.required=true;
+        document.getElementById('btnIcraKaydet').textContent='Kaydet ve Dosyayı Kapat';
+        if(tarih.value||!window.pdfjsLib||file.size>ayarSayisi('pdfAzamiMb',10)*1024*1024)return;
+        try{
+            const metin=await fdLienAwait(icraPdfMetniniOku(file));
+            if(id!==icraDuzenlenenKayitId||input.files[0]!==file||tarih.value)return;
+            const bulunan=icraPdfDaireVeTarihBul(String(metin||'').split('\n').slice(0,10)).yaziTarihi;
+            if(bulunan&&bulunan>=tarih.min&&bulunan<=tarih.max)tarih.value=bulunan;
+        }catch(_){/* Taranmış belgelerde tarih elle girilebilir. */}
+    }
 async function icraPdfDosyasiSecildi(tur) {
 try{
 fdLienAssert(true);
@@ -697,10 +724,12 @@ fdLienAssert(true);
             document.getElementById(alan.bilgiId).innerHTML =
                 `<span style="display:block; padding:8px 9px; border:1px solid #bbf7d0; border-radius:8px; background:#f0fdf4; color:#166534; font-weight:800;">📎 Yeni dosya seçildi: ${escapeHtml(input.files[0].name)}</span>`;
             if (tur === 'ana') await fdLienAwait(icraPdfBilgileriniCikar(input.files[0]));
+            if (tur === 'bitis') await fdLienAwait(fdBitisBelgesiSec(input.files[0]));
             return;
         }
         const editId = document.getElementById('icraEditId').value;
         const icra = icralar.find(i => String(i.id) === String(editId));
+        if(tur==='bitis')fdBitisAlaniniAyarla(icra);
         icraPdfDurumunuGoster(icra, tur);
     
 }catch(fdLienError){if(!fdLienValid())return;throw fdLienError;}
@@ -724,6 +753,7 @@ fdLienAssert(false);
         document.getElementById('icraEditId').value = '';
         document.getElementById('icraPdfSil').value = '0';
         document.getElementById('icraBitisPdfSil').value = '0';
+        fdBitisAlaniniAyarla(null);
         document.getElementById('icraKayitBaslik').textContent = '⚖️ Yeni İcra Kesintisi';
         document.getElementById('btnIcraKaydet').textContent = '💾 İcra Kaydını Kaydet';
         document.getElementById('icraBaslangicAy').value = new Date().toISOString().slice(0, 7);
@@ -731,7 +761,7 @@ fdLienAssert(false);
         const pdfOkumaDurumu = document.getElementById('icraPdfOkumaDurumu');
         if (pdfOkumaDurumu) { pdfOkumaDurumu.style.display = 'none'; pdfOkumaDurumu.textContent = ''; }
         document.getElementById('icraBitisPdfGroup').style.display = 'none';
-        document.getElementById('icraBitisPdfMevcut').textContent = 'Biten icra kaydını düzenlerken resmi yazıyı ekleyebilirsiniz. En fazla 10 MB.';
+        document.getElementById('icraBitisPdfMevcut').textContent = 'PDF ve tarih kaydedildiğinde dosya kapanır.';
     }
 function icraDuzenle(id) {
 fdLienAssert(true);
@@ -758,6 +788,7 @@ fdLienAssert(true);
         document.getElementById('icraIban').value = String(icra.iban || '').replace(/(.{4})/g, '$1 ').trim();
         document.getElementById('icraAciklama').value = icra.aciklama || '';
         document.getElementById('icraBitisPdfGroup').style.display = '';
+        fdBitisAlaniniAyarla(icra);
         icraPdfDurumunuGoster(icra, 'ana');
         icraPdfDurumunuGoster(icra, 'bitis');
         document.getElementById('icraKayitBaslik').textContent = '✏️ İcra Kaydını Düzenle';
@@ -836,7 +867,7 @@ if(!fdLienValid())return;
             console.error('İcra ekranı yüklenemedi:', error);
             if (!icralar.length) {
                 document.getElementById('icraListeBody').innerHTML =
-                    '<tr><td colspan="8" style="text-align:center; color:#dc2626; padding:22px;">İcra kayıtları yüklenemedi. Sayfayı yenileyip tekrar deneyin.</td></tr>';
+                    `<tr><td colspan="${icraListeModu === 'biten' ? 9 : 8}" style="text-align:center; color:#dc2626; padding:22px;">İcra kayıtları yüklenemedi. Sayfayı yenileyip tekrar deneyin.</td></tr>`;
             } else {
                 renderIcraListesi();
             }
@@ -972,8 +1003,29 @@ fdLienAssert(true);
             return;
         }
         if (bitisPdfDosyasi && bitisPdfDosyasi.size > pdfAzamiMb * 1024 * 1024) {
-            alert(`İcra bitiş / borcu yoktur PDF dosyası en fazla ${pdfAzamiMb} MB olabilir.`);
+            alert(`Bitiş yazısı PDF dosyası en fazla ${pdfAzamiMb} MB olabilir.`);
             return;
+        }
+        const bitisTarihi = document.getElementById('icraBitisTarihi').value;
+        const oncekiBitis = icraYaziylaKapandiMi(mevcutKayit);
+        const kapanis = Boolean(bitisPdfDosyasi || bitisTarihi || oncekiBitis);
+        const kapanisOncesi = kapanis && mevcutKayit ? structuredClone(mevcutKayit) : null;
+        if (kapanis) {
+            if (!mevcutKayit || !aktifSirketeAit(mevcutKayit) || String(mevcutKayit.pId)!==String(personel.id) ||
+                metniEsitle(mevcutKayit.dosyaNo)!==dosyaNoAnahtari) {
+                alert('Bitiş yazısı için aynı personelin kayıtlı icra dosyasını seçin.'); return;
+            }
+            if (!bitisPdfDosyasi && (bitisPdfSilinsin || !mevcutKayit.bitisPdfUrl)) {
+                alert('Bitiş tarihiyle birlikte kaldırma yazısını PDF olarak ekleyin.'); return;
+            }
+            if (!bitisTarihi || bitisTarihi < document.getElementById('icraYaziTarihi').value || bitisTarihi > icraBugunAnahtari()) {
+                alert('Bitiş tarihi icra yazısı tarihinden önce veya bugünden sonra olamaz.'); return;
+            }
+            if(bitisPdfDosyasi){
+                const ok=await fdLienAwait(bitisPdfDosyasi.slice(0,5).text());
+                const son=await fdLienAwait(bitisPdfDosyasi.slice(-1024).text());
+                if(ok!=='%PDF-'||!son.includes('%%EOF')){alert('Geçerli bir PDF seçin. Dosya kapatılmadı.');return;}
+            }
         }
         const devamEdenVar = icralar.some(i =>
             String(i.id) !== String(editId) &&
@@ -1036,9 +1088,10 @@ fdLienAssert(true);
                 }
                 if (bitisPdfDosyasi) {
                     const eskiId = String(mevcutKayit?.bitisPdfId || '');
-                    const driveDosyaAdi = driveBelgeDosyaAdi(personel.ad, 'İCRA TAKİP', 'BORCU YOKTUR');
+                    const driveDosyaAdi = driveBelgeDosyaAdi(personel.ad, 'İCRA TAKİP', 'BİTİŞ YAZISI '+girilenDosyaNo.replace(/[^0-9A-Za-z]+/g,'-'));
                     const yuklenen = await fdLienAwait(fdLienUploadDraft('bitis',bitisPdfDosyasi,kayit.bitisPdfBase64,driveDosyaAdi));
                     if(eskiId)fdPdfCleanup.push(eskiId);
+                    if(!yuklenen?.id||!yuklenen?.url)throw Error('Bitiş yazısının yüklemesi doğrulanamadı.');
                     kayit.bitisPdfId = yuklenen.id; kayit.bitisPdfUrl = yuklenen.url; kayit.bitisPdfAdi = yuklenen.ad; kayit.bitisPdfBase64 = ''; kayit.bitisPdfSil = false;
                 } else if (bitisPdfSilinsin) {
                     const eskiId = String(mevcutKayit?.bitisPdfId || '');
@@ -1052,6 +1105,16 @@ if(!fdLienValid())return;
                 return;
             }
         }
+        if(kapanis){
+            if(!kayit.bitisPdfUrl || String(document.getElementById('icraEditId').value)!==String(editId) ||
+                document.getElementById('icraBitisTarihi').value!==bitisTarihi ||
+                (document.getElementById('icraBitisPdf').files[0]||null)!==bitisPdfDosyasi ||
+                !fdFinancialJsonEqual(icralar.find(i=>String(i.id)===String(editId)),kapanisOncesi))
+                throw Error('Dosya veya bilgiler değişti. Kaydı yeniden açın.');
+            kayit.bitisTarihi=bitisTarihi;
+            kayit.durum='Kapandı';
+            if(mevcutKayit.dilekceSatirlari)kayit.dilekceSatirlari=mevcutKayit.dilekceSatirlari;
+        }
         const fdDraft=fdFinancialCapture('icralar',fdLienValid,{reportError:false});
         const eskiPersonelId = mevcutKayit?.pId;
         const eskiKayitAktifti = mevcutKayit?.durum === 'Aktif';
@@ -1061,7 +1124,7 @@ if(!fdLienValid())return;
         } else {
             icralar.push(kayit);
         }
-        if (mevcutKayit && eskiKayitAktifti && String(eskiPersonelId) !== String(kayit.pId)) {
+        if (mevcutKayit && eskiKayitAktifti && (kapanis || String(eskiPersonelId) !== String(kayit.pId))) {
             icraSiradakiniAktifEt(eskiPersonelId);
         }
         yuklenenVeriler.add('icralar');
@@ -1092,11 +1155,12 @@ if(!fdLienValid())return;
                     showToast?.('İcra kaydedildi; personel bildirimi gönderilemedi.', 'warning');
                 });
             }
-            event.currentTarget.reset();
+            form.reset();
             document.getElementById('icraBaslangicAy').value = new Date().toISOString().slice(0, 7);
             icraYeniKayitKapat();
-            icraSekmeDegistir('aktif', document.getElementById('btnIcraAktif'));
-            showToast('İcra kaydı kaydedildi.', 'success');
+            if(kapanis)icraSekmeDegistir('biten',document.getElementById('btnIcraBiten'));
+            else icraSekmeDegistir('aktif', document.getElementById('btnIcraAktif'));
+            showToast(kapanis&&!oncekiBitis?'Bitiş yazısı kaydedildi. İcra dosyası kapandı.':'İcra kaydı kaydedildi.', 'success');
         } finally {
 if(fdLienValid()){
 
@@ -1130,7 +1194,23 @@ fdLienAssert(false);
             personelSirasi.get(anahtar).push(i);
         });
         personelSirasi.forEach(dosyalar=>dosyalar.sort((a,b)=>Number(b.durum==='Aktif')-Number(a.durum==='Aktif')||Number(a.siraTarihi||0)-Number(b.siraTarihi||0)).forEach((i,index)=>siraNumaralari.set(i,index+1)));
-        const baslik=document.getElementById('icraListeDonemBaslik');if(baslik)baslik.textContent=icraListeModu==='biten'?'Başlangıç Ayı':'Sıra No';
+        const biten = icraListeModu === 'biten';
+        const baslik = document.getElementById('icraListeDonemBaslik');
+        if (baslik) {
+            baslik.textContent = biten ? 'Başlangıç Ayı' : 'Sıra No';
+            const kapanis = document.getElementById('icraListeKapanisBaslik');
+            if (biten && !kapanis) {
+                const tarihBasligi = document.createElement('th');
+                tarihBasligi.id = 'icraListeKapanisBaslik';
+                tarihBasligi.scope = 'col';
+                tarihBasligi.textContent = baslik.dataset.kapanisBaslik;
+                tarihBasligi.style.whiteSpace = 'normal';
+                tarihBasligi.style.width = 'min(20vw, 106px)';
+                baslik.after(tarihBasligi);
+            } else if (!biten) {
+                kapanis?.remove();
+            }
+        }
         const kayitlar = kapsamKayitlari.filter(i => {
 fdLienAssert(false);
 
@@ -1140,7 +1220,7 @@ fdLienAssert(false);
 fdLienAssert(false);
 
             const bitmis = String(i.durum) === 'Kapandı' || icraKalanBorc(i) <= 0;
-            return icraListeModu === 'biten' ? bitmis : !bitmis;
+            return biten ? bitmis : !bitmis;
         }).sort((a, b) => String(b.baslangicAy || '').localeCompare(String(a.baslangicAy || '')));
 
         body.innerHTML = kayitlar.length ? kayitlar.map(i => {
@@ -1148,14 +1228,14 @@ fdLienAssert(false);
 
             if (!Array.isArray(i.kesintiler)) i.kesintiler = [];
             const kesilen = i.kesintiler.reduce((toplam, k) => toplam + Number(k.tutar || 0), 0);
-            const kalan = Math.max(0, Number(i.toplamBorc || 0) - kesilen);
+            const kalan = icraKalanBorc(i);
             const dosyaNo = escapeHtml(i.dosyaNo || '-');
             const dosyaNoHtml = i.pdfUrl
                 ? `<a href="#" onclick='icraPdfAc(${JSON.stringify(String(i.pdfUrl))}, ${JSON.stringify(String(i.dosyaNo || 'İcra Yazısı'))}); return false;' style="color:inherit; font:inherit; font-weight:inherit; text-decoration:none;"><strong>${dosyaNo}</strong></a>`
                 : `<strong>${dosyaNo}</strong>`;
             const durumHam = String(i.durum || 'Aktif');
             const durumEtiket = durumHam === 'Kapandı'
-                ? 'Tamamlandı'
+                ? (icraYaziylaKapandiMi(i) ? 'Kapandı' : 'Tamamlandı')
                 : ['Bekleyen Sıra', 'Beklemede'].includes(durumHam)
                     ? 'Sırada Bekliyor'
                     : 'Devam Ediyor';
@@ -1167,14 +1247,15 @@ fdLienAssert(false);
             return `<tr>
             <td>${dosyaNoHtml}</td>
             <td><button type="button" class="fd-table-cell-link" data-icra-id="${escapeHtml(String(i.id || ''))}" onclick="icraGecmisiniAc(this.dataset.icraId)">${escapeHtml(i.personelAd || '-')}</button></td>
-            <td>${icraListeModu==='biten'?escapeHtml(String(i.baslangicAy || '-').slice(0, 7)):(siraNumaralari.get(i)||'-')}</td>
+            <td>${biten?escapeHtml(String(i.baslangicAy || '-').slice(0, 7)):(siraNumaralari.get(i)||'-')}</td>
+            ${biten ? `<td style="white-space:nowrap;font-variant-numeric:tabular-nums">${i.bitisTarihi ? escapeHtml(tarihFormati(i.bitisTarihi)) : '—'}</td>` : ''}
             <td>${paraFormatla(i.toplamBorc)}</td>
             <td style="color:#059669; font-weight:800;">${paraFormatla(kesilen)}</td>
             <td style="color:#dc2626; font-weight:800;">${paraFormatla(kalan)}</td>
             <td><span class="badge" style="${durumStil}">${durumEtiket}</span></td>
             <td><div class="action-btns"><button class="btn-modern btn-detail-modern" onclick="icraDetayAc('${i.id}')">📋 Detay</button> ${activeUser?.rol === 'Personel' ? '' : `<button class="btn-modern btn-edit-modern" onclick="icraDuzenle('${i.id}')">✏️ Düzenle</button><button class="btn-modern btn-del-modern" onclick="icraSil('${i.id}')">🗑️ Sil</button>`}</div></td>
         </tr>`;
-        }).join('') : `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:22px;">${personelArama ? 'Aramanıza uygun icra kaydı bulunmuyor.' : (icraListeModu === 'biten' ? 'Biten icra bulunmuyor.' : 'Aktif icra bulunmuyor.')}</td></tr>`;
+        }).join('') : `<tr><td colspan="${biten ? 9 : 8}" style="text-align:center; color:#64748b; padding:22px;">${personelArama ? 'Aramanıza uygun icra kaydı bulunmuyor.' : (biten ? 'Biten icra bulunmuyor.' : 'Aktif icra bulunmuyor.')}</td></tr>`;
     }
 let icraGecmisPersonelId = '';
 let icraGecmisPersonelAdi = '';
@@ -1208,13 +1289,13 @@ fdLienAssert(false);
 fdLienAssert(false);
 
             const kesilen = (Array.isArray(i.kesintiler) ? i.kesintiler : []).reduce((t, k) => t + Number(k.tutar || 0), 0);
-            const kalan = Math.max(0, Number(i.toplamBorc || 0) - kesilen);
+            const kalan = icraKalanBorc(i);
             const durum = String(i.durum || (kalan <= 0 ? 'Kapandı' : 'Aktif'));
-            return `<tr><td>${escapeHtml(i.dosyaNo || '-')}</td><td>${escapeHtml(String(i.baslangicAy || '-').slice(0, 7))}</td><td>${escapeHtml(i.alacakli || '-')}</td><td>${paraFormatla(i.toplamBorc)}</td><td>${paraFormatla(kesilen)}</td><td>${paraFormatla(kalan)}</td><td>${escapeHtml(durum)}</td></tr>`;
+            return `<tr><td>${escapeHtml(i.dosyaNo || '-')}</td><td>${escapeHtml(String(i.baslangicAy || '-').slice(0, 7))}</td><td>${escapeHtml(i.alacakli || '-')}</td><td>${paraFormatla(i.toplamBorc)}</td><td>${paraFormatla(kesilen)}</td><td>${paraFormatla(kalan)}</td><td>${escapeHtml(durum)}${icraYaziylaKapandiMi(i)?' · '+escapeHtml(tarihFormati(i.bitisTarihi)):''}</td></tr>`;
         }).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">Bu personele ait icra kaydı yok.</td></tr>';
         const toplamBorc = kayitlar.reduce((t, i) => t + Number(i.toplamBorc || 0), 0);
         const toplamKesilen = kayitlar.reduce((t, i) => t + (Array.isArray(i.kesintiler) ? i.kesintiler : []).reduce((a, k) => a + Number(k.tutar || 0), 0), 0);
-        document.querySelector('#icraGecmisTablosu tfoot').innerHTML = `<tr><th colspan="3" style="text-align:right;">TOPLAM</th><th>${paraFormatla(toplamBorc)}</th><th>${paraFormatla(toplamKesilen)}</th><th>${paraFormatla(Math.max(0, toplamBorc - toplamKesilen))}</th><th></th></tr>`;
+        document.querySelector('#icraGecmisTablosu tfoot').innerHTML = `<tr><th colspan="3" style="text-align:right;">TOPLAM</th><th>${paraFormatla(toplamBorc)}</th><th>${paraFormatla(toplamKesilen)}</th><th>${paraFormatla(kayitlar.reduce((t,i)=>t+icraKalanBorc(i),0))}</th><th></th></tr>`;
         document.getElementById('modalIcraGecmisi').style.display = 'flex';
     }
 function icraGecmisiniKapat() {
@@ -1225,13 +1306,13 @@ fdLienAssert(false);
 
         const kayitlar = icraGecmisKayitlari();
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet([['DOSYA NO','BAŞLANGIÇ AYI','ALACAKLI','TOPLAM BORÇ','KESİLEN','KALAN','DURUM'], ...kayitlar.map(i => {
+        const ws = XLSX.utils.aoa_to_sheet([['DOSYA NO','BAŞLANGIÇ AYI','ALACAKLI','TOPLAM BORÇ','KESİLEN','KALAN KESİNTİ','DURUM','BİTİŞ TARİHİ'], ...kayitlar.map(i => {
 fdLienAssert(false);
 
             const kesilen = (Array.isArray(i.kesintiler) ? i.kesintiler : []).reduce((t, k) => t + Number(k.tutar || 0), 0);
-            return [i.dosyaNo || '-', String(i.baslangicAy || '').slice(0, 7), i.alacakli || '-', Number(i.toplamBorc || 0), kesilen, Math.max(0, Number(i.toplamBorc || 0) - kesilen), i.durum || 'Aktif'];
+            return [i.dosyaNo || '-', String(i.baslangicAy || '').slice(0, 7), i.alacakli || '-', Number(i.toplamBorc || 0), kesilen, icraKalanBorc(i), i.durum || 'Aktif', i.bitisTarihi ? tarihFormati(i.bitisTarihi) : ''];
         })]);
-        ws['!cols'] = [{wch:18},{wch:16},{wch:32},{wch:16},{wch:16},{wch:16},{wch:16}];
+        ws['!cols'] = [{wch:18},{wch:16},{wch:32},{wch:16},{wch:16},{wch:18},{wch:16},{wch:16}];
         XLSX.utils.book_append_sheet(wb, ws, 'İcra Geçmişi');
         XLSX.writeFile(wb, `Icra_Gecmisi_${icraGecmisYili}.xlsx`);
     }
@@ -1250,12 +1331,14 @@ fdLienAssert(false);
                 ? `<button type="button" class="btn-modern btn-detail-modern" onclick='icraPdfAc(${JSON.stringify(String(icra.pdfUrl))}, ${JSON.stringify(String(icra.dosyaNo || ''))}, "İcra Yazısı")'>📄 İcra Yazısı</button>`
                 : '',
             icra.bitisPdfUrl
-                ? `<button type="button" class="btn-modern btn-detail-modern" onclick='icraPdfAc(${JSON.stringify(String(icra.bitisPdfUrl))}, ${JSON.stringify(String(icra.dosyaNo || ''))}, "İcra Bitiş / Borcu Yoktur Yazısı")'>✅ Bitiş / Borcu Yoktur Yazısı</button>`
+                ? `<button type="button" class="btn-modern btn-detail-modern" onclick='icraPdfAc(${JSON.stringify(String(icra.bitisPdfUrl))}, ${JSON.stringify(String(icra.dosyaNo || ''))}, "İcra Bitiş / Haciz Kaldırma Yazısı")'>📄 Bitiş Yazısı</button>`
                 : ''
         ].filter(Boolean).join('');
         document.getElementById('icraDetayBanka').innerHTML =
             `<strong>İcra Dairesi:</strong> ${escapeHtml(icra.icraDairesi || '-')}<br><strong>İcra Yazısı Tarihi:</strong> ${escapeHtml(tarihFormati(icra.yaziTarihi) || '-')}<br><strong>Hesap Adı:</strong> ${escapeHtml(icra.hesapAdi || '-')}<br><strong>IBAN:</strong> ${escapeHtml(icra.iban || '-')}` +
+            (icraYaziylaKapandiMi(icra) ? `<div style="margin-top:8px;color:#047857"><strong>Dosya kapandı</strong> · Bitiş tarihi ${escapeHtml(tarihFormati(icra.bitisTarihi))}</div>` : '') +
             (belgeButonlari ? `<div class="action-btns" style="margin-top:10px;">${belgeButonlari}</div>` : '');
+        document.getElementById('icraKesintiFormu').style.display = icraYaziylaKapandiMi(icra) ? 'none' : '';
         document.getElementById('icraKesintiAy').value = new Date().toISOString().slice(0, 7);
         document.getElementById('icraKesintiTutar').value = '';
         document.getElementById('modalIcraDetay').style.display = 'flex';
@@ -1278,11 +1361,11 @@ fdLienAssert(false);
         body.innerHTML = sirali.length ? sirali.map(k => `<tr>
             <td>${escapeHtml(k.ay || '-')}</td>
             <td>${paraFormatla(k.tutar)}</td>
-            <td>${activeUser?.rol === 'Personel' ? '' : `<button class="btn-modern btn-del-modern" onclick="icraKesintiSil('${k.id}')">🗑️ Sil</button>`}</td>
+            <td>${activeUser?.rol === 'Personel' || icraYaziylaKapandiMi(icra) ? '' : `<button class="btn-modern btn-del-modern" onclick="icraKesintiSil('${k.id}')">🗑️ Sil</button>`}</td>
         </tr>`).join('') : '<tr><td colspan="3" style="text-align:center; color:#64748b;">Henüz kesinti girilmedi.</td></tr>';
         const kesilen = icra.kesintiler.reduce((toplam, k) => toplam + Number(k.tutar || 0), 0);
-        const kalan = Math.max(0, Number(icra.toplamBorc || 0) - kesilen);
-        document.getElementById('icraDetayOzet').textContent = `Toplam borç: ${paraFormatla(icra.toplamBorc)} • Kesilen: ${paraFormatla(kesilen)} • Kalan: ${paraFormatla(kalan)}`;
+        const kalan = icraKalanBorc(icra);
+        document.getElementById('icraDetayOzet').textContent = `Toplam borç: ${paraFormatla(icra.toplamBorc)} • Kesilen: ${paraFormatla(kesilen)} • ${icraYaziylaKapandiMi(icra)?'Kesinti sona erdi':'Kalan: '+paraFormatla(kalan)}`;
     }
 async function icraKesintiEkle(event) {
 try{
@@ -1322,6 +1405,7 @@ fdLienAssert(true);
         const id = document.getElementById('icraDetayId').value;
         const icra = icralar.find(i => String(i.id) === String(id));
         if (!icra) return;
+        if (icraYaziylaKapandiMi(icra)) return showToast('Bitiş yazısıyla kapanan dosyanın geçmiş kesintileri korunur.', 'warning');
         const fdDraft=fdFinancialCapture('icralar',fdLienValid);
         icra.kesintiler = (icra.kesintiler || []).filter(k => String(k.id) !== String(kesintiId));
         if (icra.durum === 'Kapandı') {

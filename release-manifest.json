@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-fc8485850cc0",
+  "release": "fd-modular-20261225-s68-ab1113130132",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "4794e23a2e8f6dafb356413b3a919ac5e00354ec3aed6819c59e45ad3095431c",
+      "sha256": "5db659fd70b73225794b5a77d2bcd82c4c61eaa9e3c8d1f152394329a0f96140",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
+      "sourceRelease": "fd-modular-20261225-s68-ab1113130132"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -657,15 +657,15 @@
     },
     {
       "path": "modules/icra/module.js",
-      "sha256": "eea946dea16472cc5df3264cf891c4e15cc3423fc81e21bd4ebeb6edad216240",
-      "bytes": 133687,
-      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
+      "sha256": "5b286ab68507285a2c798d92da210bb44e5b5898e02500652c927364f203200d",
+      "bytes": 134368,
+      "sourceRelease": "fd-modular-20261225-s68-ab1113130132"
     },
     {
       "path": "modules/icra/view.html",
-      "sha256": "a907206658876f1567380d3073e33775aa887d3a71628dce3b488af15cde7f25",
-      "bytes": 9541,
-      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
+      "sha256": "60a3ffcb3d29bb752ce7932a4aa1efd385dd94e9ca670d7b4ac3eb9c45dc1324",
+      "bytes": 9619,
+      "sourceRelease": "fd-modular-20261225-s68-ab1113130132"
     },
     {
       "path": "modules/ihracat/module.js",
