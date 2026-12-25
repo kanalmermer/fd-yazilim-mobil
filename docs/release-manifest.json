@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261223-s68-c57ac06702ac",
+  "release": "fd-modular-20261225-s68-fc8485850cc0",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "2f1ca684f64b51d7dcbc190a03d1a933c6d71314281744c45794f4763d916ad3",
+      "sha256": "4794e23a2e8f6dafb356413b3a919ac5e00354ec3aed6819c59e45ad3095431c",
       "bytes": 92396,
-      "sourceRelease": "fd-modular-20261223-s68-c57ac06702ac"
+      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -657,15 +657,15 @@
     },
     {
       "path": "modules/icra/module.js",
-      "sha256": "568c4a034318cdb6b7c10d6e24357e3e02d9c310aa9e26c141972510779ad036",
-      "bytes": 128674,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "eea946dea16472cc5df3264cf891c4e15cc3423fc81e21bd4ebeb6edad216240",
+      "bytes": 133687,
+      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
     },
     {
       "path": "modules/icra/view.html",
-      "sha256": "5f7a0b95733c2fa5e982333523dc873c33eb8314572d2eda24fd38ca8e791ea5",
-      "bytes": 9149,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "a907206658876f1567380d3073e33775aa887d3a71628dce3b488af15cde7f25",
+      "bytes": 9541,
+      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
     },
     {
       "path": "modules/ihracat/module.js",
@@ -1419,9 +1419,9 @@
     },
     {
       "path": "shared/enforcement-data.js",
-      "sha256": "d3e8f0bfaded54d21f1177a00a441b1ddc4cb54a7828f10131fe50310530e80b",
-      "bytes": 3034,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "41590de35e6f426bf0266e39aac3c4e6604e724a2f085e98986bed92043aa077",
+      "bytes": 3355,
+      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
     },
     {
       "path": "shared/export-compat.js",
@@ -1581,9 +1581,9 @@
     },
     {
       "path": "shared/personnel-runtime.js",
-      "sha256": "2ac2df82296436a3ba40c1d45f296e0e1857b479536fb01bbfe8e939097ab28e",
-      "bytes": 231984,
-      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
+      "sha256": "4c4d4728fdf314a169be326ba6514029082a84a7b03a05f9009c752ba442a923",
+      "bytes": 234002,
+      "sourceRelease": "fd-modular-20261225-s68-fc8485850cc0"
     },
     {
       "path": "shared/personnel-templates/catalog.js",
