@@ -1,0 +1,11 @@
+window.openAlisFiyatApp=function(){return FDModules.open('alisfiyat',[],this);};
+fdUygulamaSekmeTanimlari.alisfiyat={ad:'Alış Fiyat Takibi',ikon:'🧾',acilis:'openAlisFiyatApp'};
+fdSekmeFonksiyonlari.openAlisFiyatApp='alisfiyat';
+if(!fdSekmeAlanlari.includes('alisFiyatApp'))fdSekmeAlanlari.push('alisFiyatApp');
+ANA_MENU_MODUL_KOKLERI.alisfiyat='#alisFiyatApp';
+window.openSatinAlmaApp=function(){return FDModules.open('satinalma',[],this);};
+fdUygulamaSekmeTanimlari.satinalma={ad:'Satın Alma',ikon:'🛒',acilis:'openSatinAlmaApp'};
+fdSekmeFonksiyonlari.openSatinAlmaApp='satinalma';
+if(!fdSekmeAlanlari.includes('fdSatinAlmaApp'))fdSekmeAlanlari.push('fdSatinAlmaApp');
+ANA_MENU_MODUL_KOKLERI.satinalma='#fdSatinAlmaApp';
+fdSekmeSisteminiKur();

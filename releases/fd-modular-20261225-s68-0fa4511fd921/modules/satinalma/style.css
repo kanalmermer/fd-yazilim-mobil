@@ -1,0 +1,140 @@
+/* Confine the purchasing workspace and the embedded invoice comparison to their own roots. */
+:is(#fdSatinAlmaApp,#fdSaInvoice) {
+  --sa-ink:#17314c; --sa-sub:#536c81; --sa-line:#d6e3ec; --sa-tint:#eef5fa; --sa-accent:#08766b;
+  color:var(--sa-ink); font:14px/1.48 "Segoe UI",Arial,sans-serif; text-align:left;
+  & *, & *::before, & *::after {box-sizing:border-box}
+  & [hidden] {display:none!important}
+  & .sa-shell {width:min(1510px,96%); margin:20px auto 42px; padding:0; background:none; box-shadow:none}
+  & h1,& h2,& h3,& p {padding:0; margin:0; color:inherit; text-align:left; letter-spacing:0}
+  & h1 {font-size:23px; font-weight:700; border:0; line-height:1.3}
+  & h2 {font-size:19px; line-height:1.35; border:0; overflow-wrap:anywhere}
+  & h3 {font-size:16px; margin:10px 0}
+  & .sa-head,& .sa-tools,& .sa-actions,& .sa-item,& .sa-choice,& footer,& :is(dialog) header,&:is(dialog) header {
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  }
+  & .sa-head {justify-content:space-between; padding:5px 1px 18px}
+  & .sa-head p,& .sa-hint,& small {display:block; font-size:13px; color:var(--sa-sub);font-weight:400; margin:4px 0 0}
+  & nav {position:static;display:flex;width:100%;flex-wrap:wrap; gap:6px; background:#e6eef5; padding:6px; border-radius:12px; margin-bottom:14px;box-shadow:none}
+  & button {position:static; display:inline-flex; align-items:center; justify-content:center; gap:7px; font:600 13px/1.25 "Segoe UI",Arial,sans-serif; text-decoration:none; cursor:pointer;
+    min-height:36px; width:auto; height:auto; margin:0; padding:9px 13px; color:#214364; background:white; border:1px solid #c7dbe8; border-radius:8px; box-shadow:none; text-transform:none; letter-spacing:0; transition:background .12s}
+  & button:hover {background:#ecf5fc;transform:none}
+  & button:focus-visible,& input:focus,& select:focus,& textarea:focus {outline:2px solid #0284c7; outline-offset:1px}
+  & button.sa-primary {background:var(--sa-accent); color:white; border-color:var(--sa-accent)}
+  & button.sa-primary:hover {background:#035d54}
+  & button.sa-dark {background:#19496c;color:white;border-color:#19496c}
+  & button.sa-link {background:none; border:0; padding:0; min-height:28px; text-align:left; color:#096e97; font-size:14px; justify-content:flex-start; overflow-wrap:anywhere}
+  & button.sa-link:hover {color:var(--sa-accent)}
+  & nav button {background:none;border-color:transparent;color:#446179;padding:11px 16px}
+  & nav span {color:#4c6579;font-size:12px;background:#d9e5f0;border-radius:20px;padding:2px 7px}
+  & nav button[aria-current=page] {background:white;color:#036d65;box-shadow:0 2px 5px #17314c0c}
+  & nav button[aria-current=page] span {background:#d8f5ed;color:#075e53}
+  & [data-sa=body] {padding:17px; background:#fff; border:1px solid var(--sa-line); border-radius:14px}
+  & .sa-tools {margin:0 0 14px;gap:10px}
+  & .sa-tools:not(:first-child) {margin:14px 0 0}
+  & .sa-tools .sa-actions {margin-left:auto}
+  & .sa-tools .sa-hint {flex:1;min-width:170px}
+  & label {display:flex;flex-direction:column;gap:5px;align-items:stretch;font-size:13px;font-weight:600;color:#34536c;text-align:left;margin:0;min-width:0}
+  & input:not([type=checkbox],[type=radio]),& textarea,& select {display:block; min-width:0; width:100%; padding:9px 10px; margin:0; min-height:38px; height:auto; line-height:1.4; border:1px solid #bdd3e0; border-radius:7px; background:white; color:#17314c; font:400 14px "Segoe UI",Arial,sans-serif; text-align:left; text-transform:none; box-shadow:none}
+  & input[type=checkbox],& input[type=radio] {display:inline-block; width:17px; height:17px; min-height:0; margin:0; padding:0; accent-color:var(--sa-accent); cursor:pointer; flex:0 0 auto}
+  & input[type=file] {max-width:100%}
+  & .sa-tools input[type=search] {max-width:420px;flex:1 1 280px}
+  & .sa-tools select {width:auto;max-width:100%}
+  & .sa-empty {text-align:center;border:1px dashed #c4d7e4;border-radius:10px;padding:54px 12px;background:#fafcfe}
+  & .sa-empty :is(p,h3) {text-align:center}
+  & .sa-empty button {margin-top:18px}
+  & .sa-scroll {overflow:auto; max-width:100%;border:1px solid var(--sa-line);border-radius:10px}
+  & .sa-scroll table {width:100%; min-width:640px; table-layout:auto; margin:0; border-collapse:collapse;border:0;box-shadow:none; color:inherit; font-size:14px; font-variant-numeric:tabular-nums}
+  & .sa-scroll :is(th,td) {position:static;padding:12px;vertical-align:middle;border:none;border-bottom:1px solid #e2ebf3;text-align:left;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:normal;font-weight:400;min-width:65px;color:inherit;background:transparent}
+  & .sa-scroll th {font-size:13px;background:var(--sa-tint);font-weight:600;color:#385774;vertical-align:top}
+  & .sa-scroll tbody tr {background:#fff}
+  & .sa-scroll tbody tr:nth-child(even) {background:#f8fbfd}
+  & .sa-scroll tbody tr:hover {background:#f0f8fb}
+  & .sa-scroll tbody tr:last-child td {border-bottom:0}
+  & .sa-scroll td.sa-low {background:#e5f8f0}
+  & .sa-low small {color:#086348}
+  & .sa-scroll td.sa-spec {max-width:350px;white-space:pre-line}
+  & .sa-scroll td:has(input[type=checkbox]:only-child) {width:52px}
+  & .sa-scroll td select {min-width:158px;max-width:250px}
+  & .sa-item {flex-wrap:nowrap;min-width:158px;max-width:410px;gap:12px}
+  & .sa-item>div {min-width:0}
+  & .sa-item small {margin:0}
+  & .sa-photo {display:block;width:50px;height:50px;flex:none;border-radius:8px;object-fit:contain;background:white;border:1px solid #d5e4ed}
+  & .sa-initial {display:grid;place-items:center;background:#edf5fa;color:#356786;font-size:20px;font-weight:600}
+  & .sa-chip {display:inline-block;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;color:#076653;background:#def4e9}
+  & .sa-chip.dark {color:#195683;background:#ddebfa}
+  & .sa-chip.bad {color:#9f1d2b;background:#ffe6e6}
+  & .sa-chip.warn {color:#815012;background:#fff1cf}
+  & .sa-ok,& .sa-alert {margin:6px 0 12px; padding:10px 14px;border-radius:8px;background:#ddf6ed;color:#095849}
+  & .sa-alert {background:#ffede9;color:#9e2918}
+  & .sa-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  & .sa-full {grid-column:1/-1}
+  & .sa-vendors {display:flex;flex-wrap:wrap;gap:8px;max-height:152px;overflow:auto;padding:6px 2px}
+  & .sa-choice {display:flex; flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;cursor:pointer}
+  & .sa-choice small {margin:0}
+  & .sa-vendors label {border:1px solid var(--sa-line);padding:8px;border-radius:7px}
+  & .sa-vendors label:has(:checked) {background:#edfdf6;border-color:#48a89c}
+  & .sa-offer {display:grid;gap:7px;min-width:175px}
+  & .sa-scroll input.sa-value {width:118px;text-align:right;min-width:90px}
+  & .sa-inner {overflow:auto;min-height:0;padding:19px 22px;overscroll-behavior:contain}
+  & .sa-inner>label, & .sa-inner>.sa-scroll, & .sa-inner>.sa-hint, & .sa-inner>h3, & [data-summary] {margin-top:14px}
+  & .sa-total {text-align:right;margin:12px 0}
+  & button.sa-x {font-size:23px;line-height:1;padding:4px 10px;border:0;color:#58738b}
+  & dialog[open],&:is(dialog[open]) {display:flex;flex-direction:column}
+  & dialog,&:is(dialog) {position:fixed;inset:0;margin:auto;max-width:96vw;max-height:92dvh;width:690px;padding:0;border:none;border-radius:15px;box-shadow:0 18px 70px #0b283e40;color:var(--sa-ink);background:#fff;overflow:hidden}
+  & dialog.sa-wide,&:is(dialog) {width:1220px}
+  & dialog::backdrop,&:is(dialog)::backdrop {background:rgba(13,34,55,.48)}
+  & dialog header,&:is(dialog) header,& footer {display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--sa-line);background:white;position:static;flex-shrink:0}
+  & footer {justify-content:flex-end;background:#f7fafc;border-top:1px solid var(--sa-line);border-bottom:none}
+  & dialog form {display:flex;flex-direction:column;min-height:0;max-height:92dvh;margin:0;padding:0}
+  & dialog form>[role=status] {margin:6px 18px}
+  & .sa-paper {width:1000px}
+  & .sa-paper:has(iframe) {height:92dvh}
+  & .sa-paper iframe {width:100%;flex:1;border:0;background:white;min-height:0}
+  @media(max-width:720px){
+    & .sa-shell {width:100%;margin:12px auto;padding:0 8px}
+    & h1 {font-size:20px}
+    & .sa-head {gap:12px}
+    & nav {display:grid;grid-template-columns:1fr 1fr;gap:3px}
+    & nav button {font-size:12px;padding:8px 3px}
+    & [data-sa=body],& .sa-inner {padding:10px}
+    & .sa-tools input[type=search] {max-width:none}
+    & .sa-tools .sa-actions {margin:0;gap:6px}
+    & button {padding:8px;font-size:12px}
+    & .sa-grid {grid-template-columns:1fr;gap:10px}
+    & dialog header,&:is(dialog) header,& footer {padding:9px 10px}
+    & .sa-scroll :is(th,td) {padding:9px}
+    & .sa-item {flex-wrap:wrap}
+    & .sa-scroll {border:0;overflow:visible}
+    & .sa-scroll table,& .sa-scroll tbody {display:block;min-width:0;width:100%}
+    & .sa-scroll thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    & .sa-matrix thead {display:block;position:static;clip-path:none;width:auto;height:auto}
+    & .sa-scroll tr {display:block;margin:0 0 12px;border:1px solid var(--sa-line);border-radius:10px;overflow:hidden}
+    & .sa-scroll tr:last-child {margin-bottom:0}
+    & .sa-matrix thead tr {margin-bottom:12px}
+    & .sa-matrix th {display:block}
+    & .sa-matrix th:first-child,& .sa-matrix th:nth-child(2) {display:none}
+    & .sa-offer {grid-template-columns:minmax(0,1.5fr) minmax(85px,1fr);align-items:end}
+    & .sa-offer strong,& .sa-offer button {grid-column:1/-1}
+    & .sa-scroll tbody tr td,& .sa-scroll td:has(input[type=checkbox]:only-child) {
+      display:grid;grid-template-columns:minmax(65px,32%) minmax(0,1fr);gap:3px 8px;
+      width:100%;max-width:none;align-items:center;text-align:left;
+    }
+    & .sa-scroll tbody tr td:not(:last-child) {border-bottom:1px solid #edf2f6}
+    & .sa-scroll td[data-label]::before {content:attr(data-label);font-size:12px;color:#4b6377;font-weight:600}
+    & .sa-scroll tbody tr td[colspan] {display:block;font-weight:600;background:var(--sa-tint)}
+    & .sa-scroll td:not(:has(.sa-choice))>small,& .sa-scroll td>small,& .sa-scroll td>.sa-item+span {grid-column:2}
+    & .sa-scroll td:empty {display:none}
+    & .sa-scroll td select,& .sa-scroll input.sa-value,& .sa-item {min-width:0;width:100%}
+    & .sa-scroll td button,& .sa-scroll .sa-chip {justify-self:start}
+    & .sa-choice {min-width:0;flex-wrap:wrap}
+    & .sa-choice input.sa-value {flex:1}
+    & .sa-scroll .sa-photo {width:36px;height:36px}
+    & .sa-scroll .sa-item {display:grid;grid-template-columns:36px minmax(0,1fr)}
+    & .sa-scroll .sa-item .sa-link {min-height:0}
+    & .sa-scroll td>div:has(.sa-choice) {max-width:100%}
+    & dialog[open] form {width:100%}
+    & dialog header,&:is(dialog) header {flex-wrap:nowrap}
+    & dialog header h2,&:is(dialog) header h2 {font-size:16px;min-width:0}
+    & footer button {flex:1 0 auto}
+  }
+}
