@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-0fa4511fd921",
+  "release": "fd-modular-20261225-s68-a0b48e727bc1",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "28036f6b9c7a97d477da3b7593a9fdb5825a9bf231af8c3e5a2dc9fc50f9a47d",
+      "sha256": "74f15ed1935947fac22fc8a17e81027c6426619a8d6b7588e8b8bfd531213244",
       "bytes": 93220,
-      "sourceRelease": "fd-modular-20261225-s68-0fa4511fd921"
+      "sourceRelease": "fd-modular-20261225-s68-a0b48e727bc1"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -315,9 +315,9 @@
     },
     {
       "path": "modules/alisfiyat/style.css",
-      "sha256": "1845250d53daef75bb2fff564cf476d84c3326d5fc87644f6a4a4853ee23bc93",
-      "bytes": 1421,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "8cf9a0fa448fdd57234c23419d0c444dd3ccdbfa020a186aabfe3b2d263af869",
+      "bytes": 4249,
+      "sourceRelease": "fd-modular-20261225-s68-a0b48e727bc1"
     },
     {
       "path": "modules/alisfiyat/view.html",
@@ -1053,9 +1053,9 @@
     },
     {
       "path": "modules/satinalma/module.js",
-      "sha256": "38f91e6cd9a52cc06dc14892e4d4c6b8080c9667ed0ef5ca945dd4bbc4e327d2",
-      "bytes": 47112,
-      "sourceRelease": "fd-modular-20261225-s68-0fa4511fd921"
+      "sha256": "027c4c31a1bb6de013d5ba05110fa5e60e080688278e6b35f154faeea3cd2a5d",
+      "bytes": 45255,
+      "sourceRelease": "fd-modular-20261225-s68-a0b48e727bc1"
     },
     {
       "path": "modules/satinalma/style.css",
@@ -1431,9 +1431,9 @@
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "04698c3172688a568c07ba986a2e8e806f513dfe49736cfe3bfcf2d7caa43df0",
-      "bytes": 82987,
-      "sourceRelease": "fd-modular-20261225-s68-0fa4511fd921"
+      "sha256": "a706fb51218913fdd5820e269c2313727c5df2766757691b4d23042b272d1196",
+      "bytes": 98472,
+      "sourceRelease": "fd-modular-20261225-s68-a0b48e727bc1"
     },
     {
       "path": "shared/enforcement-data.js",

@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261225-s68-0fa4511fd921/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261225-s68-0fa4511fd921">
-<script src="./releases/fd-modular-20261225-s68-0fa4511fd921/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261225-s68-a0b48e727bc1/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261225-s68-a0b48e727bc1">
+<script src="./releases/fd-modular-20261225-s68-a0b48e727bc1/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -842,7 +842,7 @@
 <div id="fdSatinAlmaApp" data-fd-module-placeholder="satinalma" style="display:none"></div>
 <div id="fdSaInvoice" data-fd-module-placeholder="satinalma" style="display:none"></div>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/edm-tracker.css">
-<script src="./releases/fd-modular-20261225-s68-0fa4511fd921/shared/edm-tracker.js"></script>
+<script src="./releases/fd-modular-20261225-s68-a0b48e727bc1/shared/edm-tracker.js"></script>
 <script src="./releases/fd-modular-20261225-s68-0fa4511fd921/core/edm-entrypoints.js"></script>
 <div id="kurGecmisiApp" style="display:none" data-fd-module-placeholder="kurgecmisi"></div>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/currency-history.js"></script>
@@ -865,14 +865,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v525';
+      const anahtar='fd-pwa-yenileme-v526';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=525',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=526',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });

@@ -1,0 +1,40 @@
+#alisFiyatApp main{width:100%;max-width:1400px;margin:0 auto;padding:22px;box-sizing:border-box;min-width:0}#alisFiyatApp .fd-edm-tracker{margin:0}@media(max-width:600px){#alisFiyatApp main{padding:12px}}
+
+#alisFiyatApp .fd-edm-compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}
+#alisFiyatApp .fd-edm-compare-picker,#alisFiyatApp .fd-edm-compare-result{min-width:0;border:1px solid #d9e3ed;border-radius:10px;padding:14px;background:#fff}
+#alisFiyatApp .fd-edm-compare-picker{background:#f7f9fc;display:grid;gap:7px}
+#alisFiyatApp .fd-edm-compare-picker h4,#alisFiyatApp .fd-edm-compare-result h4{margin:0 0 6px;overflow-wrap:anywhere}
+#alisFiyatApp .fd-edm-compare-picker input,#alisFiyatApp .fd-edm-compare-picker select{width:100%;min-width:0;box-sizing:border-box}
+#alisFiyatApp .fd-edm-compare-product{font-weight:600;overflow-wrap:anywhere;margin:7px 0}
+#alisFiyatApp .fd-edm-compare-result table{width:100%;table-layout:fixed}
+#alisFiyatApp .fd-edm-compare-result th,#alisFiyatApp .fd-edm-compare-result td{white-space:normal;overflow-wrap:anywhere;padding:9px 6px;font-size:12px}
+#alisFiyatApp .fd-edm-compare-result th:nth-child(1){width:19%}#alisFiyatApp .fd-edm-compare-result th:nth-child(2){width:33%}
+#alisFiyatApp input[type=date]{color-scheme:light;min-width:0}
+@media(max-width:1100px){#alisFiyatApp .fd-edm-compare-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Invoice/order comparisons are confined to the purchase price workspace. */
+#alisFiyatApp .fd-order-alerts{margin:12px 0;border:1px solid #e8d09c;border-radius:9px;overflow:hidden;background:#fff}
+#alisFiyatApp .fd-order-alerts summary{padding:10px 14px;font-weight:600;font-size:13px;background:#fff8e7;color:#824209;cursor:pointer}
+#alisFiyatApp .fd-order-alerts[data-level=high]{border-color:#f1c1bd}
+#alisFiyatApp .fd-order-alerts[data-level=high] summary{background:#fff1ef;color:#982c24}
+#alisFiyatApp .fd-order-list{max-height:196px;overflow:auto}
+#alisFiyatApp .fd-order-list button.fd-order-jump{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;width:100%;height:auto;min-height:38px;padding:9px 14px;text-align:left;overflow-wrap:anywhere;background:white;color:#234564;font:inherit;font-size:13px;border:0;border-radius:0;box-shadow:none;white-space:normal}
+#alisFiyatApp .fd-order-jump small{display:inline-block;color:#52687d;margin-right:12px;font-size:12px;font-weight:400}
+#alisFiyatApp .fd-order-list button.fd-order-jump+.fd-order-jump{border-top:1px solid #e2eaf2}
+#alisFiyatApp .fd-order-list button.fd-order-jump:hover{background:#f2f8fd}
+#alisFiyatApp .fd-order-jump span{font-variant-numeric:tabular-nums;color:#85400a}
+#alisFiyatApp .fd-order-jump span[data-level=high]{color:#a32419}
+#alisFiyatApp .fd-order-jump span[data-level=low]{color:#174b92}
+#alisFiyatApp .fd-edm-archive-list button.fd-edm-choice:has(.fd-order-flag:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+#alisFiyatApp .fd-edm-archive-list .fd-order-flag{grid-column:2;grid-row:1/3}
+#alisFiyatApp .fd-order-flag:not([hidden]){display:block;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:6px;padding:3px 7px;font-family:inherit;font-weight:600;font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;background:#fff4dd;color:#85420a}
+#alisFiyatApp .fd-order-flag[data-level=high]{color:#a32419;background:#ffe9e7}
+#alisFiyatApp .fd-order-flag[data-level=low]{color:#174b92;background:#e5f1ff}
+#alisFiyatApp .fd-order-filter:not([hidden]){font-size:12px;border-radius:6px;padding:6px 10px;border:1px solid #ecc1b8;background:#fff;color:#942521;margin:0 0 4px}
+#alisFiyatApp .fd-order-filter[aria-pressed=true]{background:#a12820;color:#fff;border-color:#a12820}
+#alisFiyatApp :is(.fd-order-filter,.fd-order-flag,.fd-order-alerts)[hidden]{display:none}
+@media(max-width:680px){
+ #alisFiyatApp .fd-edm-archive-list button.fd-edm-choice:has(.fd-order-flag:not([hidden])){grid-template-columns:minmax(0,1fr)}
+ #alisFiyatApp .fd-edm-archive-list .fd-order-flag{grid-column:1;grid-row:auto;margin-top:4px}
+ #alisFiyatApp .fd-order-list button.fd-order-jump{flex-direction:column;align-items:stretch}
+}
