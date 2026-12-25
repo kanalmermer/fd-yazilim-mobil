@@ -41,7 +41,7 @@ const closeBtn=()=>btn('close','Kapat');
 const table=(headers,rows)=>`<div class="sa-scroll"><table><thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 const hint=t=>`<p class="sa-hint">${esc(t)}</p>`;
 const badge=(s,c='')=>`<span class="sa-chip ${c}">${esc(s)}</span>`;
-const list=kind=>[...records.values()].filter(x=>x.kind===kind).sort((a,b)=>a.name?.localeCompare(b.name,'tr',{numeric:true})||b.date?.localeCompare(a.date)||b.saved.localeCompare(a.saved));
+const list=(kind,deleted=false)=>[...records.values()].filter(x=>x.kind===kind&&(kind!=='study'||Boolean(x.deletedAt)===deleted)).sort((a,b)=>a.name?.localeCompare(b.name,'tr',{numeric:true})||b.date?.localeCompare(a.date)||b.saved.localeCompare(a.saved));
 const orders=()=>[...records.values()].flatMap(x=>(x.orders||[]).map(o=>({...o,parent:x.id}))).sort((a,b)=>b.date.localeCompare(a.date)||b.number.localeCompare(a.number));
 const specification=p=>[p.brand,p.model,p.size,p.spec].filter(Boolean).join(' · ');
 const productCopy=({id,code,name,brand,model,size,spec,unit,photoKey})=>({id,code,name,brand,model,size,spec,unit,photoKey});
@@ -59,7 +59,6 @@ function productCell(p,link=false){
 function mobileLabels(target){
  for(const grid of all('.sa-scroll table',target)){
   const heads=Array.from(grid.tHead.rows[0].cells,h=>(h.querySelector('strong')||h).textContent);
-  grid.classList.toggle('sa-matrix',!!grid.querySelector('.sa-offer'));
   for(const row of grid.tBodies[0].rows){
    let column=0;
    for(const cell of row.cells){
@@ -81,7 +80,7 @@ async function readRecords(onlyOrders=false){
  const result=new Map();
  for(let from=0;;from+=50){
   let q=supabaseClient.from('portal_records').select('legacy_id,data:data->record,updated_at').eq('company_id',company).eq('module',MOD);
-  if(onlyOrders)q=q.in('data->record->>kind',['study','direct']);
+  if(onlyOrders)q=q.in('data->record->>kind',['study','direct','invoiceMatch']);
   const {error,data}=await q.order('legacy_id').range(from,from+49);
   check();if(error||!Array.isArray(data))throw Error('Satın alma kayıtları alınamadı. Bağlantıyı kontrol edip yeniden deneyin.');
   for(const row of data){
@@ -137,28 +136,33 @@ function draw(){
  const data=tab==='order'?orders():list(tab);
  part('tabs').innerHTML=Object.entries(tabs).map(([k,t])=>`<button type="button" data-act="tab" data-id="${k}" aria-current="${k===tab?'page':'false'}">${t}${loaded?'<span>'+(k===tab?data.length:k==='order'?orders().length:list(k).length)+'</span>':''}</button>`).join('');
  if(!loaded){part('body').innerHTML=loading?'':btn('reload','Tekrar dene');return}
- const filters=tab==='product'?[...new Set(data.map(p=>p.category).filter(Boolean))]:tab==='study'?['Fiyat bekleniyor','Fiyatlar tamam','Sipariş oluşturuldu']:tab==='order'?statuses:[];
+ const filters=tab==='product'?[...new Set(data.map(p=>p.category).filter(Boolean))]:tab==='study'?['Fiyat bekleniyor','Fiyatlar tamam','Sipariş oluşturuldu',...(write()?['Silinenler']:[])]:tab==='order'?statuses:[];
  part('body').innerHTML=`<div class="sa-tools"><input type="search" name="search" value="${esc(search)}" placeholder="${({product:'Ürün, kod, marka veya ölçü ara',vendor:'Firma, yetkili veya VKN ara',study:'Araştırma, ürün veya firma ara',order:'Sipariş no, ürün veya firma ara'})[tab]}" aria-label="Listede ara">${filters.length?'<select name="filter" aria-label="Listeyi filtrele">'+opt('',tab==='product'?'Tüm kategoriler':'Tüm durumlar',filter)+filters.map(v=>opt(v,v,filter)).join('')+'</select>':''}<div class="sa-actions" data-sa="bulk"></div></div><section data-sa="rows"></section>`;
  drawRows();
 }
 function studyStatus(r){
+ if(r.deletedAt)return 'Silinenler';
  if(r.orders?.some(o=>o.status!==statuses[3]))return 'Sipariş oluşturuldu';
  return r.offers.every(f=>f.prices.every(n=>n!=null))?'Fiyatlar tamam':'Fiyat bekleniyor';
 }
 function drawRows(){
  const edit=write()&&!loading;
- const entries=(tab==='order'?orders():list(tab)).filter(r=>{
+ const trashed=tab==='study'&&filter==='Silinenler'&&write();
+ const entries=(tab==='order'?orders():list(tab,trashed)).filter(r=>{
   const fields=[r.name,r.number,r.category,r.code,r.title,r.vkn,r.phone,r.person,r.email,specification(r),r.vendor?.name,...(r.lines||[]).flatMap(l=>[l.name,l.code]),...(r.offers||[]).map(f=>f.vendor.name)];
   return (!filter||filter===(tab==='product'?r.category:tab==='study'?studyStatus(r):r.status))&&norm(fields.join(' ')).includes(norm(search));
  });
  part('bulk').innerHTML=tab==='product'&&edit?`${selected.size?btn('clear',selected.size+' seçili ×','','sa-link'):''}${btn('new','Fiyat araştır','study')}${btn('new','Sipariş oluştur','order')}`:'';
  if(!entries.length){
   const empty={product:['İlk ürünü tanımlayın','Fotoğraf, ölçü ve teknik bilgileri bir kez girip tüm tekliflerde kullanın.'],study:['Henüz fiyat araştırması yok','Ürünleri ve teklif isteyeceğiniz firmaları seçin.'],order:['Henüz sipariş yok','Tekliflerden seçim yapın veya doğrudan sipariş oluşturun.'],vendor:['Tedarikçilerinizi ekleyin','Fatura eşleştirmesi için firmanın vergi numarasını da kaydedin.']}[tab];
-  part('rows').innerHTML=`<div class="sa-empty"><h3>${search||filter?'Sonuç bulunamadı':empty[0]}</h3>${search||filter?btn('reset','Aramayı temizle'):hint(empty[1])+(edit?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'')}</div>`;return;
+  part('rows').innerHTML=`<div class="sa-empty"><h3>${trashed&&!search?'Silinmiş araştırma yok':search||filter?'Sonuç bulunamadı':empty[0]}</h3>${search||filter?btn('reset','Aramayı temizle'):hint(empty[1])+(edit?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'')}</div>`;return;
  }
  if(tab==='product')part('rows').innerHTML=table([...(edit?['Seç']:[]),'Ürün / Kod','Kategori','Ölçü ve özellikler','Birim','İşlem'],entries.map(p=>`<tr>${edit?`<td><input type="checkbox" data-product="${esc(p.id)}" aria-label="${esc(p.name)} seç" ${selected.has(p.id)?'checked':''}></td>`:''}<td>${productCell(p,true)}</td><td>${esc(p.category||'—')}</td><td class="sa-spec">${esc([p.size,p.spec].filter(Boolean).join(' · ')||'—')}</td><td>${esc(p.unit)}</td><td><div class="sa-actions">${btn('history','Geçmiş',p.id)}${edit?btn('edit','Düzenle',p.id):''}</div></td></tr>`));
  if(tab==='vendor')part('rows').innerHTML=table(['Firma','VKN / TCKN','Yetkili','Telefon','E-posta','İşlem'],entries.map(v=>`<tr><td><strong>${esc(v.name)}</strong></td><td>${esc(v.vkn||'—')}</td><td>${esc(v.person)}</td><td>${esc(v.phone)}</td><td>${esc(v.email)}</td><td>${btn('edit',edit?'Düzenle':'Görüntüle',v.id)}</td></tr>`));
- if(tab==='study')part('rows').innerHTML=table(['Tarih','Araştırma','Ürün','Fiyat girilen satır','Durum','İşlem'],entries.map(r=>`<tr><td>${date(r.date)}</td><td><strong>${esc(r.title)}</strong><small>${esc(r.offers.map(f=>f.vendor.name).join(' · '))}</small></td><td>${r.lines.length}</td><td>${r.offers.flatMap(f=>f.prices).filter(n=>n!=null).length} / ${r.lines.length*r.offers.length}</td><td>${badge(studyStatus(r))}</td><td>${btn('study','Teklif tablosu',r.id)}</td></tr>`));
+ if(tab==='study')part('rows').innerHTML=table(['Tarih','Araştırma','Ürün','Girilen fiyat','Durum','İşlem'],entries.map(r=>{
+  const actions=trashed?btn('restoreStudy','Geri al',r.id):btn('study','Teklifler',r.id)+(edit?btn('editStudy','Düzenle',r.id)+btn('trashStudy','Sil',r.id,'sa-danger'):'');
+  return `<tr><td>${date(r.date)}</td><td><strong>${esc(r.title)}</strong><small>${esc(r.offers.map(f=>f.vendor.name).join(' · '))}</small></td><td>${r.lines.length}</td><td>${r.offers.flatMap(f=>f.prices).filter(n=>n!=null).length} / ${r.lines.length*r.offers.length}</td><td>${badge(trashed?'Silindi':studyStatus(r),trashed?'bad':'')}</td><td><div class="sa-actions">${actions}</div></td></tr>`;
+ }));
  if(tab==='order')part('rows').innerHTML=table(['Tarih','Sipariş no','Firma','Ürün','KDV hariç toplam','Durum','İşlem'],entries.map(o=>`<tr><td>${date(o.date)}</td><td>${esc(o.number)}</td><td>${esc(o.vendor.name)}</td><td>${esc(o.lines.map(l=>l.name).join(', '))}</td><td>${total(o.lines,o.currency)}</td><td>${badge(o.status,o.status===statuses[3]?'bad':'')}</td><td>${btn('order','Aç',o.id)}</td></tr>`));
  mobileLabels(part('rows'));
 }
@@ -166,6 +170,7 @@ function drawRows(){
 function show(type,title,content,buttons='',item=null,wide=false){
  editor={type,item};dirty=false;
  modal.classList.toggle('sa-wide',wide);
+ modal.classList.remove('sa-quote');
  modal.innerHTML=`<form autocomplete="off"><header><h2 id="saTitle">${esc(title)}</h2>${btn('close','×','','sa-x')}</header><div class="sa-inner">${content}</div><p hidden role="status"></p><footer>${closeBtn()}${buttons}</footer></form>`;
  mobileLabels(modal);
  if(!modal.open)modal.showModal();
@@ -175,6 +180,66 @@ const submit=t=>`<button type="submit" class="sa-primary">${esc(t)}</button>`;
 function close(force=false){
  if(!force&&(saving||editor?.uploading||(dirty&&!confirm('Kaydedilmeyen değişiklikler kapatılsın mı?'))))return;
  modal.close();modal.replaceChildren();editor=null;dirty=false;
+}
+
+// One company-scoped row per confirmed invoice identity. The deterministic key
+// prevents two sessions from creating competing links. Updates reuse save's CAS.
+const {unit,reference,refKey,indexReferences,resolve}=window.FDEdmTracker.orderCheck;
+const canLink=()=>write()&&anaMenuModulErisimiVar('alisfiyat');
+async function remember(ref,productId,prior,active){
+ check(true);
+ const key=refKey(ref.vkn,ref);
+ if(!key||!canLink())throw Error('Firma ve ürün bilgilerini kontrol edin.');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+ const linkId='invoice-match-'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+ if(prior&&(prior.kind!=='invoiceMatch'||prior.id!==linkId||!prior.stamp||!prior.rev||
+    refKey(prior.mapping.vkn,prior.mapping)!==key))throw Error('Eşleştirme değişti. Listeyi yenileyin.');
+ if(!canLink()||!active())throw Error('Ekranı yeniden açıp yetkinizi kontrol edin.');
+ const row=await save({...(prior||{}),id:linkId,kind:'invoiceMatch',mapping:{...ref,productId}});
+ window.dispatchEvent(new CustomEvent('fd:purchase-reference',{detail:company}));
+ return row;
+}
+const description=p=>[p.code,p.name,p.size,p.unit].filter(Boolean).join(' · ');
+function cardReferences(product){
+ const host=$('[data-sa-links]',modal);
+ if(!host||!anaMenuModulErisimiVar('alisfiyat'))return;
+ const linked=[...records.values()].filter(r=>r.kind==='invoiceMatch'&&r.mapping?.productId===product.id);
+ host.innerHTML=`<h3>Firma eşleştirmeleri</h3>`;
+ if(!linked.length){
+  host.insertAdjacentHTML('beforeend',hint('Faturada farklı bir ad kullanılıyorsa “Siparişle karşılaştır” ekranında ürünü seçip eşleştirmeyi kaydedin.'));
+  return;
+ }
+ const products=list('product').filter(p=>p.id!==product.id);
+ for(const row of linked){
+  const m=row.mapping;
+  const choices=products.filter(p=>unit(p.unit)===m.unit);
+  host.insertAdjacentHTML('beforeend',`<div class="sa-reference">
+   <strong>${esc(m.supplier||'Tedarikçi')} · ${esc(m.vkn)}</strong>
+   <span>${esc([m.name,m.code,m.unit].filter(Boolean).join(' · '))}</span>
+   ${canLink()?`<div class="sa-actions">${choices.length?`<select data-transfer aria-label="Yeni ürün">${opt('','Başka ürüne taşı…')}${choices.map(p=>opt(p.id,description(p))).join('')}</select>${btn('moveRef','Taşı',row.id)}`:''}
+    ${btn('clearRef','Eşleştirmeyi kaldır',row.id)}</div>`:''}
+  </div>`);
+ }
+}
+async function editReference(button,row){
+ check(true);
+ const state=editor,product=state?.item;
+ if(!canLink()||state?.type!=='product'||!row?.mapping||row.mapping.productId!==product.id)return;
+ const move=button.dataset.act==='moveRef',m=row.mapping;
+ const next=move?records.get($('[data-transfer]',button.parentElement).value):null;
+ if(move&&(!next||next.kind!=='product'||unit(next.unit)!==m.unit))throw Error('Taşımak için aynı birimde bir ürün seçin.');
+ const question=move?`“${description(next)}” ürününe taşınsın mı?`:'eşleştirmesi kaldırılsın mı?';
+ if(!confirm(`${m.supplier||m.vkn} · ${m.name} ${question}`))return;
+ saving=true;
+ const form=$('form',modal);
+ form.inert=true;
+ try{
+  await remember(m,next?.id||'',row,()=>editor===state&&modal.open);
+  if(editor===state){
+   cardReferences(product);
+   message(next?'Eşleştirme taşındı.':'Eşleştirme kaldırıldı.');
+  }
+ }finally{saving=false;form.inert=false}
 }
 function card(kind,obj){
  const r=obj||{kind,id:id()}, product=kind==='product';
@@ -191,8 +256,9 @@ function card(kind,obj){
      <label class="sa-full">Teknik özellikler<textarea name="spec" maxlength="1500" rows="3" placeholder="Malzeme, standart, bağlantı tipi…">${esc(r.spec)}</textarea></label>
      <div class="sa-full sa-item"><div data-photo>${r.photo?thumbnail(r):''}</div><label>Ürün fotoğrafı<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG veya WebP · En fazla 12 MB</small></label>${btn('removePhoto','Kaldır')}</div>`;
  }else html+=field('VKN veya TCKN','vkn',r.vkn,'inputmode="numeric" pattern="[0-9]{10,11}"')+field('Yetkili','person',r.person)+field('Telefon','phone',r.phone,'type="tel"')+field('E-posta','email',r.email,'type="email"')+field('Adres','address',r.address)+hint('Fatura ile tam eşleştirme için vergi numarasını girin.');
- show(kind,obj?(product?'Ürün kartı':'Tedarikçi kartı'):createLabels[kind],html+'</div>',write()?submit('Kaydet'):'',r);
+ show(kind,obj?(product?'Ürün kartı':'Tedarikçi kartı'):createLabels[kind],html+'</div>'+(product&&obj?'<section data-sa-links></section>':''),write()?submit('Kaydet'):'',r);
  editor.photo=r.photo||'';
+ if(product&&obj)cardReferences(r);
  if(!write())all('input,textarea,select,[data-act="removePhoto"]',modal).forEach(el=>el.disabled=true);
 }
 async function photo(input){
@@ -239,69 +305,187 @@ async function saveCard(f){
  }
  await save(r,images);close(true);tab=type;filter=search='';draw();message('Kart kaydedildi.');
 }
-function setup(kind){
- const direct=kind==='order',products=list('product'),vendors=list('vendor');
+// Keep the product and supplier snapshots used when the study was created.
+// Active orders keep their quantities and suppliers even if the cards change.
+function activeOrders(r){
+ return (r?.orders||[]).filter(o=>o.status!==statuses[3]);
+}
+function studyLocks(r){
+ const active=activeOrders(r);
+ return {products:new Set(active.flatMap(o=>o.lines.map(p=>p.id))),vendors:new Set(active.map(o=>o.vendor.id))};
+}
+async function trashStudy(r,restore){
+ check(true);
+ if(r?.kind!=='study'||Boolean(r.deletedAt)!==restore)return;
+ const text=restore?'“'+r.title+'” geri alınsın mı?':
+  '“'+r.title+'” Silinenler’e taşınsın mı? '+(r.orders.length?'Bağlı siparişler korunacak. ':'')+'Araştırmayı geri alabilirsiniz.';
+ if(!confirm(text))return;
+ saving=true;
+ try{
+  const next={...r};
+  if(restore)delete next.deletedAt;else next.deletedAt=new Date().toISOString();
+  await save(next);
+  filter=search='';draw();
+  message(restore?'Araştırma geri alındı.':'Araştırma Silinenler’e taşındı. Geri almak için durum filtresinden Silinenler’i seçin.');
+ }finally{saving=false}
+}
+function setup(kind,existing=null){
+ const direct=kind==='order',locked=studyLocks(existing);
+ if(existing&&(existing.kind!=='study'||existing.deletedAt))throw Error('Önce araştırmayı geri alın.');
+ const current=new Map((existing?.lines||[]).map(l=>[l.id,l]));
+ const firms=new Map((existing?.offers||[]).map(o=>[o.vendor.id,o.vendor]));
+ const products=[...current.values(),...list('product').filter(p=>!current.has(p.id))];
+ const vendors=[...firms.values(),...list('vendor').filter(v=>!firms.has(v.id))];
  if(!products.length||!vendors.length){
   show('missing',createLabels[kind],hint('Önce en az bir ürün ve bir tedarikçi kartı oluşturun.'),(!products.length?btn('new','Ürün ekle','product','sa-primary'):'')+(!vendors.length?btn('new','Tedarikçi ekle','vendor','sa-primary'):''));return;
  }
- const chosen=products.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
- show('setup',createLabels[kind],`<div class="sa-grid">
-  ${field(direct?'Sipariş tarihi':'Araştırma tarihi','date',today(),'type="date" required')}
-  ${direct?'<label>Para birimi'+currency('currency')+'</label>':field('Araştırma adı *','title','','required placeholder="Örn. Atölye sarf malzemeleri"')}
+ const chosen=existing?products:products.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+ show('setup',existing?'Araştırmayı düzenle':createLabels[kind],`<div class="sa-grid">
+  ${field(direct?'Sipariş tarihi':'Araştırma tarihi','date',existing?.date||today(),'type="date" required')}
+  ${direct?'<label>Para birimi'+currency('currency')+'</label>':field('Araştırma adı *','title',existing?.title,'required placeholder="Örn. Atölye sarf malzemeleri"')}
+  ${field('Belgede görünecek not','note',existing?.note,'placeholder="Teslim yeri, vade veya teklif süresi"')}
+  ${locked.products.size?'<p class="sa-hint sa-full">Sipariş verilmiş ürünlerin miktarı ve bağlı firmalar korunur. Mevcut siparişler değişmez.</p>':''}
   <label class="sa-full">${direct?'Tedarikçi':'Teklif istenecek firmalar'}</label></div>
-  <div class="sa-vendors">${vendors.map(v=>`<label class="sa-choice"><input type="${direct?'radio':'checkbox'}" name="vendors" value="${esc(v.id)}">${esc(v.name)} <small>${esc(v.vkn)}</small></label>`).join('')}</div>
+  <div class="sa-vendors">${vendors.map(v=>`<label class="sa-choice"><input type="${direct?'radio':'checkbox'}" name="vendors" value="${esc(v.id)}" ${firms.has(v.id)?'checked':''} ${locked.vendors.has(v.id)?'disabled':''}>${esc(v.name)} <small>${esc(v.vkn)}</small></label>`).join('')}</div>
   <div class="sa-tools"><input type="search" name="picker" placeholder="Ürün adı, kod veya markayla ara" aria-label="Ürün bul"></div>
-  ${table(['Ürün','Miktar','Birim',...(direct?['Net birim fiyat']:[])],chosen.map(p=>`<tr data-pick="${esc(norm([p.code,p.name,p.brand,p.model].join(' ')))}"><td><label class="sa-choice"><input type="checkbox" name="items" value="${esc(p.id)}" ${selected.has(p.id)?'checked':''}>${esc(p.name)} <small>${esc(p.code)}</small></label></td><td><input class="sa-value" name="qty-${esc(p.id)}" value="1" inputmode="decimal" aria-label="${esc(p.name)} miktarı"></td><td>${esc(p.unit)}</td>${direct?`<td><input class="sa-value" name="price-${esc(p.id)}" inputmode="decimal" aria-label="${esc(p.name)} net fiyatı"></td>`:''}</tr>`))}
-  ${hint(direct?'Fiyatları indirim sonrası, KDV hariç girin. Sipariş kaydedilir, firmaya otomatik gönderilmez.':'Kaydettikten sonra her firma için ayrı bir teklif talebi hazırlayabilirsiniz.')}
-  ${field('Belgede görünecek not','note','','placeholder="Teslim yeri, vade veya teklif süresi"')}`,submit(direct?'Siparişi kaydet':'Teklif tablosunu oluştur'),{kind:direct?'direct':'study',id:id()},true);
+  ${table(['Ürün','Miktar','Birim',...(direct?['Net birim fiyat']:[])],chosen.map(p=>{
+   const fixed=locked.products.has(p.id);
+   return `<tr data-pick="${esc(norm([p.code,p.name,p.brand,p.model].join(' ')))}"><td><label class="sa-choice"><input type="checkbox" name="items" value="${esc(p.id)}" ${(existing?current:selected).has(p.id)?'checked':''} ${fixed?'disabled':''}>${esc(p.name)} <small>${esc(p.code)}</small></label></td>
+   <td><input class="sa-value" name="qty-${esc(p.id)}" value="${asInput(current.get(p.id)?.qty??1)}" inputmode="decimal" aria-label="${esc(p.name)} miktarı" ${fixed?'readonly':''}></td><td>${esc(p.unit)}</td>${direct?`<td><input class="sa-value" name="price-${esc(p.id)}" inputmode="decimal" aria-label="${esc(p.name)} net fiyatı"></td>`:''}</tr>`;
+  }))}
+  ${hint(direct?'Fiyatları indirim sonrası, KDV hariç girin. Sipariş kaydedilir, firmaya otomatik gönderilmez.':existing?'Kalan ürün ve firmaların fiyatları korunur. Çıkardığınız teklifleri ürün geçmişinden görebilirsiniz.':'Kaydettikten sonra her firma için ayrı bir teklif talebi hazırlayabilirsiniz.')}`,
+  submit(direct?'Siparişi kaydet':existing?'Değişiklikleri kaydet':'Teklif tablosunu oluştur'),existing||{kind:direct?'direct':'study',id:id()},true);
 }
 function orderRecord(vendor,lines,day,curr,note){
  const key=id();return {id:key,number:'SA-'+day.replaceAll('-','')+'-'+key.slice(0,8).toUpperCase(),date:day,status:statuses[0],vendor:vendorCopy(vendor),lines,currency:curr,note};
 }
+function pastOffer(o,l,price){
+ return {date:o.date,product:l.id,vendor:o.vendor.name,price,currency:o.currency,qty:l.qty,unit:l.unit};
+}
+function revisedStudy(r,lines,vendors,day,title,note){
+ const at=new Map((r.lines||[]).map((l,i)=>[l.id,i]));
+ const old=new Map((r.offers||[]).map(o=>[o.vendor.id,o]));
+ const keep=new Map(lines.map(l=>[l.id,l])),firms=new Set(vendors.map(v=>v.id)),locked=studyLocks(r);
+ for(const k of locked.products)if(keep.get(k)?.qty!==r.lines[at.get(k)].qty)throw Error('Siparişe bağlı ürün ve miktarı korunmalı.');
+ for(const k of locked.vendors)if(!firms.has(k))throw Error('Siparişe bağlı firma kaldırılamaz.');
+ const prior=[...(r.prior||[])];
+ let removed=0;
+ for(const [id,o] of old)o.prices.forEach((v,i)=>{
+  if(v==null)return;
+  const l=r.lines[i],next=keep.get(l.id);
+  if(!next||!firms.has(id))removed++;
+  else if(next.qty===l.qty)return;
+  prior.push(pastOffer(o,l,v));
+ });
+ const offers=vendors.map(v=>{
+  const o=old.get(v.id);
+  if(!o)return {vendor:vendorCopy(v),date:day,currency:'TRY',prices:lines.map(()=>null),terms:''};
+  return {...o,prices:lines.map(l=>o.prices[at.get(l.id)]??null)};
+ });
+ if(removed&&!confirm(removed+' fiyat araştırmadan çıkarılıp ürün geçmişine alınacak. Devam edilsin mi?'))return null;
+ return {...r,date:day,lines,title,note,offers,orders:r.orders||[],prior};
+}
 async function create(f){
- const r=editor.item,direct=r.kind==='direct',data=new FormData(f),vendors=data.getAll('vendors').map(k=>records.get(k)),items=data.getAll('items').map(k=>records.get(k));
+ const r=editor.item,direct=r.kind==='direct',editing=!!r.stamp;
+ const existing=new Map((r.lines||[]).map(l=>[l.id,l]));
+ const previous=new Map((r.offers||[]).map(o=>[o.vendor.id,o.vendor]));
+ const vendors=all('[name=vendors]:checked',f).map(el=>previous.get(el.value)||records.get(el.value));
+ const items=all('[name=items]:checked',f).map(el=>existing.get(el.value)||records.get(el.value));
  if(!vendors.length||!items.length)throw Error('En az bir ürün ve bir firma seçin.');
  const day=val(f,'date'),note=val(f,'note');
- const lines=items.map(p=>({...productCopy(p),qty:decimal(val(f,'qty-'+p.id),p.name+' miktarı'),...(direct?{price:decimal(val(f,'price-'+p.id),p.name+' fiyatı')}:{})}));
+ const lines=items.map(p=>({...(existing.get(p.id)||productCopy(p)),qty:decimal(val(f,'qty-'+p.id),p.name+' miktarı'),...(direct?{price:decimal(val(f,'price-'+p.id),p.name+' fiyatı')}:{})}));
  if(!direct&&!val(f,'title'))throw Error('Araştırma adı girin.');
- const row=await save({...r,date:day,...(direct?{orders:[orderRecord(vendors[0],lines,day,val(f,'currency'),note)]}:
-  {lines,title:val(f,'title'),note,offers:vendors.map(v=>({vendor:vendorCopy(v),date:day,currency:'TRY',prices:lines.map(()=>null),terms:''})),orders:[],prior:[]})});
- selected.clear();filter=search='';tab=direct?'order':'study';draw();
+ const draft=direct?{...r,date:day,orders:[orderRecord(vendors[0],lines,day,val(f,'currency'),note)]}:revisedStudy(r,lines,vendors,day,val(f,'title'),note);
+ if(!draft){message();return}
+ const row=await save(draft);
+ if(!editing)selected.clear();
+ filter=search='';tab=direct?'order':'study';draw();
  if(direct)orderDetail(row.orders[0].id);else study(row);
- message(direct?'Sipariş kaydedildi.':'Araştırma kaydedildi. Firma sütunlarına teklif fiyatlarını girebilirsiniz.');
+ message(direct?'Sipariş kaydedildi.':editing?'Araştırma güncellendi.':'Araştırma kaydedildi. Birim fiyatları aşağıya girebilirsiniz.');
 }
-
 function study(r){
- const edit=write();
- const placed=new Map(r.orders.filter(o=>o.status!==statuses[3]).flatMap(o=>o.lines.map(l=>[l.id,o])));
+ if(!r||r.deletedAt)throw Error('Bu araştırma kullanılamıyor. Listeyi yenileyin.');
+ const edit=write(),single=r.offers.length===1;
+ const placed=new Map(activeOrders(r).flatMap(o=>o.lines.map(l=>[l.id,o])));
  const open=r.lines.some(l=>!placed.has(l.id));
- const heads=['Ürün','Miktar',...r.offers.map((o,j)=>`<div class="sa-offer"><strong>${esc(o.vendor.name)}</strong>${field('Teklif tarihi','day'+j,o.date,'type="date" required')}${currency('currency'+j,o.currency)}${btn('request','Teklif talebi',j)}</div>`)];
- const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td>${productCell(l)}${placed.has(l.id)?badge(placed.get(l.id).number):''}</td><td>${num(l.qty)} ${esc(l.unit)}</td>${r.offers.map((o,j)=>`<td><div class="sa-choice">${edit&&!placed.has(l.id)?`<input type="radio" name="award${i}" value="${j}" aria-label="${esc(l.name+' için '+o.vendor.name)}">`:''}<input name="p${i}_${j}" aria-label="${esc(l.name+' '+o.vendor.name)} fiyat" inputmode="decimal" class="sa-value" placeholder="Fiyat" value="${asInput(o.prices[i])}"></div><small data-rank="${j}"></small></td>`).join('')}</tr>`);
- rows.push(`<tr><td colspan="2">KDV hariç toplam</td>${r.offers.map((o,j)=>`<td><strong data-sum="${j}"></strong></td>`).join('')}</tr>`);
- rows.push(`<tr><td colspan="2">Vade ve teslimat</td>${r.offers.map((o,j)=>`<td><input name="terms${j}" aria-label="${esc(o.vendor.name)} koşulları" value="${esc(o.terms)}" maxlength="160" placeholder="Koşullar"></td>`).join('')}</tr>`);
- show('quote',r.title,`<div class="sa-tools">${badge(date(r.date))}${hint('KDV hariç net birim fiyatları girin. En düşük fiyat aynı para birimindeki teklifler arasında gösterilir.')}</div>
-  ${r.note?hint(r.note):''}${table(heads,rows)}
-  ${edit&&open?`<div class="sa-tools">${btn('clearAward','Seçimleri kaldır')}${hint('Sipariş için her üründe istediğiniz firmanın fiyatının yanındaki daireyi seçin.')}</div>`:''}`,
-  edit?submit('Fiyatları kaydet')+(open?btn('review','Seçilenlerden sipariş oluştur','','sa-dark'):''):'',r,true);
+ const firms=r.offers.map((o,j)=>`<div class="sa-bid-firm">
+  <div class="sa-firm-title">${single?'':`<span>${j+1}</span>`}<strong>${esc(o.vendor.name)}</strong></div>
+  ${field('Teklif tarihi','day'+j,o.date,'type="date" required')}
+  <label>Para birimi${currency('currency'+j,o.currency)}</label>
+  ${field('Vade ve teslimat','terms'+j,o.terms,'placeholder="Örn. 30 gün, depoya teslim"')}
+  ${btn('request','Teklif talebi hazırla',j)}
+ </div>`).join('');
+ const headers=['Ürün','Miktar',...(single?['Birim fiyat','Satır tutarı',...(edit&&open?['Sipariş']:[])]:r.offers.map((o,j)=>`<span>${j+1} · ${esc(o.vendor.name)}</span>`))];
+ function cell(l,i,j){
+  const o=r.offers[j],who=esc(l.name+' · '+o.vendor.name);
+  const input=`<div class="sa-price-input"><input name="p${i}_${j}" aria-label="${who} birim fiyatı" autocomplete="off" inputmode="decimal" placeholder="0,00" value="${asInput(o.prices[i])}"><span data-curr="${j}"></span></div>`;
+  const sum=`<span class="sa-line-total" data-rank="${j}"></span>`;
+  const pick=edit&&!placed.has(l.id)?`<label class="sa-pick"><input type="radio" name="award${i}" value="${j}" aria-label="${who} sipariş için seç"><span>Siparişe seç</span></label>`:'';
+  if(single)return `<td>${input}</td><td>${sum}</td>${edit&&open?'<td>'+pick+'</td>':''}`;
+  return `<td><div class="sa-price-option"><span data-best></span>${input}${sum}${pick}</div></td>`;
+ }
+ const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td><div>${productCell(l)}${placed.has(l.id)?badge('Sipariş · '+placed.get(l.id).number,'dark'):''}</div></td><td>${num(l.qty)} ${esc(l.unit)}</td>${r.offers.map((o,j)=>cell(l,i,j)).join('')}</tr>`);
+ const sumField=j=>`<strong data-sum="${j}"></strong>`;
+ rows.push(`<tr class="sa-bid-sums"><td colspan="${single?3:2}">KDV hariç toplam</td>${single?`<td colspan="${edit&&open?2:1}">${sumField(0)}</td>`:r.offers.map((o,j)=>`<td>${sumField(j)}</td>`).join('')}</tr>`);
+ const about=`<div class="sa-bid-info"><span>${date(r.date)} · ${r.lines.length} ürün · ${r.offers.length} firma</span>${edit?btn('editStudy','Araştırmayı düzenle',r.id,'sa-link'):''}</div>`;
+ const selections=edit&&open?`<div class="sa-picked"><strong data-selected aria-live="polite"></strong>${btn('clearAward','Seçimleri kaldır','','sa-link')}</div>`:'';
+ show('quote',r.title,`${about}${r.note?hint(r.note):''}
+  <section class="sa-bid-firms"><h3>${single?'Tedarikçi':'Tedarikçiler'}</h3>${firms}</section>
+  <section class="sa-bids ${single?'sa-one':'sa-many'}"><div class="sa-bid-heading"><h3>${single?'Ürün fiyatları':'Teklif karşılaştırması'}</h3><span data-progress></span></div>
+  ${hint(edit?'KDV hariç birim fiyatları girin.'+(single?'':' En düşük fiyat aynı para biriminde gösterilir.')+(open?' Sipariş vermek için '+(single?'ürünü':'her ürün için bir firmayı')+' seçin.':''):'Fiyatlar KDV hariçtir.')}
+  ${table(headers,rows)}</section>`,
+  edit?submit('Fiyatları kaydet')+(open?btn('review','Siparişi kontrol et','','sa-dark'):''):'',r,true);
+ modal.classList.add('sa-quote');
+ if(selections)$('footer',modal).insertAdjacentHTML('afterbegin',selections);
  if(!edit)all('input,select',modal).forEach(el=>el.disabled=true);
  refreshQuotes();
 }
 function refreshQuotes(){
  const r=editor.item,f=$('form',modal),sums=r.offers.map(()=>[]),curr=r.offers.map((_,j)=>val(f,'currency'+j));
+ const picked=new Map(),editable=write(),multi=r.offers.length>1;
+ const money=(lines,c)=>total(lines,c==='TRY'?'TL':c);
+ let count=0,entered=0;
+ for(const el of all('[data-curr]',f)){
+  const code=curr[el.dataset.curr];el.textContent=code==='TRY'?'TL':code;
+ }
  r.lines.forEach((l,i)=>{
   const values=r.offers.map((o,j)=>{
-   let v;try{v=decimal(val(f,'p'+i+'_'+j),'Fiyat',true)}catch{return null}
-   if(v!=null)sums[j].push({...l,price:v});return v;
+   const input=f.elements.namedItem('p'+i+'_'+j);
+   let v;
+   try{v=decimal(input.value,'Fiyat',true);input.removeAttribute('aria-invalid')}
+   catch{input.setAttribute('aria-invalid','true');return null}
+   if(v!=null){sums[j].push({...l,price:v});entered++}
+   return v;
   });
   const row=$('[data-line="'+i+'"]',modal);
   values.forEach((v,j)=>{
    const rank=$('[data-rank="'+j+'"]',row),peers=values.filter((x,k)=>x!=null&&curr[j]===curr[k]);
    const low=v!=null&&peers.length>1&&Math.min(...peers)===v;
-   rank.parentNode.classList.toggle('sa-low',low);
-   rank.textContent=v==null?'':(low?'En düşük · ':'')+total([{qty:l.qty,price:v}],curr[j]);
+   rank.closest('td').classList.toggle('sa-low',low);
+   if(multi)$('[data-best]',rank.parentNode).textContent=low?'En düşük birim fiyat':'';
+   rank.textContent=v==null?'—':(multi?'Tutar · ':'')+money([{qty:l.qty,price:v}],curr[j]);
+   const radio=$('input[type=radio][value="'+j+'"]',row);
+   if(!radio)return;
+   radio.disabled=v==null||!editable;
+   if(radio.disabled)radio.checked=false;
+   radio.nextElementSibling.textContent=radio.checked?'Seçildi':'Siparişe seç';
+   if(!radio.checked)return;
+   count++;
+   if(!picked.has(curr[j]))picked.set(curr[j],[]);
+   picked.get(curr[j]).push({qty:l.qty,price:v});
   });
  });
- sums.forEach((lines,j)=>{$('[data-sum="'+j+'"]',modal).textContent=lines.length===r.lines.length?total(lines,curr[j]):lines.length+' / '+r.lines.length+' fiyat'});
+ sums.forEach((lines,j)=>{
+  $('[data-sum="'+j+'"]',modal).textContent=lines.length===r.lines.length?money(lines,curr[j]):lines.length?lines.length+' / '+r.lines.length+' fiyat girildi':'Fiyat bekleniyor';
+ });
+ const max=r.lines.length*r.offers.length;
+ $('[data-progress]',modal).textContent=entered===max?'Tüm fiyatlar girildi':(max-entered)+' fiyat bekleniyor';
+ const selection=$('[data-selected]',f);
+ if(selection){
+  selection.textContent=count?count+' ürün seçildi · '+[...picked].map(([c,lines])=>money(lines,c)).join(' + '):'Sipariş için ürün seçilmedi';
+  $('[data-act=clearAward]',f).hidden=!count;
+  $('[data-act=review]',f).disabled=!count;
+ }
 }
 function quoteValues(f){
  const r=editor.item,prior=r.prior.slice();
@@ -310,7 +494,7 @@ function quoteValues(f){
   const day=val(f,'day'+j),curr=val(f,'currency'+j);
   if(!day)throw Error('Teklif tarihi girin.');
   o.prices.forEach((v,i)=>{
-   if(v!=null&&(prices[i]!==v||o.date!==day||o.currency!==curr))prior.push({date:o.date,product:r.lines[i].id,vendor:o.vendor.name,price:v,currency:o.currency,qty:r.lines[i].qty,unit:r.lines[i].unit});
+   if(v!=null&&(prices[i]!==v||o.date!==day||o.currency!==curr))prior.push(pastOffer(o,r.lines[i],v));
   });
   return {...o,prices,date:day,currency:curr,terms:val(f,'terms'+j)};
  });
@@ -320,7 +504,7 @@ async function saveQuotes(f){
  const picks=all('input[type=radio]:checked',f).map(el=>[el.name,el.value]);
  const r=await save(quoteValues(f));draw();study(r);
  for(const [k,v] of picks){const node=$('input[name="'+k+'"][value="'+v+'"]',modal);if(node)node.checked=true}
- message('Teklif fiyatları kaydedildi.');
+ refreshQuotes();message('Teklif fiyatları kaydedildi.');
 }
 function review(){
  const f=$('form',modal);if(!f.reportValidity())return;
@@ -367,8 +551,8 @@ async function changeStatus(f){
 function history(p){
  const items=[];
  for(const r of list('study')){
-  const i=r.lines.findIndex(x=>x.id===p.id);if(i<0)continue;
-  for(const o of r.offers)items.push({date:o.date,type:o.prices[i]==null?'Fiyat bekleniyor':'Teklif',firm:o.vendor.name,qty:r.lines[i].qty,unit:r.lines[i].unit,price:o.prices[i],currency:o.currency,label:r.title,action:'study',key:r.id});
+  const i=r.lines.findIndex(x=>x.id===p.id);
+  if(i>=0)for(const o of r.offers)items.push({date:o.date,type:o.prices[i]==null?'Fiyat bekleniyor':'Teklif',firm:o.vendor.name,qty:r.lines[i].qty,unit:r.lines[i].unit,price:o.prices[i],currency:o.currency,label:r.title,action:'study',key:r.id});
   for(const x of r.prior.filter(x=>x.product===p.id))items.push({...x,type:'Önceki teklif',firm:x.vendor,label:r.title,action:'study',key:r.id});
  }
  for(const o of orders())for(const l of o.lines.filter(l=>l.id===p.id))items.push({date:o.date,type:o.status,firm:o.vendor.name,qty:l.qty,unit:l.unit,price:l.price,currency:o.currency,label:o.number,action:'order',key:o.id});
@@ -447,10 +631,11 @@ async function compareInvoice({invoice,current}){
   if(!Array.isArray(meta.lines)||!meta.lines.length){inner.textContent='Bu faturada ayrıntılı satır verisi yok. Fiyat kontrolü yapılamadı.';return}
   const rows=await readRecords(true);
   if(!allowed()||!host.open||!inner.isConnected)return;
+  const links=indexReferences(rows.values());
   const candidates=orderCandidates([...rows.values()].flatMap(r=>r.orders||[]),invoice);
   if(!candidates.length){inner.textContent='Bu firmaya ait, fatura tarihinde veya öncesinde verilmiş bir sipariş bulunamadı. Tedarikçi kartındaki VKN bilgisini kontrol edin.';return}
   const exact=candidates.length===1&&candidates[0].vendor.vkn&&invoice.supplier_vkn;
-  const preferred=exact?candidates[0].id:orderEvaluation(invoice,candidates)?.preferred;
+  const preferred=exact?candidates[0].id:orderEvaluation(invoice,candidates,links)?.preferred;
   inner.innerHTML=`<strong>${esc(meta.supplier)} · ${date(invoice.invoice_date)}</strong>
    <label>Sipariş<select name="compareOrder">${opt('','Sipariş seçin')}${candidates.map(o=>opt(o.id,date(o.date)+' · '+o.number+' · '+o.vendor.name+' · '+o.currency+(o.vendor.vkn&&invoice.supplier_vkn?'':' · Yalnız unvan eşleşti'),preferred||'')).join('')}</select></label>
    ${hint('KDV hariç net birim fiyatlar karşılaştırılır. Fark, fatura fiyatından sipariş fiyatı çıkarılarak hesaplanır.')}<div data-result></div>`;
@@ -458,9 +643,26 @@ async function compareInvoice({invoice,current}){
   function render(){
    if(!allowed())return;
    const o=candidates.find(o=>o.id===picker.value);if(!o){target.replaceChildren();return}
-   const map=meta.lines.map(l=>matchLine(l,o)?.id||'');
+
+   const source=String(invoice.supplier_vkn||'').trim();
+   const verified=source&&source===String(o.vendor.vkn||'').trim();
+   const refs=meta.lines.map(l=>verified?reference(source,l):null);
+   const keys=refs.map(ref=>ref?refKey(source,ref):'');
+   const savedId=i=>keys[i]?resolve(meta.lines[i],source,links):'';
+   const map=meta.lines.map((l,i)=>matchLine(l,o,savedId(i))?.id||'');
+   function linkUI(i,p){
+    const ref=refs[i],prior=savedId(i);
+    if(!canLink())return prior?hint('Kayıtlı firma eşleştirmesi'):'';
+    if(!ref)return hint(verified?'Fatura adı ve birimi gerekli.':'Eşleştirme için vergi numarası doğrulanmalı.');
+    if(!p)return prior?hint('Kayıtlı ürün bu siparişte yok veya seçim kaldırıldı.'):'';
+    if(prior===p.id)return badge('Eşleştirme kayıtlı','good');
+    if(!p.id||unit(p.unit)!==ref.unit)return '';
+    if(!prior&&matchLine(meta.lines[i],o)?.id===p.id&&meta.lines[i].review!==true)return '';
+    return `<button class="sa-remember" type="button" data-remember="${i}">${prior?'Eşleştirmeyi değiştir':'Eşleştirmeyi kaydet'}</button>`;
+   }
+
    target.innerHTML=table(['Fatura satırı','Sipariş ürünü','Sipariş birim','Fatura birim','Birim farkı','Satır farkı','Sonuç'],meta.lines.map((l,i)=>`<tr><td>${i+1} · ${esc(l.name)}<small>${esc(l.code)} · ${esc(l.quantity)} ${esc(l.unit)}</small></td>
-    <td><select data-index="${i}" aria-label="${i+1}. satır sipariş ürünü">${opt('','Ürün seçin')}${o.lines.map(p=>opt(p.id,[p.code,p.name,p.size,p.unit].filter(Boolean).join(' · '),map[i])).join('')}</select></td><td></td><td></td><td></td><td></td><td></td></tr>`))+`<div data-summary></div>`;
+    <td><select data-index="${i}" aria-label="${i+1}. satır sipariş ürünü">${opt('','Ürün seçin')}${o.lines.map(p=>opt(p.id,[p.code,p.name,p.size,p.unit].filter(Boolean).join(' · '),map[i])).join('')}</select><div class="sa-link-slot"></div></td><td></td><td></td><td></td><td></td><td></td></tr>`))+`<div data-summary></div>`;
    mobileLabels(target);
    function update(){
     if(!allowed())return;
@@ -468,7 +670,8 @@ async function compareInvoice({invoice,current}){
     const quantities=new Map();
     all('tbody tr',target).forEach((tr,i)=>{
      const l=meta.lines[i],p=o.lines.find(x=>x.id===map[i]);
-     const result=p?compare(l,p,meta,o):{issue:'Eşleştirme gerekli'};
+     $('.sa-link-slot',tr).innerHTML=linkUI(i,p);
+     const result=p?compare(l,p,meta,o,savedId(i)):{issue:'Eşleştirme gerekli'};
      const {issue,actual,delta,amount,match}=result,c=tr.cells;
      c[2].textContent=p?price(p.price,o.currency):'—';
      c[3].textContent=issue?'—':price(actual,o.currency);
@@ -487,7 +690,37 @@ async function compareInvoice({invoice,current}){
       return Math.abs(qty-p.qty)>0.0000001?hint(p.name+' miktarı bu faturada '+num(qty)+', siparişte '+num(p.qty)+' '+p.unit+'. Kısmi teslimatı kontrol edin.'):'';
      }).join('');
    }
-   target.onchange=e=>{if(e.target.hasAttribute('data-index')){map[Number(e.target.dataset.index)]=e.target.value;update()}};
+
+   const notice=document.createElement('p');notice.hidden=true;notice.setAttribute('role','status');
+   target.prepend(notice);
+   const active=()=>allowed()&&host.open&&notice.isConnected&&picker.value===o.id;
+   target.onclick=async e=>{
+    const button=e.target.closest('[data-remember]');
+    if(!button||saving||!active()||!canLink())return;
+    const i=Number(button.dataset.remember),ref=refs[i],p=o.lines.find(x=>x.id===map[i]);
+    if(!ref||!p?.id||unit(p.unit)!==ref.unit)return;
+    const prior=links.get(keys[i]);
+    if(prior?.mapping.productId&&prior.mapping.productId!==p.id&&
+       !confirm(`${o.vendor.name} · ${ref.name} bundan sonra “${description(p)}” ile eşleşsin mi?`))return;
+    const supplier=o.vendor.name||meta.supplier||source;
+    saving=true;inner.inert=true;notice.hidden=false;notice.className='sa-hint';notice.textContent='Eşleştirme kaydediliyor…';
+    try{
+     const row=await remember({...ref,supplier},p.id,prior,active);
+     if(!active())return;
+     links.set(keys[i],row);
+     keys.forEach((k,n)=>{
+      if(k===keys[i]){
+       map[n]=p.id;
+       $('select[data-index="'+n+'"]',target).value=p.id;
+      }
+     });
+     update();
+     notice.className='sa-ok';notice.textContent=`${supplier} için kaydedildi. Sonraki faturalarda bu ürün otomatik seçilecek.`;
+    }catch(err){
+     if(active()){notice.className='sa-alert';notice.textContent=err.message||'Eşleştirme doğrulanamadı. Karşılaştırmayı tekrar açın.'}
+    }finally{saving=false;inner.inert=false}
+   };
+   target.onchange=e=>{if(e.target.hasAttribute('data-index')){notice.hidden=true;map[Number(e.target.dataset.index)]=e.target.value;update()}};
    update();
   }
   picker.onchange=render;render();
@@ -511,13 +744,19 @@ async function action(e){
    case 'clear':selected.clear();drawRows();break;
    case 'new':check(true);if(['product','vendor'].includes(key))card(key);else setup(key);break;
    case 'edit':card(obj.kind,obj);break;
+   case 'moveRef': case 'clearRef':await editReference(button,obj);break;
    case 'history':history(obj);break;
    case 'study':study(obj);break;
+   case 'editStudy':
+    check(true);
+    if(modal.open&&dirty)throw Error('Önce girdiğiniz teklif fiyatlarını kaydedin.');
+    setup('study',obj);break;
+   case 'trashStudy': case 'restoreStudy':await trashStudy(obj,act==='restoreStudy');break;
    case 'order':orderDetail(key);break;
    case 'document':await documentPreview(true);break;
    case 'request':await documentPreview(false,Number(key));break;
    case 'removePhoto':check(true);if(!editor.uploading){editor.photo='';editor.upload=null;dirty=true;$('[data-photo]',modal).replaceChildren();$('input[name=photo]',modal).value=''}break;
-   case 'clearAward':all('input[type=radio]',modal).forEach(el=>el.checked=false);break;
+   case 'clearAward':all('input[type=radio]',modal).forEach(el=>el.checked=false);refreshQuotes();break;
    case 'review':check(true);review();break;
   }
  }catch(err){fail(err)}
@@ -545,7 +784,7 @@ function init(){
  on(root,'input',e=>{
   if(!valid())return;const el=e.target;
   if(el.name==='search'){search=el.value;drawRows();return}
-  if(!modal.contains(el))return;
+  if(!modal.contains(el)||el.hasAttribute('data-transfer'))return;
   if(el.name==='picker'){all('[data-pick]',modal).forEach(tr=>tr.hidden=!tr.dataset.pick.includes(norm(el.value)));return}
   if(el.type!=='radio'){dirty=true;message()}
   if(editor.type==='quote')refreshQuotes();
@@ -568,7 +807,8 @@ function init(){
  on(modal,'cancel',e=>{e.preventDefault();close()});
  on(paper,'cancel',e=>{if(saving)e.preventDefault()});
  on(paper,'close',()=>{if(!paper.open){preview=null;paper.replaceChildren()}});
- on(comparison,'click',e=>{if(e.target.closest('[data-act=exitCompare]'))comparison.close()});
+ on(comparison,'cancel',e=>{if(saving)e.preventDefault()});
+ on(comparison,'click',e=>{if(!saving&&e.target.closest('[data-act=exitCompare]'))comparison.close()});
  on(comparison,'close',()=>{if(!comparison.open)comparison.replaceChildren()});
 }
 return {
