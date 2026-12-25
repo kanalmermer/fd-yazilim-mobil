@@ -448,11 +448,11 @@ function requestList(r){
   <h3>Talep edilen ürünler</h3>${table(['Ürün','Miktar','Ölçü ve özellikler'],rows)}
   ${r.note?hint(r.note):''}</div>`,btn('toPricing',write()?'Fiyat girişine geç':'Fiyatları gör',r.id,'sa-dark'),r,true);
 }
-function boxInfo(l,i,locked){
- if(!isBox(l))return '';
+function bidQuantity(l,i,locked){
+ const quantity=`<div class="sa-bid-qty"><span>Miktar <strong>${num(l.qty)} ${esc(l.unit)}</strong></span>${isBox(l)?'<small data-quantity></small>':''}</div>`;
+ if(!isBox(l))return quantity;
  const size=l.packSize===undefined?records.get(l.id)?.packSize:l.packSize;
- return `<div class="sa-pack"><label>Koli içi adet<input name="pack${i}" inputmode="numeric" maxlength="9" placeholder="Adet" value="${esc(size||'')}" ${locked?'readonly':''}></label>
-  <small data-quantity></small>
+ return quantity+`<div class="sa-pack"><label>Koli içi adet<input name="pack${i}" inputmode="numeric" maxlength="9" placeholder="Adet" value="${esc(size||'')}" ${locked?'readonly':''}></label>
   <label>Tüm firmalar<select data-all-basis="${i}" aria-label="${esc(l.name)} tüm firma fiyat birimleri">${opt('','Birim seç')+opt('piece','Adet')+opt('box','Koli')}</select></label></div>`;
 }
 function packValue(f,i){
@@ -472,7 +472,7 @@ function study(r){
   <label>Para birimi${currency('currency'+j,o.currency)}</label>
   ${field('Vade ve teslimat','terms'+j,o.terms,'placeholder="Örn. 30 gün, depoya teslim"')}
  </div>`).join('');
- const headers=['Ürün','Miktar',...(single?['Birim fiyat','Satır tutarı',...(edit&&open?['Sipariş']:[])]:r.offers.map((o,j)=>`<span>${j+1} · ${esc(o.vendor.name)}</span>`))];
+ const headers=['Ürün',...(single?['Birim fiyat','Satır tutarı',...(edit&&open?['Sipariş']:[])]:r.offers.map((o,j)=>`<span>${j+1} · ${esc(o.vendor.name)}</span>`))];
  function cell(l,i,j){
   const o=r.offers[j],who=esc(l.name+' · '+o.vendor.name);
   const input=`<div class="sa-price-input"><input name="p${i}_${j}" aria-label="${who} birim fiyatı" autocomplete="off" inputmode="decimal" placeholder="0,00" value="${asInput(o.prices[i])}"><span data-curr="${j}"></span></div>`;
@@ -482,14 +482,15 @@ function study(r){
   if(single)return `<td>${input}${basis}</td><td>${sum}</td>${edit&&open?'<td>'+pick+'</td>':''}`;
   return `<td><div class="sa-price-option"><span data-best></span>${input}${basis}${sum}${pick}</div></td>`;
  }
- const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td><div>${productCell(l)}${placed.has(l.id)?badge('Sipariş · '+placed.get(l.id).number,'dark'):''}</div></td><td>${num(l.qty)} ${esc(l.unit)}${boxInfo(l,i,placed.has(l.id)&&!!l.packSize)}</td>${r.offers.map((o,j)=>cell(l,i,j)).join('')}</tr>`);
+ const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td><div>${productCell(l)}${placed.has(l.id)?badge('Sipariş · '+placed.get(l.id).number,'dark'):''}</div>
+  ${bidQuantity(l,i,placed.has(l.id)&&!!l.packSize)}</td>${r.offers.map((o,j)=>cell(l,i,j)).join('')}</tr>`);
  const sumField=j=>`<strong data-sum="${j}"></strong>`;
- rows.push(`<tr class="sa-bid-sums"><td colspan="${single?3:2}">KDV hariç toplam</td>${single?`<td colspan="${edit&&open?2:1}">${sumField(0)}</td>`:r.offers.map((o,j)=>`<td>${sumField(j)}</td>`).join('')}</tr>`);
+ rows.push(`<tr class="sa-bid-sums"><td colspan="${single?2:1}">KDV hariç toplam</td>${single?`<td colspan="${edit&&open?2:1}">${sumField(0)}</td>`:r.offers.map((o,j)=>`<td>${sumField(j)}</td>`).join('')}</tr>`);
  const about=`<div class="sa-bid-info"><span>${date(r.date)} · ${r.lines.length} ürün · ${r.offers.length} firma</span><div class="sa-actions">${btn('showRequests','Teklif talebi',r.id)}${edit?btn('editStudy','Araştırmayı düzenle',r.id,'sa-link'):''}</div></div>`;
  const selections=edit&&open?`<div class="sa-picked"><strong data-selected aria-live="polite"></strong>${btn('clearAward','Seçimleri kaldır','','sa-link')}</div>`:'';
  show('quote',r.title,`${about}${r.note?hint(r.note):''}
   <details class="sa-bid-firms"><summary>Teklif tarihi, para birimi ve teslim koşulları</summary>${firms}</details>
-  <section class="sa-bids ${single?'sa-one':'sa-many'}"><div class="sa-bid-heading"><h3>${single?esc(r.offers[0].vendor.name):'Teklif karşılaştırması'}</h3><span data-progress></span></div>
+  <section class="sa-bids ${single?'sa-one':'sa-many'}"><div class="sa-bid-heading"><h3>${single?esc(r.offers[0].vendor.name):'Teklif karşılaştırması'}</h3><div class="sa-actions"><span data-progress></span><button type="button" data-act="quoteOutput" data-fd-output-own="true" class="sa-quote-output" title="Teklif karşılaştırmasını PDF, Excel veya görsel olarak al">${window.fdUnifiedOutput?.iconHtml?.()||''} Çıktı</button></div></div>
   ${hint(edit?'KDV hariç birim fiyatları girin.'+(single?'':' En düşük fiyat aynı para biriminde gösterilir.')+(open?' Sipariş vermek için '+(single?'ürünü':'her ürün için bir firmayı')+' seçin.':''):'Fiyatlar KDV hariçtir.')}
   ${table(headers,rows)}</section>`,
   edit?submit('Fiyatları kaydet')+(open?btn('review','Siparişi kontrol et','','sa-dark'):''):'',r,true);
@@ -498,7 +499,7 @@ function study(r){
  if(!edit)all('input,select',modal).forEach(el=>el.disabled=true);
  refreshQuotes();
 }
-function refreshQuotes(){
+function refreshQuotes(report=null){
  const r=editor.item,f=$('form',modal),sums=r.offers.map(()=>[]),curr=r.offers.map((_,j)=>val(f,'currency'+j));
  const picked=new Map(),editable=write(),multi=r.offers.length>1;
  const money=(lines,c)=>total(lines,c==='TRY'?'TL':c);
@@ -519,6 +520,9 @@ function refreshQuotes(){
    $('[data-quantity]',row).textContent=sizeError||(size?num(l.qty*size)+' Adet':'');
 
   }
+  const item=report&&{name:l.name,spec:[l.code,l.brand,l.model,l.size].filter(Boolean).join(' · '),
+   qty:l.qty,unit:l.unit,pack:box&&size?num(size)+' Adet / Koli':'',cells:[]};
+  if(report)report.rows.push(item);
   const values=r.offers.map((o,j)=>{
    const input=f.elements.namedItem('p'+i+'_'+j),basis=box?val(f,'basis'+i+'_'+j):'';
    let v;
@@ -532,7 +536,7 @@ function refreshQuotes(){
     line=pricingLine(l,v,basis,size);
    }catch(e){
     unresolved.add(j);
-    return {problem:!basis?'Fiyat birimi seçin':!size?'Koli içi adet gerekli':e.message};
+    return {value:v,unit:basis==='piece'?'Adet':basis==='box'?'Koli':'',problem:!basis?'Fiyat birimi seçin':!size?'Koli içi adet gerekli':e.message};
    }
    sums[j].push(line);
    const p=rational(v);
@@ -541,6 +545,10 @@ function refreshQuotes(){
   values.forEach(({line,rate,problem},j)=>{
    const rank=$('[data-rank="'+j+'"]',row),peers=values.filter((x,k)=>x.line&&curr[j]===curr[k]);
    const low=!!line&&peers.length>1&&peers.every(x=>rate<=x.rate);
+   if(report)item.cells.push({
+    value:line?.price??values[j].value,unit:line?.unit||values[j].unit,low,problem,
+    amount:line?money([line],curr[j]):null,cents:line?totalCents([line]):null
+   });
    rank.closest('td').classList.toggle('sa-low',low);
    if(multi)$('[data-best]',rank.parentNode).textContent=low?(box?'En düşük koli fiyatı':'En düşük birim fiyat'):'';
    rank.classList.toggle('sa-incomplete',!!problem);
@@ -557,7 +565,10 @@ function refreshQuotes(){
   });
  });
  sums.forEach((lines,j)=>{
-  $('[data-sum="'+j+'"]',modal).textContent=unresolved.has(j)?'Birim bilgisi eksik':lines.length===r.lines.length?money(lines,curr[j]):lines.length?lines.length+' / '+r.lines.length+' fiyat girildi':'Fiyat bekleniyor';
+  const summary=unresolved.has(j)?'Birim bilgisi eksik':lines.length===r.lines.length?money(lines,curr[j]):lines.length?lines.length+' / '+r.lines.length+' fiyat girildi':'Fiyat bekleniyor';
+  $('[data-sum="'+j+'"]',modal).textContent=summary;
+  if(report)report.vendors.push({name:r.offers[j].vendor.name,day:date(val(f,'day'+j)),code:curr[j]==='TRY'?'TL':curr[j],
+   total:summary,cents:lines.length===r.lines.length?totalCents(lines):null});
  });
  const max=r.lines.length*r.offers.length;
  $('[data-progress]',modal).textContent=unresolved.size?'Fiyat birimini ve koli içi adedi kontrol edin':entered===max?'Tüm fiyatlar girildi':(max-entered)+' fiyat bekleniyor';
@@ -649,6 +660,68 @@ function history(p){
   <h3>Teklif ve sipariş geçmişi</h3>${items.length?table(['Tarih','İşlem','Firma','Miktar','Net birim fiyat','Belge'],items.map(x=>`<tr><td>${date(x.date)}</td><td>${badge(x.type,x.action==='order'?'dark':'')}</td><td>${esc(x.firm)}</td><td>${num(x.qty)} ${esc(x.unit)}</td><td>${price(x.price,x.currency)}${x.basis?hint(x.basis+(x.packSize?' · '+x.packSize+' Adet / Koli':'')):''}</td><td>${btn(x.action,x.label,x.key,'sa-link')}</td></tr>`)):hint('Bu ürün için henüz teklif veya sipariş yok.')}`,write()?btn('edit','Ürünü düzenle',p.id):'',p,true);
 }
 
+function comparePreview(){
+ if(editor?.type!=='quote'||!modal.open||paper.open)return;
+ const r=editor.item;
+ // Take prices, quantities, rounded totals and winners from the same pass as the screen.
+ const report={title:'Teklif karşılaştırması',study:r.title,day:date(r.date),draft:dirty,rows:[],vendors:[]};
+ refreshQuotes(report);
+ if($('input[aria-invalid=true]',modal))throw Error('Çıktı almadan önce geçersiz fiyatı düzeltin.');
+ const sender=typeof sirketler!=='undefined'?sirketler.find(s=>s.id===company):null;
+ report.sender=sender?.unvan||sender?.kisaAd||activeUser.sirketAdi||'';
+ report.legend='KDV hariç · Fiyatlar aynı para biriminde karşılaştırılır.'+
+  (r.lines.some(isBox)?' Koliyle alınan ürünlerde bir koli fiyatı esas alınır.':'');
+ report.filename=('Teklif-karsilastirma-'+r.title+'-'+r.date).replace(/[^\p{L}\d-]+/gu,'-').slice(0,110);
+ report.html=compareHtml(report);
+ showPaper(report);
+}
+function compareHtml(s){
+ const sections=[],count=s.vendors.length,limit=5;
+ // Split wide sheets only after computing the lowest price across ALL suppliers.
+ const groupSize=Math.ceil(count/Math.ceil(count/limit));
+ for(let start=0;start<count;start+=groupSize){
+  const firms=s.vendors.slice(start,start+groupSize);
+  const heads=firms.map(v=>`<th scope="col">${esc(v.name)}<small>${v.day} · ${esc(v.code)}</small></th>`).join('');
+  const rows=s.rows.map(p=>{
+   const cells=firms.map((v,k)=>{
+    const c=p.cells[start+k];
+    const rate=c.value==null?'—':price(c.value,v.code)+(c.unit?' / '+esc(c.unit):'');
+    return `<td class="${c.low?'best':''}"><span class="firm">${esc(v.name)}<small>${v.day}</small></span>
+     <div><strong>${rate}</strong>${c.problem?'<small class="warn">'+esc(c.problem)+'</small>':c.amount?'<small>Tutar · '+c.amount+'</small>':''}
+     ${c.low?'<b>En düşük</b>':''}</div></td>`;
+   }).join('');
+   return `<tr><th scope="row">${esc(p.name)}${p.spec?'<small>'+esc(p.spec)+'</small>':''}</th>
+    <td class="qty">${num(p.qty)} ${esc(p.unit)}${p.pack?'<small>'+esc(p.pack)+'</small>':''}</td>${cells}</tr>`;
+  }).join('');
+  const totals=firms.map(v=>`<td><span class="firm">${esc(v.name)}</span><strong>${v.total}</strong></td>`).join('');
+  const range=count>limit?' · Firmalar '+(start+1)+'–'+(start+firms.length)+' / '+count:'';
+  sections.push(`<article><header><div><small>${esc(s.sender)}</small><h1>${esc(s.study)}</h1></div>
+   <div class="meta"><strong>${s.title}</strong><small>${s.day} · ${s.rows.length} ürün · ${count} firma${range}</small></div></header>
+   <p>${s.legend}${s.draft?' <span class="warn">Kaydedilmemiş değişiklikler var.</span>':''}</p>
+   <table><colgroup><col style="width:${firms.length>=4?'21%':'29%'}"><col style="width:12%">${'<col>'.repeat(firms.length)}</colgroup>
+    <thead><tr><th>Ürün</th><th>Miktar</th>${heads}</tr></thead><tbody>${rows}</tbody></table>
+   <footer><table><colgroup><col style="width:${firms.length>=4?'33%':'41%'}">${'<col>'.repeat(firms.length)}</colgroup><tbody><tr><th>KDV hariç toplam</th>${totals}</tr></tbody></table></footer></article>`);
+ }
+ return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>${s.title} · ${esc(s.study)}</title><style>
+ @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;padding:24px;font:14px/1.38 Arial,sans-serif;color:#172f46;overflow-wrap:anywhere}
+ article+article{margin-top:28px;break-before:page}header{display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:5px solid #09776c;padding-top:12px}
+ h1{font-size:23px;margin:3px 0 0}.meta{text-align:right;min-width:28%;color:#075f56}small{display:block;font-weight:400;color:#49647b;margin-top:4px;font-size:12px}
+ p{color:#415c72;font-size:13px;margin:10px 0 14px}.warn{color:#9b4607;font-weight:bold}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}td,th{padding:10px 9px;vertical-align:middle;text-align:right;border:1px solid #d4e0e8}
+ th:first-child,.qty,thead th:nth-child(2){text-align:left}thead th{color:white;background:#193e58}thead small{color:#d4eaf2}tr,footer{break-inside:avoid}
+ tbody tr:nth-child(even){background:#f6f9fc}.best{background:#dcf5ea;color:#055848}.best small{color:#245e53}b{display:inline-block;font-size:12px;border-radius:4px;color:white;background:#087665;padding:2px 7px;margin-top:5px}
+ footer{color:#133c52;background:#e6eff5}footer td,footer th{border-top:2px solid #7794a7}.firm{display:none}
+ @media screen and (max-width:1050px){body{padding:16px;font-size:13px}td,th{padding:8px 6px}small{font-size:11px}}
+ @media screen and (max-width:770px){
+ body{padding:12px}header{display:block}.meta{text-align:left;margin-top:5px}h1{font-size:19px}
+ colgroup,thead{display:none}table,tbody,tr,th,td{display:block;width:100%}tr{margin-bottom:12px;border:1px solid #c7d9e3;border-radius:9px;overflow:hidden}
+ td,th{border:0;background:white;padding:9px}th,.qty{background:#ebf3f8}.qty{padding-top:0}td:not(.qty){display:flex;justify-content:space-between;gap:12px;border-top:1px solid #d4e0e8}
+ .firm{display:block;text-align:left;width:46%}footer th{background:#193e58;color:white}
+ }
+ @media print{body{padding:0;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}article+article{margin:0}td,th{padding:6px}small{font-size:8.5pt}thead{display:table-header-group}}
+ </style></head><body>${sections.join('')}</body></html>`;
+}
 async function documentPreview(order,index){
  const source=editor,r=source.item,firm=order?r.vendor:r.offers[index].vendor;
  const sets=await pictures([...new Set(r.lines.filter(p=>p.photoKey).map(p=>p.id))]);
@@ -689,8 +762,12 @@ async function documentPreview(order,index){
  <table><thead><tr><th>#</th><th>Görsel</th><th>Ürün ve teknik bilgiler</th><th>Miktar</th><th>Net birim fiyat</th>${order?'<th>Tutar</th>':''}</tr></thead><tbody>${rows}</tbody></table>
  <footer>${order?'<b>'+closing+' &nbsp; '+total(items,r.currency)+'</b>':closing}${r.note?'<p>'+esc(r.note)+'</p>':''}</footer></body></html>`;
  const filename=((order?r.number:'Teklif-talebi')+'-'+firm.name).replace(/[^\p{L}\d-]+/gu,'-').slice(0,90);
- preview={html,filename,title,sender:name,vendor:firm.name,contact,day:date(r.date),intro,items,closing,note:r.note,
-  ...(order?{number:r.number,currency:r.currency}:{})};
+ showPaper({html,filename,title,sender:name,vendor:firm.name,contact,day:date(r.date),intro,items,closing,note:r.note,
+  ...(order?{number:r.number,currency:r.currency}:{})});
+}
+function showPaper(state){
+ const {title,html}=state;
+ preview=state;
  paper.innerHTML=`<header><h2>${title}</h2>${btn('back','Kapat')}</header><iframe title="${title}" sandbox="allow-same-origin allow-modals"></iframe>
  <footer class="sa-exports">
   <button type="button" data-act="print" data-fd-output-own="true" aria-label="Yazdır" title="Yazdır">${window.fdUnifiedOutput?.iconHtml?.()||''}<span>Yazdır</span></button>
@@ -707,11 +784,62 @@ function download(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
+function comparisonSheet(s,sheet,paint,band){
+ const navy='FF193E58',ink='FF17314C',green='FF055848',white='FFFFFFFF',soft='FFE6EFF5',best='FFDCF5EA';
+ sheet.pageSetup.orientation='landscape';
+ sheet.pageSetup.printTitlesColumn='A:C';
+ sheet.pageSetup.fitToWidth=Math.ceil(s.vendors.length/4);
+ band(s.title+'   ·   '+s.study+'   ·   '+s.day,44,navy,true,white,15);
+ band([s.sender,s.rows.length+' ürün',s.vendors.length+' firma',s.draft?'Kaydedilmemiş değişiklikler var':''].filter(Boolean).join('   ·   '),32,soft,true);
+ band(s.legend+' Yeşil hücreler en düşük fiyatları gösterir.',44);
+ const firms=sheet.addRow(['Talep edilen ürünler']);
+ const group=(first,text)=>{
+  sheet.mergeCells(firms.number,first,firms.number,first+2);
+  const c=firms.getCell(first);c.value=text;paint(c,navy,true,'center',white);
+ };
+ group(1,'Talep edilen ürünler');
+ s.vendors.forEach((v,k)=>group(4+3*k,v.name+'\n'+v.day+' · '+v.code));
+ firms.height=22+17*Math.max(...s.vendors.map(v=>Math.ceil(v.name.length/42)));
+ const head=sheet.addRow(['Ürün','Miktar','Birim',...s.vendors.flatMap(()=>['Birim fiyat','Fiyat birimi','Tutar'])]);
+ head.height=27;head.eachCell(c=>paint(c,soft,true,'center'));
+ sheet.pageSetup.printTitlesRow=firms.number+':'+head.number;
+ sheet.views=[{state:'frozen',xSplit:3,ySplit:head.number,showGridLines:false}];
+ const fmt=(v,rate=false)=>'#,##0.00'+(rate?'####':'')+' "'+v.code+'"';
+ // Beyond Excel's 15 digits preserve the exact displayed amount as text.
+ const amount=(cents,text)=>cents>999999999999999n?text:Number(cents)/100;
+ for(const [i,p] of s.rows.entries()){
+  const details=[p.name,p.spec,p.pack].filter(Boolean);
+  const row=sheet.addRow([details.join('\n'),p.qty,p.unit]);
+  const bg=i%2?'FFF5F9FC':white;
+  row.height=Math.min(409,Math.max(58,16*details.reduce((n,t)=>n+Math.ceil(t.length/31),0)+14));
+  for(let n=1;n<=3;n++)paint(row.getCell(n),bg,n===1,n===1?'left':'center');
+  p.cells.forEach((c,k)=>{
+   const v=s.vendors[k],first=4+3*k;
+   const values=[c.value??'—',c.unit||'',c.problem||(c.amount?amount(c.cents,c.amount):'—')];
+   values.forEach((value,n)=>{
+    const cell=row.getCell(first+n);cell.value=value;
+    paint(cell,c.low?best:bg,c.low,n===1?'center':'right',c.low?green:ink);
+    if(n!==1&&typeof value==='number')cell.numFmt=fmt(v,n===0);
+   });
+   if(c.low)row.getCell(first+1).value=c.unit+'\nEn düşük';
+  });
+ }
+ const totals=sheet.addRow(['KDV hariç toplam']);
+ totals.height=36;
+ sheet.mergeCells(totals.number,1,totals.number,3);paint(totals.getCell(1),soft,true);
+ s.vendors.forEach((v,k)=>{
+  const first=4+3*k;
+  sheet.mergeCells(totals.number,first,totals.number,first+2);
+  const cell=totals.getCell(first);
+  cell.value=v.cents==null?v.total:amount(v.cents,v.total);
+  cell.numFmt=fmt(v);paint(cell,soft,true,'right');
+ });
+}
 async function documentExcel(s){
  if(!window.ExcelJS?.Workbook)throw Error('Excel bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
  const book=new window.ExcelJS.Workbook(),order=!!s.currency;
  const sheet=book.addWorksheet(s.title,{pageSetup:{paperSize:9,fitToPage:true,fitToHeight:0,fitToWidth:1,horizontalCentered:true}});
- const widths=[6,17,48,14,12,21,...(order?[22]:[])],last=widths.length;
+ const widths=s.vendors?[39,15,14,...s.vendors.flatMap(()=>[23,16,23])]:[6,17,48,14,12,21,...(order?[22]:[])],last=widths.length;
  sheet.columns=widths.map(width=>({width}));
  sheet.views=[{showGridLines:false}];
  const ink='FF17314C',green='FF08766B',white='FFFFFFFF',tint='FFEAF6F4';
@@ -725,6 +853,10 @@ async function documentExcel(s){
   if(!text)return;
   const row=sheet.addRow([text]);sheet.mergeCells(row.number,1,row.number,last);
   row.height=height;paint(row.getCell(1),bg,bold,'left',color,size);
+ }
+ if(s.vendors){
+  comparisonSheet(s,sheet,paint,band);
+  return workbookBlob(book);
  }
  band(s.title+'   ·   '+s.day+(order?'   ·   '+s.number:''),34,green,true,white,15);
  band(s.sender,32,white,true);
@@ -761,14 +893,17 @@ async function documentExcel(s){
   const sum=row.getCell(last);sum.value=amount(s.items);sum.numFmt='#,##0.00 "'+s.currency+'"';paint(sum,tint,true,'right',green);
  }else band(s.closing,28,tint,true,green);
  band(s.note,42);
+ return workbookBlob(book);
+}
+async function workbookBlob(book){
  return new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 async function documentImage(s,pdf,ensure){
  if(!window.html2canvas)throw Error('Görsel bileşeni yüklenemedi. Lütfen tekrar deneyin.');
  const JsPDF=window.jspdf?.jsPDF;
  if(pdf&&!JsPDF)throw Error('PDF bileşeni yüklenemedi. Yazdır seçeneğini kullanabilirsiniz.');
- const frame=document.createElement('iframe'),width=950;
- frame.style.cssText='position:fixed;left:-1500px;top:0;width:950px;height:800px;border:0;pointer-events:none';
+ const frame=document.createElement('iframe'),width=s.vendors?1240:950;
+ frame.style.cssText='position:fixed;left:-1500px;top:0;width:'+width+'px;height:800px;border:0;pointer-events:none';
  frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  try{
   const ready=new Promise(resolve=>frame.onload=resolve);
@@ -776,43 +911,51 @@ async function documentImage(s,pdf,ensure){
   const doc=frame.contentDocument,body=doc.body;
   await Promise.all(Array.from(doc.images,img=>img.decode()));
   const height=()=>Math.ceil(body.getBoundingClientRect().height);
-  const capture=async()=>{
+  const capture=async(scale=2)=>{
    ensure();
-   const canvas=await window.html2canvas(body,{scale:2,backgroundColor:'#fff',logging:false,windowWidth:width,width,height:height()});
+   const canvas=await window.html2canvas(body,{scale,backgroundColor:'#fff',logging:false,windowWidth:width,width,height:height()});
    ensure();return canvas;
   };
   if(!pdf){
-   if(height()>7400)throw Error('Bu belge tek görsele sığmıyor. Çok sayfalı çıktı için PDF’yi seçin.');
-   const canvas=await capture();
+   const scale=s.vendors?Math.min(2,Math.floor(14800/height()*100)/100):2;
+   if(scale<1||height()*scale>14800)throw Error('Bu belge tek görsele sığmıyor. Çok sayfalı çıktı için PDF’yi seçin.');
+   const canvas=await capture(scale);
    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   }
-  // Paginate complete product rows, keeping the recipient and column headings on every page.
-  const file=new JsPDF({unit:'mm',format:'a4',compress:true});
-  file.setProperties({title:s.title+' · '+s.vendor});
-  const limit=Math.floor(width*287/200),table=doc.querySelector('tbody'),footer=doc.querySelector('footer');
-  const rows=Array.from(table.rows);
-  table.replaceChildren();footer.remove();
+  const landscape=!!s.vendors;
+  const file=new JsPDF({unit:'mm',format:'a4',orientation:landscape?'landscape':'portrait',compress:true});
+  file.setProperties({title:s.title+' · '+(s.study||s.vendor)});
+  const pageW=file.internal.pageSize.getWidth(),maxW=pageW-10,maxH=file.internal.pageSize.getHeight()-10;
+  const limit=Math.floor(width*maxH/maxW);
   let page=0;
   async function addPage(){
    const canvas=await capture();
-   const w=Math.min(200,287*canvas.width/canvas.height);
+   const w=Math.min(maxW,maxH*canvas.width/canvas.height);
    if(page++)file.addPage();
-   file.addImage(canvas,'PNG',(210-w)/2,5,w,w*canvas.height/canvas.width,undefined,'FAST');
+   file.addImage(canvas,'PNG',(pageW-w)/2,5,w,w*canvas.height/canvas.width,undefined,'FAST');
    canvas.width=0;
-   table.replaceChildren();
-   doc.querySelector('body>p')?.remove();
   }
-  for(const [i,row] of rows.entries()){
-   table.append(row);
-   const last=i===rows.length-1;
-   if(last)body.append(footer);
-   if(height()>limit&&table.rows.length>1){
-    row.remove();footer.remove();
-    await addPage();table.append(row);
-    if(last)body.append(footer);
+  // Each horizontal group repeats its own supplier headings. Never split a product row.
+  const panels=landscape?Array.from(body.querySelectorAll('article')):[body];
+  for(const panel of panels){
+   if(landscape)body.replaceChildren(panel);
+   const table=panel.querySelector('tbody'),footer=panel.querySelector('footer');
+   const rows=Array.from(table.rows);
+   table.replaceChildren();footer.remove();
+   for(const [i,row] of rows.entries()){
+    table.append(row);
+    const last=i===rows.length-1;
+    if(last)panel.append(footer);
+    if(height()>limit&&table.rows.length>1){
+     row.remove();footer.remove();
+     await addPage();
+     if(!landscape)body.querySelector('p')?.remove();
+     table.replaceChildren(row);
+     if(last)panel.append(footer);
+    }
    }
+   await addPage();
   }
-  await addPage();
   return file.output('blob');
  }finally{frame.remove()}
 }
@@ -971,6 +1114,7 @@ async function action(e){
     if($('input[type=radio]:checked',modal)&&!confirm('Kaydedilmemiş sipariş seçimleri temizlenecek. Devam edilsin mi?'))return;
     requestList(obj);break;
    case 'requests':requestList(obj);break;
+   case 'quoteOutput':comparePreview();break;
    case 'study':study(obj);break;
    case 'editStudy':
     check(true);
