@@ -448,11 +448,11 @@ function requestList(r){
   <h3>Talep edilen ürünler</h3>${table(['Ürün','Miktar','Ölçü ve özellikler'],rows)}
   ${r.note?hint(r.note):''}</div>`,btn('toPricing',write()?'Fiyat girişine geç':'Fiyatları gör',r.id,'sa-dark'),r,true);
 }
-function boxInfo(l,i,locked){
- if(!isBox(l))return '';
+function bidQuantity(l,i,locked){
+ const quantity=`<div class="sa-bid-qty"><span>Miktar <strong>${num(l.qty)} ${esc(l.unit)}</strong></span>${isBox(l)?'<small data-quantity></small>':''}</div>`;
+ if(!isBox(l))return quantity;
  const size=l.packSize===undefined?records.get(l.id)?.packSize:l.packSize;
- return `<div class="sa-pack"><label>Koli içi adet<input name="pack${i}" inputmode="numeric" maxlength="9" placeholder="Adet" value="${esc(size||'')}" ${locked?'readonly':''}></label>
-  <small data-quantity></small>
+ return quantity+`<div class="sa-pack"><label>Koli içi adet<input name="pack${i}" inputmode="numeric" maxlength="9" placeholder="Adet" value="${esc(size||'')}" ${locked?'readonly':''}></label>
   <label>Tüm firmalar<select data-all-basis="${i}" aria-label="${esc(l.name)} tüm firma fiyat birimleri">${opt('','Birim seç')+opt('piece','Adet')+opt('box','Koli')}</select></label></div>`;
 }
 function packValue(f,i){
@@ -472,7 +472,7 @@ function study(r){
   <label>Para birimi${currency('currency'+j,o.currency)}</label>
   ${field('Vade ve teslimat','terms'+j,o.terms,'placeholder="Örn. 30 gün, depoya teslim"')}
  </div>`).join('');
- const headers=['Ürün','Miktar',...(single?['Birim fiyat','Satır tutarı',...(edit&&open?['Sipariş']:[])]:r.offers.map((o,j)=>`<span>${j+1} · ${esc(o.vendor.name)}</span>`))];
+ const headers=['Ürün',...(single?['Birim fiyat','Satır tutarı',...(edit&&open?['Sipariş']:[])]:r.offers.map((o,j)=>`<span>${j+1} · ${esc(o.vendor.name)}</span>`))];
  function cell(l,i,j){
   const o=r.offers[j],who=esc(l.name+' · '+o.vendor.name);
   const input=`<div class="sa-price-input"><input name="p${i}_${j}" aria-label="${who} birim fiyatı" autocomplete="off" inputmode="decimal" placeholder="0,00" value="${asInput(o.prices[i])}"><span data-curr="${j}"></span></div>`;
@@ -482,9 +482,10 @@ function study(r){
   if(single)return `<td>${input}${basis}</td><td>${sum}</td>${edit&&open?'<td>'+pick+'</td>':''}`;
   return `<td><div class="sa-price-option"><span data-best></span>${input}${basis}${sum}${pick}</div></td>`;
  }
- const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td><div>${productCell(l)}${placed.has(l.id)?badge('Sipariş · '+placed.get(l.id).number,'dark'):''}</div></td><td>${num(l.qty)} ${esc(l.unit)}${boxInfo(l,i,placed.has(l.id)&&!!l.packSize)}</td>${r.offers.map((o,j)=>cell(l,i,j)).join('')}</tr>`);
+ const rows=r.lines.map((l,i)=>`<tr data-line="${i}"><td><div>${productCell(l)}${placed.has(l.id)?badge('Sipariş · '+placed.get(l.id).number,'dark'):''}</div>
+  ${bidQuantity(l,i,placed.has(l.id)&&!!l.packSize)}</td>${r.offers.map((o,j)=>cell(l,i,j)).join('')}</tr>`);
  const sumField=j=>`<strong data-sum="${j}"></strong>`;
- rows.push(`<tr class="sa-bid-sums"><td colspan="${single?3:2}">KDV hariç toplam</td>${single?`<td colspan="${edit&&open?2:1}">${sumField(0)}</td>`:r.offers.map((o,j)=>`<td>${sumField(j)}</td>`).join('')}</tr>`);
+ rows.push(`<tr class="sa-bid-sums"><td colspan="${single?2:1}">KDV hariç toplam</td>${single?`<td colspan="${edit&&open?2:1}">${sumField(0)}</td>`:r.offers.map((o,j)=>`<td>${sumField(j)}</td>`).join('')}</tr>`);
  const about=`<div class="sa-bid-info"><span>${date(r.date)} · ${r.lines.length} ürün · ${r.offers.length} firma</span><div class="sa-actions">${btn('showRequests','Teklif talebi',r.id)}${edit?btn('editStudy','Araştırmayı düzenle',r.id,'sa-link'):''}</div></div>`;
  const selections=edit&&open?`<div class="sa-picked"><strong data-selected aria-live="polite"></strong>${btn('clearAward','Seçimleri kaldır','','sa-link')}</div>`:'';
  show('quote',r.title,`${about}${r.note?hint(r.note):''}
@@ -674,12 +675,16 @@ function comparePreview(){
  report.html=compareHtml(report);
  showPaper(report);
 }
+function comparisonQuantity(p){
+ return ['Miktar '+num(p.qty)+' '+p.unit,p.pack].filter(Boolean).join(' · ');
+}
 function compareHtml(s){
  const sections=[],count=s.vendors.length,limit=5;
  // Split wide sheets only after computing the lowest price across ALL suppliers.
  const groupSize=Math.ceil(count/Math.ceil(count/limit));
  for(let start=0;start<count;start+=groupSize){
   const firms=s.vendors.slice(start,start+groupSize);
+  const columns=`<colgroup><col style="width:${firms.length>=4?'26%':'34%'}">${'<col>'.repeat(firms.length)}</colgroup>`;
   const heads=firms.map(v=>`<th scope="col">${esc(v.name)}<small>${v.day} · ${esc(v.code)}</small></th>`).join('');
   const rows=s.rows.map(p=>{
    const cells=firms.map((v,k)=>{
@@ -689,17 +694,17 @@ function compareHtml(s){
      <div><strong>${rate}</strong>${c.problem?'<small class="warn">'+esc(c.problem)+'</small>':c.amount?'<small>Tutar · '+c.amount+'</small>':''}
      ${c.low?'<b>En düşük</b>':''}</div></td>`;
    }).join('');
-   return `<tr><th scope="row">${esc(p.name)}${p.spec?'<small>'+esc(p.spec)+'</small>':''}</th>
-    <td class="qty">${num(p.qty)} ${esc(p.unit)}${p.pack?'<small>'+esc(p.pack)+'</small>':''}</td>${cells}</tr>`;
+   return `<tr><th scope="row">${esc(p.name)}${p.spec?'<small>'+esc(p.spec)+'</small>':''}
+    <small class="qty">${esc(comparisonQuantity(p))}</small></th>${cells}</tr>`;
   }).join('');
   const totals=firms.map(v=>`<td><span class="firm">${esc(v.name)}</span><strong>${v.total}</strong></td>`).join('');
   const range=count>limit?' · Firmalar '+(start+1)+'–'+(start+firms.length)+' / '+count:'';
   sections.push(`<article><header><div><small>${esc(s.sender)}</small><h1>${esc(s.study)}</h1></div>
    <div class="meta"><strong>${s.title}</strong><small>${s.day} · ${s.rows.length} ürün · ${count} firma${range}</small></div></header>
    <p>${s.legend}${s.draft?' <span class="warn">Kaydedilmemiş değişiklikler var.</span>':''}</p>
-   <table><colgroup><col style="width:${firms.length>=4?'21%':'29%'}"><col style="width:12%">${'<col>'.repeat(firms.length)}</colgroup>
-    <thead><tr><th>Ürün</th><th>Miktar</th>${heads}</tr></thead><tbody>${rows}</tbody></table>
-   <footer><table><colgroup><col style="width:${firms.length>=4?'33%':'41%'}">${'<col>'.repeat(firms.length)}</colgroup><tbody><tr><th>KDV hariç toplam</th>${totals}</tr></tbody></table></footer></article>`);
+   <table>${columns}
+    <thead><tr><th>Ürün</th>${heads}</tr></thead><tbody>${rows}</tbody></table>
+   <footer><table>${columns}<tbody><tr><th>KDV hariç toplam</th>${totals}</tr></tbody></table></footer></article>`);
  }
  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${s.title} · ${esc(s.study)}</title><style>
@@ -708,14 +713,14 @@ function compareHtml(s){
  h1{font-size:23px;margin:3px 0 0}.meta{text-align:right;min-width:28%;color:#075f56}small{display:block;font-weight:400;color:#49647b;margin-top:4px;font-size:12px}
  p{color:#415c72;font-size:13px;margin:10px 0 14px}.warn{color:#9b4607;font-weight:bold}
  table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}td,th{padding:10px 9px;vertical-align:middle;text-align:right;border:1px solid #d4e0e8}
- th:first-child,.qty,thead th:nth-child(2){text-align:left}thead th{color:white;background:#193e58}thead small{color:#d4eaf2}tr,footer{break-inside:avoid}
+ th:first-child{text-align:left}.qty{color:#0a645e;font-weight:600}thead th{color:white;background:#193e58}thead small{color:#d4eaf2}tr,footer{break-inside:avoid}
  tbody tr:nth-child(even){background:#f6f9fc}.best{background:#dcf5ea;color:#055848}.best small{color:#245e53}b{display:inline-block;font-size:12px;border-radius:4px;color:white;background:#087665;padding:2px 7px;margin-top:5px}
  footer{color:#133c52;background:#e6eff5}footer td,footer th{border-top:2px solid #7794a7}.firm{display:none}
  @media screen and (max-width:1050px){body{padding:16px;font-size:13px}td,th{padding:8px 6px}small{font-size:11px}}
  @media screen and (max-width:770px){
  body{padding:12px}header{display:block}.meta{text-align:left;margin-top:5px}h1{font-size:19px}
  colgroup,thead{display:none}table,tbody,tr,th,td{display:block;width:100%}tr{margin-bottom:12px;border:1px solid #c7d9e3;border-radius:9px;overflow:hidden}
- td,th{border:0;background:white;padding:9px}th,.qty{background:#ebf3f8}.qty{padding-top:0}td:not(.qty){display:flex;justify-content:space-between;gap:12px;border-top:1px solid #d4e0e8}
+ td,th{border:0;background:white;padding:9px}th{background:#ebf3f8}td{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #d4e0e8}
  .firm{display:block;text-align:left;width:46%}footer th{background:#193e58;color:white}
  }
  @media print{body{padding:0;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}article+article{margin:0}td,th{padding:6px}small{font-size:8.5pt}thead{display:table-header-group}}
@@ -786,7 +791,7 @@ function download(blob,filename){
 function comparisonSheet(s,sheet,paint,band){
  const navy='FF193E58',ink='FF17314C',green='FF055848',white='FFFFFFFF',soft='FFE6EFF5',best='FFDCF5EA';
  sheet.pageSetup.orientation='landscape';
- sheet.pageSetup.printTitlesColumn='A:C';
+ sheet.pageSetup.printTitlesColumn='A:A';
  sheet.pageSetup.fitToWidth=Math.ceil(s.vendors.length/4);
  band(s.title+'   ·   '+s.study+'   ·   '+s.day,44,navy,true,white,15);
  band([s.sender,s.rows.length+' ürün',s.vendors.length+' firma',s.draft?'Kaydedilmemiş değişiklikler var':''].filter(Boolean).join('   ·   '),32,soft,true);
@@ -796,24 +801,25 @@ function comparisonSheet(s,sheet,paint,band){
   sheet.mergeCells(firms.number,first,firms.number,first+2);
   const c=firms.getCell(first);c.value=text;paint(c,navy,true,'center',white);
  };
- group(1,'Talep edilen ürünler');
- s.vendors.forEach((v,k)=>group(4+3*k,v.name+'\n'+v.day+' · '+v.code));
+ paint(firms.getCell(1),navy,true,'left',white);
+ const firstVendorColumn=k=>2+3*k;
+ s.vendors.forEach((v,k)=>group(firstVendorColumn(k),v.name+'\n'+v.day+' · '+v.code));
  firms.height=22+17*Math.max(...s.vendors.map(v=>Math.ceil(v.name.length/42)));
- const head=sheet.addRow(['Ürün','Miktar','Birim',...s.vendors.flatMap(()=>['Birim fiyat','Fiyat birimi','Tutar'])]);
+ const head=sheet.addRow(['Ürün',...s.vendors.flatMap(()=>['Birim fiyat','Fiyat birimi','Tutar'])]);
  head.height=27;head.eachCell(c=>paint(c,soft,true,'center'));
  sheet.pageSetup.printTitlesRow=firms.number+':'+head.number;
- sheet.views=[{state:'frozen',xSplit:3,ySplit:head.number,showGridLines:false}];
+ sheet.views=[{state:'frozen',xSplit:1,ySplit:head.number,showGridLines:false}];
  const fmt=(v,rate=false)=>'#,##0.00'+(rate?'####':'')+' "'+v.code+'"';
  // Beyond Excel's 15 digits preserve the exact displayed amount as text.
  const amount=(cents,text)=>cents>999999999999999n?text:Number(cents)/100;
  for(const [i,p] of s.rows.entries()){
-  const details=[p.name,p.spec,p.pack].filter(Boolean);
-  const row=sheet.addRow([details.join('\n'),p.qty,p.unit]);
+  const details=[p.name,p.spec,comparisonQuantity(p)].filter(Boolean);
+  const row=sheet.addRow([details.join('\n')]);
   const bg=i%2?'FFF5F9FC':white;
   row.height=Math.min(409,Math.max(58,16*details.reduce((n,t)=>n+Math.ceil(t.length/31),0)+14));
-  for(let n=1;n<=3;n++)paint(row.getCell(n),bg,n===1,n===1?'left':'center');
+  paint(row.getCell(1),bg,true,'left');
   p.cells.forEach((c,k)=>{
-   const v=s.vendors[k],first=4+3*k;
+   const v=s.vendors[k],first=firstVendorColumn(k);
    const values=[c.value??'—',c.unit||'',c.problem||(c.amount?amount(c.cents,c.amount):'—')];
    values.forEach((value,n)=>{
     const cell=row.getCell(first+n);cell.value=value;
@@ -825,9 +831,9 @@ function comparisonSheet(s,sheet,paint,band){
  }
  const totals=sheet.addRow(['KDV hariç toplam']);
  totals.height=36;
- sheet.mergeCells(totals.number,1,totals.number,3);paint(totals.getCell(1),soft,true);
+ paint(totals.getCell(1),soft,true);
  s.vendors.forEach((v,k)=>{
-  const first=4+3*k;
+  const first=firstVendorColumn(k);
   sheet.mergeCells(totals.number,first,totals.number,first+2);
   const cell=totals.getCell(first);
   cell.value=v.cents==null?v.total:amount(v.cents,v.total);
@@ -838,7 +844,7 @@ async function documentExcel(s){
  if(!window.ExcelJS?.Workbook)throw Error('Excel bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
  const book=new window.ExcelJS.Workbook(),order=!!s.currency;
  const sheet=book.addWorksheet(s.title,{pageSetup:{paperSize:9,fitToPage:true,fitToHeight:0,fitToWidth:1,horizontalCentered:true}});
- const widths=s.vendors?[39,15,14,...s.vendors.flatMap(()=>[23,16,23])]:[6,17,48,14,12,21,...(order?[22]:[])],last=widths.length;
+ const widths=s.vendors?[42,...s.vendors.flatMap(()=>[23,16,23])]:[6,17,48,14,12,21,...(order?[22]:[])],last=widths.length;
  sheet.columns=widths.map(width=>({width}));
  sheet.views=[{showGridLines:false}];
  const ink='FF17314C',green='FF08766B',white='FFFFFFFF',tint='FFEAF6F4';
