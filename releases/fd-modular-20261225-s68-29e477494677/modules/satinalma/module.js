@@ -41,7 +41,7 @@ const opt=(v,t,sel)=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t
 const currency=(name,c='TRY')=>`<select name="${name}" aria-label="Para birimi">${['TRY','USD','EUR','GBP'].map(v=>opt(v,v==='TRY'?'TL':v,c)).join('')}</select>`;
 const btn=(a,t,key='',cls='')=>`<button type="button" class="${cls}" data-act="${a}" data-id="${esc(key)}">${esc(t)}</button>`;
 const closeBtn=()=>btn('close','Kapat');
-const table=(headers,rows)=>`<div class="sa-scroll"><table><thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const table=(headers,rows,extra="")=>`<div class="sa-scroll${extra?" "+extra:""}"><table><thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 const hint=t=>`<p class="sa-hint">${esc(t)}</p>`;
 const badge=(s,c='')=>`<span class="sa-chip ${c}">${esc(s)}</span>`;
 const list=(kind,deleted=false)=>[...records.values()].filter(x=>x.kind===kind&&(kind!=='study'||Boolean(x.deletedAt)===deleted)).sort((a,b)=>a.name?.localeCompare(b.name,'tr',{numeric:true})||b.date?.localeCompare(a.date)||b.saved.localeCompare(a.saved));
@@ -98,10 +98,10 @@ async function reload(){
  if(loading||saving)return;
  loading=true;message('Kayıtlar yükleniyor…');draw();
  try{
-  const next=await readRecords();check();records.clear();next.forEach((v,k)=>records.set(k,v));
+  const next=await readRecords();if(tab==='vendor')await refreshFirms();check();records.clear();next.forEach((v,k)=>records.set(k,v));
   for(const k of selected)if(!records.has(k))selected.delete(k);
   loaded=true;message();return true;
- }catch(e){fail(e)}finally{loading=false;if(valid())draw()}
+ }catch(e){loaded=false;fail(e)}finally{loading=false;if(valid())draw()}
 }
 // List reads only include thumbnails. Keep the original photo version on old documents.
 async function pictures(keys){
@@ -130,19 +130,237 @@ async function save(obj,images){
  if(!result.data?.updated_at||result.data.legacy_id!==data.id)throw Error('Kayıt değişmiş olabilir. Listeyi yenileyin ve son halini kontrol edin.');
  const row={...data,stamp:result.data.updated_at};records.set(row.id,row);return row;
 }
-const tabs={product:'Ürünler',study:'Fiyat Araştırmaları',order:'Siparişler',vendor:'Tedarikçiler'};
-const createLabels={product:'Yeni ürün',study:'Yeni araştırma',order:'Yeni sipariş',vendor:'Yeni tedarikçi'};
+const tabs={product:'Ürünler',study:'Fiyat Araştırmaları',order:'Siparişler',vendor:'Firmalar'};
+const createLabels={product:'Yeni ürün',study:'Yeni araştırma',order:'Yeni sipariş',vendor:'Yeni firma'};
 const statuses=['Sipariş verildi','Kısmen teslim','Teslim alındı','İptal edildi'];
+// A single directory. Only an exact tax number in this company connects the two
+// sources. Price-only entries can be quoted without writing a second vendor.
+const taxKey=v=>/^\d{10,11}$/.test(String(v||'').trim())?String(v).trim():'';
+const priceWrite=()=>priceAccess()&&anaMenuModulYazmaYetkisiVar('alisfiyat');
+const firmConfig=()=>priceAccess()?(uygulamaAyarlari.edmAlisTakibi||{}):{};
+function directory(){
+ const cfg=firmConfig(),byKey=new Map(),rows=[];
+ for(const v of list('vendor')){
+  const k=taxKey(v.vkn),row={card:v,contact:v,firm:null};
+  rows.push(row);
+  if(k)byKey.set(k,byKey.has(k)?null:row);
+ }
+ for(const firm of cfg.suppliers||[]){
+  const k=taxKey(firm.vkn);if(!k)continue;
+  const row=byKey.get(k);
+  if(row){row.firm=firm;continue}
+  if(byKey.has(k))continue;
+  const tracked={firm,card:{kind:'vendor',id:'edm-'+k,name:firm.name,vkn:k}};
+  rows.push(tracked);byKey.set(k,tracked);
+ }
+ return rows.sort((a,b)=>a.card.name.localeCompare(b.card.name,'tr',{numeric:true}));
+}
+function sameFirm(a,b){
+ if(!a||!b)return false;
+ const k=taxKey(a.vkn),n=taxKey(b.vkn);
+ return k&&n?k===n:!!a.id&&a.id===b.id;
+}
+function firmActivity(v){
+ return {studies:list('study').filter(r=>r.offers.some(o=>sameFirm(v,o.vendor))),
+  purchases:orders().filter(o=>sameFirm(v,o.vendor))};
+}
+function firmRows(){
+ const cfg=firmConfig(),prices=priceAccess(),edit=!loading&&write(),report=priceWrite();
+ const query=norm(search);
+ const rows=directory().map(row=>{
+  const {card:v,firm}=row,k=taxKey(v.vkn);
+  const linked=firm?(cfg.rules||[]).filter(r=>r.vkn===k&&r.enabled):[];
+  const send=firm&&(firm.whatsappReportEnabled??!!linked.length);
+  const names=send?(cfg.recipients||[]).filter(r=>r.enabled&&linked.some(l=>l.recipientId===r.id)).map(r=>r.name):[];
+  const tags=[firm?.enabled?'Takip açık':'Takip kapalı',...(send?['WhatsApp açık']:[])];
+  if(filter&&!tags.includes(filter))return '';
+  if(!norm([v.name,v.vkn,v.phone,v.person,v.email,v.address,firm?.name,...names].join(' ')).includes(query))return '';
+  const {studies,purchases}=firmActivity(v);
+  const label=price=>price?badge('Açık','good'):badge('Kapalı','off');
+  const settings=prices?`<td>${label(firm?.enabled)}${firm?.motorinComparisonEnabled?'<small>Motorin</small>':''}</td>
+   <td>${send?esc(names.join(', ')||'Aktif alıcı yok'):'—'}</td>`:'';
+  const total=studies.length+purchases.length;
+  return `<tr data-firm-row="${esc(v.id)}"><td>${btn('firmPast',v.name,v.id,'sa-link sa-firm-name')}
+    <small>${esc(k||'Vergi no yok')}</small>${firm&&firm.name!==v.name?'<small>'+esc(firm.name)+'</small>':''}</td>
+    <td>${esc(v.person||v.phone||v.email||'—')}<small>${esc(v.person?v.phone||v.email:v.phone?v.email:'')}</small></td>
+    <td>${total?btn('firmPast',studies.length+' araştırma · '+purchases.length+' sipariş',v.id,'sa-link'):'—'}</td>
+    ${settings}<td><div class="sa-actions">
+    ${firm?btn('supplierHistory','Alış fiyatları',v.id):''}
+    ${btn('firmCard',edit||report?'Düzenle':'Görüntüle',v.id)}
+    ${edit?btn('firmBuy','Teklif / Sipariş',v.id,'sa-firm-buy'):''}</div></td></tr>`;
+ }).filter(Boolean);
+ part('bulk').textContent=rows.length+' firma';
+ part('rows').innerHTML=rows.length?table(['Firma / Vergi no','İletişim','Satın alma',...(prices?['Fatura takibi','WhatsApp alıcıları']:[]),'İşlem'],rows):
+ `<div class="sa-empty"><h3>${query||filter?'Sonuç bulunamadı':'Henüz firma yok'}</h3>${query||filter?btn('reset','Aramayı temizle'):hint('Teklif, sipariş ve fatura takibi için bir firma ekleyin.')}</div>`;
+ mobileLabels(part('rows'));
+}
+function firmPast(v){
+ const {studies,purchases}=firmActivity(v);
+ const tabs=write()?btn('firmStudy','Fiyat araştır',v.id)+btn('firmOrder','Sipariş oluştur',v.id,'sa-primary'):'';
+ const items=[
+  ...studies.map(s=>({day:s.date,label:'Fiyat araştırması',title:s.title,action:btn('study','Teklifler',s.id)})),
+  ...purchases.map(o=>({day:o.date,label:'Sipariş',title:o.number,extra:total(o.lines,o.currency),action:btn('order','Sipariş',o.id)}))
+ ].sort((a,b)=>b.day.localeCompare(a.day));
+ show('firmPast',v.name,`<div class="sa-actions">${tabs}${priceAccess()&&firmConfig().suppliers?.some(f=>f.vkn===v.vkn)?btn('supplierHistory','Alış fiyatları',v.id):''}</div>
+  <h3>Satın alma geçmişi</h3>`+(items.length?table(['Tarih','İşlem','Belge','KDV hariç','Detay'],items.map(x=>`<tr><td>${date(x.day)}</td><td>${x.label}</td><td>${esc(x.title)}</td><td>${x.extra||'—'}</td><td>${x.action}</td></tr>`)):hint('Bu firmaya ait fiyat araştırması veya sipariş yok.')),'',v);
+}
+async function refreshFirms(){
+ if(!priceAccess()||!SUPABASE_MODE)return;
+ const {data,error}=await supabaseClient.from('companies').select('data').eq('id',company).maybeSingle();
+ check();
+ if(!priceAccess()||error||!data)throw Error('Firma ayarları alınamadı. Listeyi yeniden yükleyin.');
+ uygulamaAyarlari.edmAlisTakibi=structuredClone(data.data?.uygulamaAyarlari?.edmAlisTakibi||{});
+}
+function cardHistory(v,firm){
+ if(!v)return '';
+ const {studies,purchases}=firmActivity(v);
+ const last=purchases[0];
+ return `<div class="sa-card-history"><h3>Satın alma geçmişi</h3>
+  <p>${studies.length} araştırma · ${purchases.length} sipariş</p>
+  ${last?'<small>Son sipariş · '+date(last.date)+' · '+esc(last.number)+' · '+total(last.lines,last.currency)+'</small>':''}
+  <div class="sa-actions">${btn('firmPast',write()?'Geçmiş, teklif ve sipariş':'Geçmiş',v.id)}${firm?btn('supplierHistory','Alış fiyatları',v.id):''}</div></div>`;
+}
+function vendorCard(row){
+ const firm=row?.firm,v=row?.card,contact=row?.contact;
+ const prices=priceAccess(),contactEdit=write(),trackEdit=priceWrite(),newRow=!row;
+ const editable=contactEdit||trackEdit;
+ const r=contact||{kind:'vendor',id:id(),name:v?.name||'',vkn:v?.vkn||''};
+ const info=`<div class="sa-grid">
+ ${field('Firma adı *','name',r.name,'required')}${field('VKN veya TCKN','vkn',r.vkn,'inputmode="numeric" pattern="[0-9]{10,11}"'+(firm?' readonly':''))}
+ ${contactEdit||contact?field('Yetkili','person',r.person)+field('Telefon','phone',r.phone,'type="tel"')+field('E-posta','email',r.email,'type="email"')+field('Adres','address',r.address):''}
+ </div>`;
+ const settings=prices?`<section class="sa-track"><h3>Fatura ve rapor ayarları</h3>
+ ${firm&&firm.name!==v.name?hint('Faturadaki firma adı · '+firm.name):''}
+ <div data-sa-preferences></div></section>`:'';
+ show('vendor',newRow?'Yeni firma':'Firma kartı',`<div class="sa-vendor-card"><section><h3>Firma bilgileri</h3>${info}
+ ${prices?hint(firm?'Fatura bağlantısı vergi numarasıyla korunur.':'Fatura takibi için VKN veya TCKN girin.'):''}${cardHistory(v,firm)}</section>${settings}</div>`,editable?submit('Kaydet'):'',r,prices);
+ for(const el of all('.sa-grid input',modal))el.dataset.casePreserve='true';
+ const current=editor;
+ Object.assign(current,{firm,contact,newRow,originalName:r.name,originalKey:r.vkn,canContact:contactEdit,canTrack:trackEdit});
+ if(!contactEdit&&!newRow)for(const el of all('.sa-grid input',modal))el.readOnly=true;
+ if(!prices)return;
+ const allowed=()=>editor===current&&modal.open&&priceAccess();
+ const tracker=window.FDEdmTracker.create({
+  current:allowed,canWrite:()=>allowed()&&trackEdit&&priceWrite(),
+  assert(edit=false){if(!allowed()||edit&&(!trackEdit||!priceWrite()))throw Error('Fatura ayarları için yetkinizi kontrol edin.')}
+ });
+ current.preferences=tracker.mountFirm($('[data-sa-preferences]',modal),firm);
+}
+async function saveVendor(f){
+ const state=editor,base=state.item,fields=['name','vkn','person','phone','email','address'];
+ const next={...base,...Object.fromEntries(fields.map(k=>[k,val(f,k)]))};
+ if(!next.name)throw Error('Firma adını girin.');
+ if(state.firm&&next.vkn!==state.originalKey)throw Error('Takip edilen firmanın vergi numarası değiştirilemez.');
+ const contactChanged=state.canContact&&(state.newRow||fields.some(k=>(base[k]??'')!==next[k]));
+ if(contactChanged)check(true);
+ if(!state.canContact&&!state.newRow&&(next.name!==base.name||next.vkn!==base.vkn))throw Error('Firma bilgilerini değiştirme yetkiniz yok.');
+ if(state.preferences){
+  if(!priceAccess()||state.canTrack!==priceWrite())throw Error('Yetkiler değişti. Firma kartını yeniden açın.');
+  await refreshFirms();
+ }
+ if(next.vkn&&list('vendor').some(v=>v.id!==base.id&&taxKey(v.vkn)===next.vkn))throw Error('Bu vergi numarası başka bir firma kartında kayıtlı.');
+ const match=!state.firm&&next.vkn&&firmConfig().suppliers?.find(v=>String(v.vkn)===next.vkn);
+ if(match&&state.newRow){
+  throw Error('Bu firma zaten listede. Yeni kart açmadan listedeki firmayı düzenleyin.');
+ }
+ const renamed=!!state.firm&&next.name!==state.originalName;
+ const saveTracking=state.preferences?.prepare(next.vkn,renamed?next.name:state.firm?.name||next.name,renamed);
+ if(match){
+  if(saveTracking)throw Error('Önce vergi numarasını kaydedin. Ardından firmanın mevcut takip ayarlarını düzenleyebilirsiniz.');
+  if(!confirm('Bu vergi numarası '+match.name+' adına kayıtlı. Mevcut fatura ayarları korunarak bu kartla bağlansın mı?'))return;
+ }
+ if(!state.canContact&&state.newRow&&!saveTracking)throw Error('Firma eklemek için fatura takibini açın.');
+ if(contactChanged){
+  state.item=await save(next);
+  state.newRow=false;
+  state.contactSaved=true;
+ }
+ if(saveTracking)try{await saveTracking()}catch(e){
+  throw Error((state.contactSaved?'Firma bilgileri kaydedildi. ':'')+'Fatura ayarları doğrulanamadı. '+e.message);
+ }
+ close(true);tab='vendor';draw();message('Firma kartı kaydedildi.');
+}
 function draw(){
+ closeStudyMenu();
  const editable=loaded&&!loading&&write();
- part('actions').innerHTML=btn('reload',loading?'Yükleniyor…':'Yenile')+(editable?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'');
- const data=tab==='order'?orders():list(tab);
- window.fdPurchaseNavigation(part('tabs'),tab,loaded?Object.fromEntries(Object.keys(tabs).map(k=>[k,k===tab?data.length:k==='order'?orders().length:list(k).length])):{});
- if(!loaded){part('body').innerHTML=loading?'':btn('reload','Tekrar dene');return}
- const filters=tab==='product'?[...new Set(data.map(p=>p.category).filter(Boolean))]:tab==='study'?['Fiyat bekleniyor','Birim bilgisi eksik','Fiyatlar tamam','Sipariş oluşturuldu',...(write()?['Silinenler']:[])]:tab==='order'?statuses:[];
- part('body').innerHTML=`<div class="sa-tools"><input type="search" name="search" value="${esc(search)}" placeholder="${({product:priceAccess()?'Ürün, fatura adı, kod veya firma ara':'Ürün, kod, marka veya ölçü ara',vendor:'Firma, yetkili veya VKN ara',study:'Araştırma, ürün veya firma ara',order:'Sipariş no, ürün veya firma ara'})[tab]}" aria-label="Listede ara">${filters.length?'<select name="filter" aria-label="Listeyi filtrele">'+opt('',tab==='product'?'Tüm kategoriler':'Tüm durumlar',filter)+filters.map(v=>opt(v,v,filter)).join('')+'</select>':''}<div class="sa-actions" data-sa="bulk"></div></div><section data-sa="rows"></section>`;
+ part('actions').innerHTML=btn('reload',loading?'Yükleniyor…':'Yenile')+(editable||tab==='vendor'&&loaded&&!loading&&priceWrite()?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'');
+ const data=tab==='order'?orders():tab==='vendor'?directory():list(tab);
+ window.fdPurchaseNavigation(part('tabs'),tab,loaded?Object.fromEntries(Object.keys(tabs).map(k=>[k,k===tab?data.length:k==='order'?orders().length:k==='vendor'?directory().length:list(k).length])):{});
+ if(!loaded||loading&&tab==='vendor'){part('body').innerHTML=loading?'':btn('reload','Tekrar dene');return}
+ const filters=tab==='vendor'&&priceAccess()?['Takip açık','Takip kapalı','WhatsApp açık']:tab==='product'?[...new Set(data.map(p=>p.category).filter(Boolean))]:tab==='study'?['Fiyat bekleniyor','Birim bilgisi eksik','Fiyatlar tamam','Sipariş oluşturuldu',...(write()?['Silinenler']:[])]:tab==='order'?statuses:[];
+ part('body').innerHTML=`<div class="sa-tools"><input type="search" name="search" value="${esc(search)}" placeholder="${({product:priceAccess()?'Ürün, fatura adı, kod veya firma ara':'Ürün, kod, marka veya ölçü ara',vendor:'Firma, vergi no, yetkili veya alıcı ara',study:'Araştırma, ürün veya firma ara',order:'Sipariş no, ürün veya firma ara'})[tab]}" aria-label="Listede ara">${filters.length?'<select name="filter" aria-label="Listeyi filtrele">'+opt('',tab==='product'?'Tüm kategoriler':'Tüm durumlar',filter)+filters.map(v=>opt(v,v,filter)).join('')+'</select>':''}<div class="sa-actions" data-sa="bulk"></div></div><section data-sa="rows"></section>`;
  drawRows();
 }
+// Keep the menu attached to its row so action IDs and keyboard order are preserved.
+const studyIcons={
+ study:'M3 6h18v12H3z M3 10h18 M8 10v8 M14 10v8 M3 14h18',
+ requests:'M4 3h12l4 4v14H4z M15 3v5h5 M8 12h8 M8 16h6',
+ editStudy:'M14 5l5 5 M4 20l1-5L17 3l4 4L9 19z',
+ trashStudy:'M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7'
+};
+function studyActions(r,index,edit){
+ const menuId='saStudyActions'+index;
+ const item=(act,title)=>`<button type="button" role="menuitem" tabindex="-1" data-act="${act}" data-id="${esc(r.id)}">
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${studyIcons[act]}"/></svg>${title}</button>`;
+ return `<button type="button" data-act="studyMenu" data-id="${esc(r.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="${menuId}" aria-label="İşlemler · ${esc(r.title)}">İşlemler</button>
+ <div hidden popover="manual" role="menu" class="sa-study-menu" id="${menuId}" aria-label="${esc(r.title)}">
+  ${item('study',edit?'Fiyat girişi':'Fiyatlar')}${item('requests','Teklif talebi')}
+  ${edit?item('editStudy','Düzenle')+'<hr>'+item('trashStudy','Sil'):''}
+ </div>`;
+}
+let openStudyMenu=null;
+function closeStudyMenu(restoreFocus=false){
+ if(!openStudyMenu)return;
+ const {toggle,menu,listeners}=openStudyMenu;
+ openStudyMenu=null;listeners.abort();
+ if(menu.isConnected)menu.hidePopover?.();
+ menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+ if(restoreFocus)toggle.focus({preventScroll:true});
+}
+function toggleStudyMenu(toggle,last=false){
+ const same=openStudyMenu?.toggle===toggle;
+ closeStudyMenu();
+ if(same)return;
+ const menu=toggle.nextElementSibling,listeners=new AbortController(),{signal}=listeners;
+ openStudyMenu={toggle,menu,listeners};
+ toggle.setAttribute('aria-expanded','true');
+ menu.hidden=false;
+ // The top layer avoids clipping inside short tables and mobile cards.
+ menu.showPopover?.();
+ function position(){
+  const box=toggle.getBoundingClientRect(),gap=6,pad=10;
+  const w=document.documentElement.clientWidth,h=window.innerHeight;
+  if(!box.width||box.bottom<=0||box.top>=h)return closeStudyMenu();
+  const above=box.top-gap-pad,below=h-box.bottom-gap-pad;
+  menu.style.maxHeight=Math.max(60,above,below)+'px';
+  const up=below<menu.offsetHeight&&above>below;
+  menu.style.left=Math.max(pad,Math.min(box.right-menu.offsetWidth,w-menu.offsetWidth-pad))+'px';
+  menu.style.top=Math.max(pad,up?box.top-gap-menu.offsetHeight:box.bottom+gap)+'px';
+ }
+ const outside=e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target))closeStudyMenu()};
+ document.addEventListener('pointerdown',outside,{signal,capture:true});
+ document.addEventListener('focusin',outside,{signal});
+ window.addEventListener('resize',position,{signal});
+ window.addEventListener('scroll',position,{signal,capture:true,passive:true});
+ position();
+ const items=all('button',menu);
+ items[last?items.length-1:0].focus({preventScroll:true});
+}
+function studyMenuKey(e){
+ const toggle=e.target.closest('[data-act=studyMenu]');
+ if(toggle&&['ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();
+  if(valid()&&!loading&&!saving)toggleStudyMenu(toggle,e.key==='ArrowUp');
+  return;
+ }
+ if(!openStudyMenu?.menu.contains(e.target))return;
+ if(e.key==='Tab'){closeStudyMenu(true);return}
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeStudyMenu(true);return}
+ const items=all('button',openStudyMenu.menu),i=items.indexOf(e.target);
+ const next={ArrowDown:(i+1)%items.length,ArrowUp:(i+items.length-1)%items.length,Home:0,End:items.length-1};
+ if(Object.hasOwn(next,e.key)){e.preventDefault();items[next[e.key]].focus()}
+}
+
 function studyStatus(r){
  if(r.deletedAt)return 'Silinenler';
  if(r.orders?.some(o=>o.status!==statuses[3]))return 'Sipariş oluşturuldu';
@@ -150,6 +368,8 @@ function studyStatus(r){
  return r.offers.every(f=>f.prices.every(n=>n!=null))?'Fiyatlar tamam':'Fiyat bekleniyor';
 }
 function drawRows(){
+ closeStudyMenu();
+ if(tab==='vendor')return firmRows();
  const edit=write()&&!loading;
  const aliases=tab==='product'?productReferences():new Map();
  const trashed=tab==='study'&&filter==='Silinenler'&&write();
@@ -163,18 +383,16 @@ function drawRows(){
   part('rows').innerHTML=`<div class="sa-empty"><h3>${trashed&&!search?'Silinmiş araştırma yok':search||filter?'Sonuç bulunamadı':empty[0]}</h3>${search||filter?btn('reset','Aramayı temizle'):hint(empty[1])+(edit?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'')}</div>`;return;
  }
  if(tab==='product')part('rows').innerHTML=table([...(edit?['Seç']:[]),'Ürün / Kod','Kategori','Ölçü ve özellikler','Birim','İşlem'],entries.map(p=>`<tr>${edit?`<td><input type="checkbox" data-product="${esc(p.id)}" aria-label="${esc(p.name)} seç" ${selected.has(p.id)?'checked':''}></td>`:''}<td>${productCell(p,true)}</td><td>${esc(p.category||'—')}</td><td class="sa-spec">${esc([p.size,p.spec].filter(Boolean).join(' · ')||'—')}</td><td>${esc(p.unit)}</td><td><div class="sa-actions">${btn('history','Geçmiş',p.id)}${priceAccess()&&(edit||aliases.has(p.id))?btn('aliases','Fatura adları'+(aliases.has(p.id)?' · '+aliases.get(p.id).length:''),p.id):''}${edit?btn('edit','Düzenle',p.id):''}</div></td></tr>`));
- const tracked=tab==='vendor'&&priceAccess()?new Set((uygulamaAyarlari?.edmAlisTakibi?.suppliers||[]).map(v=>String(v.vkn))):new Set();
- if(tab==='vendor')part('rows').innerHTML=table(['Firma','VKN / TCKN','Yetkili','Telefon','E-posta','İşlem'],entries.map(v=>`<tr><td><strong>${esc(v.name)}</strong></td><td>${esc(v.vkn||'—')}</td><td>${esc(v.person)}</td><td>${esc(v.phone)}</td><td>${esc(v.email)}</td><td><div class="sa-actions">${tracked.has(v.vkn)?btn('supplierHistory','Alış fiyatları',v.id):''}${btn('edit',edit?'Düzenle':'Görüntüle',v.id)}</div></td></tr>`));
- if(tab==='study')part('rows').innerHTML=table(['Tarih','Araştırma','Ürün','Girilen fiyat','Durum','İşlem'],entries.map(r=>{
-  const actions=trashed?btn('restoreStudy','Geri al',r.id):btn('requests','Teklif talebi',r.id)+btn('study',edit?'Fiyat girişi':'Fiyatlar',r.id,'sa-primary')+(edit?btn('editStudy','Düzenle',r.id)+btn('trashStudy','Sil',r.id,'sa-danger'):'');
-  return `<tr><td>${date(r.date)}</td><td><strong>${esc(r.title)}</strong><small>${esc(r.offers.map(f=>f.vendor.name).join(' · '))}</small></td><td>${r.lines.length}</td><td>${r.offers.flatMap(f=>f.prices).filter(n=>n!=null).length} / ${r.lines.length*r.offers.length}</td><td>${badge(trashed?'Silindi':studyStatus(r),trashed?'bad':'')}</td><td><div class="sa-actions">${actions}</div></td></tr>`;
- }));
+ if(tab==='study')part('rows').innerHTML=table(['Tarih','Araştırma','Ürün','Girilen fiyat','Durum','İşlem'],entries.map((r,index)=>{
+  const actions=trashed?btn('restoreStudy','Geri al',r.id):studyActions(r,index,edit);
+  return `<tr><td>${date(r.date)}</td><td><strong>${esc(r.title)}</strong><small>${esc(r.offers.map(f=>f.vendor.name).join(' · '))}</small></td><td>${r.lines.length}</td><td>${r.offers.flatMap(f=>f.prices).filter(n=>n!=null).length} / ${r.lines.length*r.offers.length}</td><td>${badge(trashed?'Silindi':studyStatus(r),trashed?'bad':'')}</td><td>${actions}</td></tr>`;
+ }),'sa-studies');
  if(tab==='order')part('rows').innerHTML=table(['Tarih','Sipariş no','Firma','Ürün','KDV hariç toplam','Durum','İşlem'],entries.map(o=>`<tr><td>${date(o.date)}</td><td>${esc(o.number)}</td><td>${esc(o.vendor.name)}</td><td>${esc(o.lines.map(l=>l.name).join(', '))}</td><td>${total(o.lines,o.currency)}</td><td>${badge(o.status,o.status===statuses[3]?'bad':'')}</td><td>${btn('order','Aç',o.id)}</td></tr>`));
  mobileLabels(part('rows'));
 }
 
 function show(type,title,content,buttons='',item=null,wide=false){
- editor={type,item};dirty=false;
+ editor?.preferences?.dispose();editor={type,item};dirty=false;
  modal.classList.toggle('sa-wide',wide);
  modal.classList.remove('sa-quote');
  modal.innerHTML=`<form autocomplete="off"><header><h2 id="saTitle">${esc(title)}</h2>${btn('close','×','','sa-x')}</header><div class="sa-inner">${content}</div><p hidden role="status"></p><footer>${closeBtn()}${buttons}</footer></form>`;
@@ -185,7 +403,7 @@ function show(type,title,content,buttons='',item=null,wide=false){
 const submit=t=>`<button type="submit" class="sa-primary">${esc(t)}</button>`;
 function close(force=false){
  if(!force&&(saving||editor?.uploading||((dirty||editor?.pending?.size)&&!confirm('Kaydedilmeyen değişiklikler kapatılsın mı?'))))return;
- modal.close();modal.replaceChildren();editor=null;dirty=false;
+ editor?.preferences?.dispose();modal.close();modal.replaceChildren();editor=null;dirty=false;
 }
 
 // One company-scoped row per confirmed invoice identity. The deterministic key
@@ -389,19 +607,16 @@ async function editReference(button,row){
  }finally{saving=false;form.inert=false}
 }
 function card(kind,obj,pick=false){
- const r=obj||{kind,id:id()}, product=kind==='product';
- if(pick&&obj&&product&&priceAccess()){
+ if(kind==='vendor')return vendorCard(obj?directory().find(row=>row.card.id===obj.id):null);
+ const r=obj||{kind,id:id()};
+ if(pick&&obj&&priceAccess()){
   show('product','Fatura adları',productCell(obj)+hint([obj.size,obj.unit,obj.packSize?obj.packSize+' Adet / Koli':''].filter(Boolean).join(' · '))+'<section data-sa-links></section>',
    canLink()?submit('Eşleştirmeleri kaydet'):'',obj);
   Object.assign(editor,{aliasOnly:true,request:0,pickerOpen:true,pending:new Map(),query:'',vkn:''});
   cardReferences(r);
   return;
  }
- const sources=!product&&anaMenuModulErisimiVar('alisfiyat')?(uygulamaAyarlari?.edmAlisTakibi?.suppliers||[]):[];
- let html='<div class="sa-grid">';
- if(!obj&&sources.length)html+=`<label class="sa-full">Alış Fiyat Takibi’nden doldur<select name="fromEdm">${opt('','Firma seçin (isteğe bağlı)')}${sources.map(f=>opt(f.vkn,f.name+' · '+f.vkn)).join('')}</select></label>`;
- html+=field(product?'Ürün adı *':'Firma adı *','name',r.name,'required');
- if(product){
+ let html='<div class="sa-grid">'+field('Ürün adı *','name',r.name,'required');
   const categories=[...new Set(list('product').map(p=>p.category).filter(Boolean))];
   html+=field('Ürün kodu','code',r.code)+field('Birim *','unit',r.unit||'Adet','required list="saUnits"')+field('Kategori','category',r.category,'list="saCategories"')+
     field('Marka','brand',r.brand)+field('Model','model',r.model)+field('Ölçüler ve birimi','size',r.size,'placeholder="Örn. 50 × 30 × 2 mm"')+
@@ -410,10 +625,9 @@ function card(kind,obj,pick=false){
      <datalist id="saCategories">${categories.map(x=>opt(x,x)).join('')}</datalist>
      <label class="sa-full">Teknik özellikler<textarea name="spec" maxlength="1500" rows="3" placeholder="Malzeme, standart, bağlantı tipi…">${esc(r.spec)}</textarea></label>
      <div class="sa-full sa-item"><div data-photo>${r.photo?thumbnail(r):''}</div><label>Ürün fotoğrafı<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG veya WebP · En fazla 12 MB</small></label>${btn('removePhoto','Kaldır')}</div>`;
- }else html+=field('VKN veya TCKN','vkn',r.vkn,'inputmode="numeric" pattern="[0-9]{10,11}"')+field('Yetkili','person',r.person)+field('Telefon','phone',r.phone,'type="tel"')+field('E-posta','email',r.email,'type="email"')+field('Adres','address',r.address)+hint('Fatura ile tam eşleştirme için vergi numarasını girin.');
- show(kind,obj?(product?'Ürün kartı':'Tedarikçi kartı'):createLabels[kind],html+'</div>'+(product&&priceAccess()?'<section data-sa-links></section>':''),write()?submit('Kaydet'):'',r);
+ show(kind,obj?'Ürün kartı':createLabels[kind],html+'</div>'+(priceAccess()?'<section data-sa-links></section>':''),write()?submit('Kaydet'):'',r);
  editor.photo=r.photo||'';
- if(product&&priceAccess()){
+ if(priceAccess()){
   Object.assign(editor,{request:0,pickerOpen:pick,pending:new Map(),query:'',vkn:''});
   cardReferences(r);
   if(pick&&!obj)$('[name=name]',modal).focus();
@@ -450,7 +664,7 @@ async function photo(input){
 }
 async function saveCard(f){
  const {item,type}=editor;
- const fields=type==='product'?['name','code','unit','category','brand','model','size','spec']:['name','vkn','person','phone','email','address'];
+ const fields=['name','code','unit','category','brand','model','size','spec'];
  const linkOnly=editor.aliasOnly||(!dirty&&item.stamp&&editor.pending?.size);
  const r=linkOnly?item:{...item,...Object.fromEntries(fields.map(k=>[k,val(f,k)]))};
  if(editor.aliasOnly&&!editor.pending.size)return close(true);
@@ -532,15 +746,15 @@ async function trashStudy(r,restore){
   message(restore?'Araştırma geri alındı.':'Araştırma Silinenler’e taşındı. Geri almak için durum filtresinden Silinenler’i seçin.');
  }finally{saving=false}
 }
-function setup(kind,existing=null){
+function setup(kind,existing=null,preset=null){
  const direct=kind==='order',locked=studyLocks(existing);
  if(existing&&(existing.kind!=='study'||existing.deletedAt))throw Error('Önce araştırmayı geri alın.');
  const current=new Map((existing?.lines||[]).map(l=>[l.id,l]));
  const firms=new Map((existing?.offers||[]).map(o=>[o.vendor.id,o.vendor]));
  const products=[...current.values(),...list('product').filter(p=>!current.has(p.id))];
- const vendors=[...firms.values(),...list('vendor').filter(v=>!firms.has(v.id))];
+ const vendors=[...firms.values(),...directory().map(x=>x.card).filter(v=>!firms.has(v.id)&&![...firms.values()].some(f=>sameFirm(f,v)))];
  if(!products.length||!vendors.length){
-  show('missing',createLabels[kind],hint('Önce en az bir ürün ve bir tedarikçi kartı oluşturun.'),(!products.length?btn('new','Ürün ekle','product','sa-primary'):'')+(!vendors.length?btn('new','Tedarikçi ekle','vendor','sa-primary'):''));return;
+  show('missing',createLabels[kind],hint('Önce en az bir ürün ve firma ekleyin.'),(!products.length?btn('new','Ürün ekle','product','sa-primary'):'')+(!vendors.length?btn('new','Firma ekle','vendor','sa-primary'):''));return;
  }
  const chosen=existing?products:products.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
  show('setup',existing?'Araştırmayı düzenle':createLabels[kind],`<div class="sa-grid">
@@ -549,7 +763,7 @@ function setup(kind,existing=null){
   ${field('Belgede görünecek not','note',existing?.note,'placeholder="Teslim yeri, vade veya teklif süresi"')}
   ${locked.products.size?'<p class="sa-hint sa-full">Sipariş verilmiş ürünlerin miktarı ve bağlı firmalar korunur. Mevcut siparişler değişmez.</p>':''}
   <label class="sa-full">${direct?'Tedarikçi':'Teklif istenecek firmalar'}</label></div>
-  <div class="sa-vendors">${vendors.map(v=>`<label class="sa-choice"><input type="${direct?'radio':'checkbox'}" name="vendors" value="${esc(v.id)}" ${firms.has(v.id)?'checked':''} ${locked.vendors.has(v.id)?'disabled':''}>${esc(v.name)} <small>${esc(v.vkn)}</small></label>`).join('')}</div>
+  <div class="sa-vendors">${vendors.map(v=>`<label class="sa-choice"><input type="${direct?'radio':'checkbox'}" name="vendors" value="${esc(v.id)}" ${firms.has(v.id)||preset===v.id?'checked':''} ${locked.vendors.has(v.id)?'disabled':''}>${esc(v.name)} <small>${esc(v.vkn)}</small></label>`).join('')}</div>
   <div class="sa-tools"><input type="search" name="picker" placeholder="Ürün adı, kod veya markayla ara" aria-label="Ürün bul"></div>
   ${table(['Ürün','Miktar','Birim',...(direct?['Net birim fiyat']:[])],chosen.map(p=>{
    const fixed=locked.products.has(p.id);
@@ -558,6 +772,7 @@ function setup(kind,existing=null){
   }))}
   ${hint(direct?'Fiyatları indirim sonrası, KDV hariç girin. Sipariş kaydedilir, firmaya otomatik gönderilmez.':existing?'Kalan ürün ve firmaların fiyatları korunur. Çıkardığınız teklifleri ürün geçmişinden görebilirsiniz.':'Kaydettikten sonra her firma için ayrı bir teklif talebi hazırlayabilirsiniz.')}`,
   submit(direct?'Siparişi kaydet':existing?'Değişiklikleri kaydet':'Teklif tablosunu oluştur'),existing||{kind:direct?'direct':'study',id:id()},true);
+ editor.options=new Map(vendors.map(v=>[v.id,v]));
 }
 function orderRecord(vendor,lines,day,curr,note){
  const key=id();return {id:key,number:'SA-'+day.replaceAll('-','')+'-'+key.slice(0,8).toUpperCase(),date:day,status:statuses[0],vendor:vendorCopy(vendor),lines,currency:curr,note};
@@ -592,8 +807,9 @@ async function create(f){
  const r=editor.item,direct=r.kind==='direct',editing=!!r.stamp;
  const existing=new Map((r.lines||[]).map(l=>[l.id,l]));
  const previous=new Map((r.offers||[]).map(o=>[o.vendor.id,o.vendor]));
- const vendors=all('[name=vendors]:checked',f).map(el=>previous.get(el.value)||records.get(el.value));
+ const vendors=all('[name=vendors]:checked',f).map(el=>previous.get(el.value)||editor.options.get(el.value));
  const items=all('[name=items]:checked',f).map(el=>existing.get(el.value)||records.get(el.value));
+ if(vendors.some(v=>!v||v.id?.startsWith('edm-')&&!priceAccess()))throw Error('Firma seçimini yenileyin.');
  if(!vendors.length||!items.length)throw Error('En az bir ürün ve bir firma seçin.');
  const day=val(f,'date'),note=val(f,'note');
  const lines=items.map(p=>({...(existing.get(p.id)||productCopy(p)),qty:decimal(val(f,'qty-'+p.id),p.name+' miktarı'),...(direct?{price:decimal(val(f,'price-'+p.id),p.name+' fiyatı')}:{})}));
@@ -1345,28 +1561,50 @@ async function action(e){
  const {act,id:key}=button.dataset;
  try{
   check();const obj=records.get(key);
+  if(act==='studyMenu')return toggleStudyMenu(button);
+  closeStudyMenu(true);
   if(act==='close')return close();
   if(act==='back')return paper.close();
   if(['pdf','excel','png','print'].includes(act))return await exportDocument(act);
   if(act==='reload')return await reload();
-  if(act==='tab'&&key==='alisfiyat'){
+  if(act==='tab'&&Object.hasOwn(window.fdPurchasePricePages,key)){
    if(anaMenuModulErisimiVar('alisfiyat'))await window.openSatinAlmaApp({section:key});
    return;
   }
-  if(loading||!loaded)return;
+  if(loading)return;
+  if(!loaded&&act==='tab'&&Object.hasOwn(tabs,key)){tab=key;filter=search='';return reload()}
+  if(!loaded)return;
+  if(act==='tab'&&key==='vendor'&&priceAccess()){
+   tab='vendor';search=filter='';await reload();return;
+  }
+  if(['firmCard','firmPast','firmBuy','firmStudy','firmOrder','supplierHistory'].includes(act)){
+   const row=directory().find(r=>r.card.id===key);
+   if(!row)throw Error('Firma bulunamadı. Listeyi yenileyin.');
+   if(modal.open&&editor?.type==='vendor'){
+    close();
+    if(modal.open)return;
+   }
+   if(act==='firmCard')return vendorCard(row);
+   if(act==='supplierHistory'){
+    if(row.firm&&priceAccess()){
+     if(modal.open)close(true);
+     await window.openSatinAlmaApp({section:'alisfiyat',supplier:row.card.vkn});
+    }
+    return;
+   }
+   if(act==='firmPast'||act==='firmBuy')return firmPast(row.card);
+   check(true);return setup(act==='firmStudy'?'study':'order',null,key);
+  }
   switch(act){
    case 'reset': case 'tab': if(act==='tab'&&Object.hasOwn(tabs,key))tab=key;filter=search='';message();draw();break;
    case 'clear':selected.clear();drawRows();break;
-   case 'new':check(true);if(['product','vendor'].includes(key))card(key);else setup(key);break;
+   case 'new':if(key==='vendor'&&priceWrite())return vendorCard();check(true);if(['product','vendor'].includes(key))card(key);else setup(key);break;
    case 'edit':card(obj.kind,obj);break;
    case 'chooseCard':await chooseCard(obj);break;
    case 'aliases':if(priceAccess()&&obj?.kind==='product')card('product',obj,true);break;
    case 'pickRef':case 'unpickRef':case 'moreRef':case 'retryRef':await changePick(act,key);break;
    case 'moveRef': case 'clearRef':await editReference(button,obj);break;
    case 'history':history(obj);break;
-   case 'supplierHistory':
-    if(priceAccess()&&obj?.kind==='vendor'&&obj.vkn)await window.openSatinAlmaApp({section:'alisfiyat',supplier:obj.vkn});
-    break;
    case 'loadPrices':await loadPrices(obj);break;
    case 'morePrices':morePrices();break;
    case 'toPricing':study(obj);break;
@@ -1395,12 +1633,13 @@ async function submitForm(e){
  e.preventDefault();if(saving||!editor)return;
  const f=e.target;
  try{
-  check(true);
+  check(editor.type!=='vendor'||!priceWrite());
   if(editor.uploading)throw Error('Fotoğrafın hazırlanmasını bekleyin.');
   saving=true;message('Kaydediliyor…');
   f.inert=true;
   if(paper.contains(f))await place(f);
-  else if(['product','vendor'].includes(editor.type))await saveCard(f);
+  else if(editor.type==='vendor')await saveVendor(f);
+  else if(editor.type==='product')await saveCard(f);
   else if(editor.type==='setup')await create(f);
   else if(editor.type==='quote')await saveQuotes(f);
   else if(editor.type==='status')await changeStatus(f);
@@ -1410,7 +1649,7 @@ async function submitForm(e){
 }
 function init(){
  root=document.getElementById('fdSatinAlmaApp');modal=$('.sa-modal');paper=$('.sa-paper');comparison=document.getElementById('fdSaInvoice');
- on(root,'click',action);on(root,'submit',submitForm);
+ on(root,'keydown',studyMenuKey);on(root,'click',action);on(root,'submit',submitForm);
  on(modal,'keydown',e=>{
   if(e.key==='Enter'&&e.target.hasAttribute('data-ref-search'))e.preventDefault();
  });
@@ -1440,10 +1679,6 @@ function init(){
     drawRows();
    }
    if(el.name==='photo')await photo(el);
-   if(el.name==='fromEdm'&&el.value&&anaMenuModulErisimiVar('alisfiyat')){
-    const firm=uygulamaAyarlari.edmAlisTakibi.suppliers.find(v=>String(v.vkn)===el.value);
-    el.form.elements.namedItem('name').value=firm.name;el.form.elements.namedItem('vkn').value=firm.vkn;dirty=true;
-   }
   }catch(err){fail(err)}
  });
  on(modal,'cancel',e=>{e.preventDefault();close()});
@@ -1462,11 +1697,15 @@ return {
   window.personelModuluYetkiGorunumunuUygula?.(MOD);
   fdTumUygulamaAlanlariniGizle();root.style.display='block';anaMenuDonusButonunuGoster();
   const fresh=await reload();
+  if(fresh&&tab==='vendor'&&priceAccess()&&option?.firmVkn&&root.getClientRects().length&&!modal.open){
+   const row=directory().find(r=>r.firm&&r.card.vkn===option.firmVkn);
+   if(row)vendorCard(row);else message('Firma artık listede görünmüyor.',true);
+  }
   if(fresh&&option?.priceSource&&canLink()&&root.getClientRects().length&&!modal.open&&tab==='product')fromHistory(option.priceSource);
  },
  api:{},
  dispose(){
-  disposed=true;events.abort();for(const dlg of [paper,modal,comparison])if(dlg?.open)dlg.close();
+  closeStudyMenu();disposed=true;editor?.preferences?.dispose();events.abort();for(const dlg of [paper,modal,comparison])if(dlg?.open)dlg.close();
   records.clear();selected.clear();editor=preview=null;
   const t=typeof fdAcikUygulamaSekmeleri!=='undefined'&&fdAcikUygulamaSekmeleri.find(x=>x.anahtar===MOD);
   if(t?.alanId==='fdSatinAlmaApp')t.alanId='';
