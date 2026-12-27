@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-cbc8f1731f58",
+  "release": "fd-modular-20261225-s68-85b6d534d7af",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "69baa56bf739f658802db606d8ed46ae331544afca7a365f278e7dbe4f9771a2",
-      "bytes": 93220,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "68ba9d2c350b7efd32e49dfe5644bde46f39d83705470d4764afd775beb7e440",
+      "bytes": 93221,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -111,9 +111,9 @@
     },
     {
       "path": "core/edm-entrypoints.js",
-      "sha256": "bd22605287ded872e5aca25d71afaf90bbac7423087e4ef1a950e9776dafcf4a",
-      "bytes": 2086,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "240451a6ad4780bfa425da8b45db674f71008e4abe672e3d7d08d1918367886a",
+      "bytes": 2698,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "core/enforcement-entrypoints.js",
@@ -309,21 +309,21 @@
     },
     {
       "path": "modules/alisfiyat/module.js",
-      "sha256": "08356efc8dd7f1daffa9301796f1a4321afec49f8d03a23337220b7eb790cde5",
-      "bytes": 1878,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "356e277ae8109f91cf92c8f981d97023f4225af5b70548f3ccaf04a55b7da682",
+      "bytes": 2141,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/alisfiyat/style.css",
-      "sha256": "b94a9d7bc01780673b5a469692fc334ec2875f1e533b1f0c24f4a4cdff52aa3e",
-      "bytes": 6228,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "6eb82c6ab6520c1290199c38705094d0732ac41ea743bb3e167a66eed3af8a86",
+      "bytes": 6561,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/alisfiyat/view.html",
-      "sha256": "b44f0502336e6a56f7f7a5345ac3a3965e4721c4df0fbe47081cba99d7c3cb93",
-      "bytes": 307,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "0ad327194968edf345b5239b7c1a84ea7c2c95a731d36e22ee4899af1f9de2d0",
+      "bytes": 298,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/arac/module.js",
@@ -1053,21 +1053,21 @@
     },
     {
       "path": "modules/satinalma/module.js",
-      "sha256": "9e54e84e5e4a9a5ece1e63486d56b87302d21467e7e78d39c1b7de6763bf02c0",
-      "bytes": 97945,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "67e6b466122c87b3fa7259e2323b41878d67fbedff21f4f5ba14177df3876aeb",
+      "bytes": 107665,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/satinalma/style.css",
-      "sha256": "d328c1d9aaebfddc4b3db90dc9af7f8797d934d1c499c2b1e071a49b685712b7",
-      "bytes": 22981,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "0c60542ecd3685ca9bb16a06814d324ab066662ec8ea4e490dd858fad952bba3",
+      "bytes": 26167,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/satinalma/view.html",
-      "sha256": "9f100713a17b8028ef0311479abf6cac679cf1357b98238992cb8a12644b9c49",
-      "bytes": 697,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "b29b3a58be339cf8f37c83afe28c122f73e5051a3e5c07dcc285387cfd4680a9",
+      "bytes": 688,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "modules/siparistakip/module.js",
@@ -1431,9 +1431,9 @@
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "14b5d6747d449fddcfaf651af1df768d600e9b01b1d7dad7369bc6dbc6d223cf",
-      "bytes": 101730,
-      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
+      "sha256": "e6660f19fbdf3878e8b977cb545662830840f4f320096321fd1b8e2b2320bd19",
+      "bytes": 106609,
+      "sourceRelease": "fd-modular-20261225-s68-85b6d534d7af"
     },
     {
       "path": "shared/enforcement-data.js",

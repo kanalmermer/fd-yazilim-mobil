@@ -293,3 +293,81 @@
    & .sa-quote .sa-one .sa-scroll td:has([data-rank]) {grid-template-columns:minmax(65px,32%) minmax(0,1fr)}
   }
 }
+
+/* Supplier aliases in product cards, including link-only edits without an order. */
+#fdSatinAlmaApp {
+ & [data-sa-picker]{border:1px solid #c9dfea;border-radius:10px;padding:0 13px;background:#f6fafd}
+ & [data-sa-picker] summary{padding:12px 0;font-weight:600;color:#036d65;cursor:pointer}
+ & [data-sa-picker][open]{padding-bottom:12px}
+ & [data-sa-picker] .sa-hint{margin:0 0 10px}
+ & [data-ref-options]:not(:empty),& [data-ref-pending]:not(:empty){margin-top:12px}
+ & .sa-ref-list{max-height:min(320px,36dvh);overflow:auto;overscroll-behavior:contain;background:white;border-radius:8px;border:1px solid var(--sa-line)}
+ & .sa-ref-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;overflow-wrap:anywhere}
+ & .sa-ref-choice+.sa-ref-choice{border-top:1px solid var(--sa-line)}
+ & .sa-ref-choice>div{flex:1;min-width:0}
+ & .sa-ref-choice strong{font-weight:600}
+ & .sa-ref-choice .sa-chip{max-width:45%}
+ & .sa-picked{background:#e6f7f1;border-radius:8px;margin-top:5px}
+ & .sa-bills{margin:14px 0 18px;border-block:1px solid var(--sa-line);padding:10px 0 15px}
+ & .sa-bills h3{margin-right:auto}
+ & [data-bills] .sa-hint{margin:8px 0}
+ & [data-bills] table{min-width:0}
+ & [data-bills] td{overflow-wrap:anywhere}
+ @media(max-width:720px){
+
+  & [data-sa-picker] .sa-grid{grid-template-columns:1fr;gap:8px}
+  & .sa-bills h3{flex-basis:100%;margin:0}
+  & .sa-ref-choice{padding:9px 7px}
+ }
+}
+
+#fdSatinAlmaApp {
+ & .sa-firm-name {font-weight:600;color:var(--sa-ink);max-width:330px}
+ & .sa-chip.off {background:#eef2f6;color:#536c81}
+ & [data-firm-row] small {display:block;margin-top:3px}
+ & [data-firm-row] .sa-actions {gap:6px}
+ & [data-firm-row] .sa-actions button {white-space:nowrap;padding-inline:10px}
+ & .sa-firm-buy {color:#05685d;border-color:#a6d9cb;background:#f0faf7}
+ & .sa-vendor-card {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(385px,100%),1fr));gap:24px}
+ & .sa-vendor-card h3 {margin:0 0 14px;font-size:16px}
+ & .sa-vendor-card .sa-hint {margin-top:14px}
+ & .sa-vendor-card input[readonly] {background:#f2f6fa}
+ & .sa-track {border-left:1px solid var(--sa-line);padding-left:22px}
+ & .sa-track .fd-edm-check {display:flex;align-items:center;gap:10px;margin:0;font-weight:600;cursor:pointer}
+ & .sa-track .fd-edm-editor {display:flex;flex-direction:column;padding:0;background:none;box-shadow:none;border:none}
+ & .sa-track small {display:block;line-height:1.35;font-size:12px;color:var(--sa-sub);font-weight:400}
+ & .sa-track .fd-edm-editor>small {margin:3px 0 2px 27px}
+ & .sa-track .fd-edm-firm-preferences {display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+ & .sa-track .fd-edm-preference-section {border:1px solid var(--sa-line);border-radius:10px;padding:13px;background:#f8fbfd}
+ & .sa-track .fd-edm-currency-options {padding:0;margin:9px 0 0 27px;font-size:13px;color:#126281}
+ & .sa-track summary {cursor:pointer}
+ & .sa-track .fd-edm-currency-options label {margin:9px 0 4px}
+ & .sa-track .fd-edm-recipient-head,& .sa-track .fd-edm-recipient-row,& .sa-track .fd-edm-recipient-select {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0 0}
+ & .sa-track .fd-edm-recipient-select {justify-content:flex-start;overflow-wrap:anywhere;margin:0}
+ & .sa-track .fd-edm-recipient-head h4 {margin:0;font-size:13px}
+ & .sa-track .fd-edm-recipient-editor {border-top:1px solid var(--sa-line);margin-top:9px}
+ & .sa-track .fd-edm-recipient-editor label,& .sa-track .fd-edm-format-field {margin:10px 0}
+ & .sa-track [data-edm=firmNotice]:not(:empty) {padding:6px 0;color:var(--sa-accent);font-size:13px}
+ & .sa-track [data-edm=firmNotice][data-error=true] {color:#a22}
+}
+@media(max-width:940px){
+ #fdSatinAlmaApp .sa-vendor-card {grid-template-columns:1fr;gap:16px}
+ #fdSatinAlmaApp .sa-track {border-left:none;border-top:1px solid var(--sa-line);padding:16px 0 0}
+}
+
+#fdSatinAlmaApp .sa-track {
+ & .fd-edm-check,& .fd-edm-recipient-select {flex-direction:row;text-align:left;justify-content:flex-start}
+ & .fd-edm-check:has([data-edm=motorinComparisonEnabled]) {margin:10px 0 4px}
+ & .fd-edm-preference-section>small {margin-left:27px}
+ & .fd-edm-editor>.fd-edm-firm-preferences {margin-top:4px}
+ & .fd-edm-recipient-row {padding:7px 10px;background:white;border:1px solid var(--sa-line);border-radius:8px}
+ & .fd-edm-recipient-editor .form-row {display:grid;gap:8px}
+}
+
+#fdSatinAlmaApp .sa-card-history {
+ color:var(--sa-ink);width:100%;
+ margin-top:22px;padding:16px;background:#f5f9fc;border-radius:10px;border:1px solid var(--sa-line);
+ & h3 {font-size:14px;margin:0 0 6px}
+ & small {display:block;margin:5px 0}
+ & .sa-actions {margin-top:12px}
+}
