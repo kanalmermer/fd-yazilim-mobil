@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-aed52048bd36",
+  "release": "fd-modular-20261225-s68-cbc8f1731f58",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "333b1de843db91897d94e6509e2353251ff5ee849438b7700dc17dd5d1008f52",
+      "sha256": "69baa56bf739f658802db606d8ed46ae331544afca7a365f278e7dbe4f9771a2",
       "bytes": 93220,
-      "sourceRelease": "fd-modular-20261225-s68-aed52048bd36"
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -111,9 +111,9 @@
     },
     {
       "path": "core/edm-entrypoints.js",
-      "sha256": "605eb524f525d3ef937c7c92675b6ef1c0eeb57008dba65f1de20b95e30d2c2d",
-      "bytes": 753,
-      "sourceRelease": "fd-modular-20261225-s68-0fa4511fd921"
+      "sha256": "bd22605287ded872e5aca25d71afaf90bbac7423087e4ef1a950e9776dafcf4a",
+      "bytes": 2086,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "core/enforcement-entrypoints.js",
@@ -165,9 +165,9 @@
     },
     {
       "path": "core/navigation-runtime.js",
-      "sha256": "04744c0b069a43152f7129c134b5a4c93478eb64b008631158848fb7bb5e9b7b",
-      "bytes": 22258,
-      "sourceRelease": "fd-modular-20261222-s68-2baaf21079c1"
+      "sha256": "9039fe87ca1f8502bc3f4fbc8ee77e99ff9941046bc3fd77a04aa279dd2e1bdf",
+      "bytes": 23204,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "core/order-entrypoints.js",
@@ -309,21 +309,21 @@
     },
     {
       "path": "modules/alisfiyat/module.js",
-      "sha256": "a50b0255b325c586884b8dd6f5f26ad3dae43002aeeeab4a08b3a75b6dff0428",
-      "bytes": 1204,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "08356efc8dd7f1daffa9301796f1a4321afec49f8d03a23337220b7eb790cde5",
+      "bytes": 1878,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/alisfiyat/style.css",
-      "sha256": "8cf9a0fa448fdd57234c23419d0c444dd3ccdbfa020a186aabfe3b2d263af869",
-      "bytes": 4249,
-      "sourceRelease": "fd-modular-20261225-s68-a0b48e727bc1"
+      "sha256": "b94a9d7bc01780673b5a469692fc334ec2875f1e533b1f0c24f4a4cdff52aa3e",
+      "bytes": 6228,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/alisfiyat/view.html",
-      "sha256": "8b076415e1b15dfd4a52e693319a42461036212f6836507b67c54723560105a3",
-      "bytes": 126,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "b44f0502336e6a56f7f7a5345ac3a3965e4721c4df0fbe47081cba99d7c3cb93",
+      "bytes": 307,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/arac/module.js",
@@ -1053,21 +1053,21 @@
     },
     {
       "path": "modules/satinalma/module.js",
-      "sha256": "6f1f3b482154eec62c5c92e7aa86390d788d2bc7067bb0a019ba519cba4315a0",
-      "bytes": 82772,
-      "sourceRelease": "fd-modular-20261225-s68-aed52048bd36"
+      "sha256": "9e54e84e5e4a9a5ece1e63486d56b87302d21467e7e78d39c1b7de6763bf02c0",
+      "bytes": 97945,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/satinalma/style.css",
-      "sha256": "3756bca97fec60acd35ff9004dfedfc1c4c310733bb3727cf1c0ac221efdcdc5",
-      "bytes": 21494,
-      "sourceRelease": "fd-modular-20261225-s68-f65639adc2a1"
+      "sha256": "d328c1d9aaebfddc4b3db90dc9af7f8797d934d1c499c2b1e071a49b685712b7",
+      "bytes": 22981,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/satinalma/view.html",
-      "sha256": "ff4e54b3471535a1fdce9ce8e4035c649367cfe281bc78150736d4f6009f75b6",
-      "bytes": 710,
-      "sourceRelease": "fd-modular-20261225-s68-0fa4511fd921"
+      "sha256": "9f100713a17b8028ef0311479abf6cac679cf1357b98238992cb8a12644b9c49",
+      "bytes": 697,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "modules/siparistakip/module.js",
@@ -1431,9 +1431,9 @@
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "ac69152546d6ac844f704c7b2507d4afe79a956b5cfe9503f6fcc6562daf0556",
-      "bytes": 100760,
-      "sourceRelease": "fd-modular-20261225-s68-9c5d80cd9ad0"
+      "sha256": "14b5d6747d449fddcfaf651af1df768d600e9b01b1d7dad7369bc6dbc6d223cf",
+      "bytes": 101730,
+      "sourceRelease": "fd-modular-20261225-s68-cbc8f1731f58"
     },
     {
       "path": "shared/enforcement-data.js",
