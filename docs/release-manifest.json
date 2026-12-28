@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-29e477494677",
+  "release": "fd-modular-20261225-s68-4d2b0c33e934",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "55abd595848e4e5ff151ccd88d26ec8f1b77798cbefb51df72038cb4621aa0ac",
+      "sha256": "0d3486dcddb40ca02a5209bcfa97a8cac1f35bda8dbb7bc49e21749362615092",
       "bytes": 93221,
-      "sourceRelease": "fd-modular-20261225-s68-29e477494677"
+      "sourceRelease": "fd-modular-20261225-s68-4d2b0c33e934"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -741,21 +741,21 @@
     },
     {
       "path": "modules/izin/module.js",
-      "sha256": "44409afcf5c2ed4bc9e9335f5b4d6f6c82441d9b96a5d9a0d446a7a82a13a29e",
-      "bytes": 122343,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "d3c8a888d267f16a05db4547470db1c4ac32dce7a8d370205b8b828944a5a71e",
+      "bytes": 123233,
+      "sourceRelease": "fd-modular-20261225-s68-4d2b0c33e934"
     },
     {
       "path": "modules/izin/style.css",
-      "sha256": "9c402f5eb20e81475171e68b1de575667aff2804b73362dd0e7984559cb603ef",
-      "bytes": 9415,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "81f90d9e266d257bea6d3fb5a32749a1a659beba3a9c405ee3386d6ffbd14bc4",
+      "bytes": 9661,
+      "sourceRelease": "fd-modular-20261225-s68-4d2b0c33e934"
     },
     {
       "path": "modules/izin/view.html",
-      "sha256": "8d7f5c4ebd9c1dcd83d9277a39034215b64958d533a8d9aa5e26f573cb843f26",
-      "bytes": 24989,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "f02b4510318efe924c0c01f6cf4d8c10b034d70aa8feb431984b1e1b3f7eb758",
+      "bytes": 25404,
+      "sourceRelease": "fd-modular-20261225-s68-4d2b0c33e934"
     },
     {
       "path": "modules/kayithatirlatma/module.js",
