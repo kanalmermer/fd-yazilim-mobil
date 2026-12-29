@@ -83,12 +83,12 @@ async function driveCall(payload){
  }catch(_){throw Error('Drive’a ulaşılamadı. Bağlantıyı kontrol edip yeniden deneyin.')}
  finally{clearTimeout(timeout);events.signal.removeEventListener('abort',dismiss)}
  check(edit);
- if(!result?.success)throw Error(result?.message||'Drive dosyası doğrulanamadı.');
+ if(!result?.success)throw Error(result?.message||result?.error||'Drive dosyası doğrulanamadı.');
  if(!receipt(result)||payload.sha256!==result.sha256||(!edit&&payload.driveId!==result.driveId))throw Error('Drive dosyası beklenen içerikle eşleşmiyor.');
  return result;
 }
 const cleanName=s=>String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim().replace(/^\.+/,'').replace(/\s+/g,' ');
-async function uploadFile(kategori,file,label){
+async function uploadFile(kategori,file,label,destination={}){
  check(true);
  if(!file?.size||file.size>12*1024**2)throw Error('Boş olmayan, en fazla 12 MB boyutunda bir dosya seçin.');
  const ext=file.name.split('.').pop().toLowerCase(),mimeType=mimeByExt[ext];
@@ -96,7 +96,7 @@ async function uploadFile(kategori,file,label){
  const bytes=new Uint8Array(await file.arrayBuffer()),sha256=await fingerprint(bytes);
  const stem=cleanName(file.name.slice(0,-ext.length-1)).slice(0,70)||'Belge';
  const dosyaAdi=[cleanName(label).slice(0,68),stem,sha256.slice(0,12)].filter(Boolean).join(' - ')+'.'+ext;
- const fileData=await driveCall({islem:'yukle',kategori,dosyaAdi,mimeType,base64:encodeFile(bytes),sha256});
+ const fileData=await driveCall({islem:'yukle',kategori,dosyaAdi,mimeType,base64:encodeFile(bytes),sha256,...destination});
  if(fileData.mimeType!==mimeType||fileData.name!==dosyaAdi)throw Error('Drive dosya adı veya türü doğrulanamadı.');
  return {driveId:fileData.driveId,name:dosyaAdi,mimeType,sha256,size:file.size};
 }
@@ -169,7 +169,7 @@ function showFiles(category='orders',related=''){
  if(modal.open&&dirty)throw Error('Belgeleri açmadan önce değişiklikleri kaydedin.');
  const picker=write()?'<label class="sa-upload">Dosya seçin<input name="attachment" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.doc,.docx,.xml"><small>PDF, görsel, Excel, Word veya XML · En fazla 12 MB</small></label>':'';
  show('files','Satın Alma Belgeleri','<div class="sa-doc-form"><label>Belge türü<select name="category">'+
-  Object.entries(docGroups).map(([k,v])=>opt(k,v,category)).join('')+'</select></label><label><span data-link-title></span><select name="related" required></select></label>'+picker+
+  Object.entries(docGroups).map(([k,v])=>opt(k,v,category)).join('')+'</select></label><label><span data-link-title></span><select name="related" required></select></label><div data-doc-firm style="grid-column:1/-1" hidden></div>'+picker+
   '</div><div data-doc-list></div>',write()?submit('Drive’a kaydet'):'');
  updateFiles(true,related);
 }
@@ -181,25 +181,59 @@ function updateFiles(reset=false,selected=''){
   if(f.elements.attachment)f.elements.attachment.value='';dirty=false;
  }
  const current=select.value;
- const rows=list('attachment').filter(x=>x.category===cat&&(!current||current===x.related));
+ const section=$('[data-doc-firm]',f),study=cat==='prices'&&current?records.get(current):null;
+ if(study?.kind==='study'&&!study.deletedAt){
+  const vendors=study.offers.map(o=>o.vendor),previous=section.dataset.study===current?f.elements.firm?.value:'';
+  const choice=section.dataset.study===current?previous:vendors.length===1?vendors[0].id:'';
+  section.hidden=false;section.dataset.study=current;
+  section.innerHTML='<label>Teklifi veren firma<select name="firm" required>'+opt('',write()?'Tüm firmalar · Yüklemek için firma seçin':'Tüm firmalar',choice)+
+   vendors.map(v=>opt(v.id,v.name,choice)).join('')+'</select></label>';
+ }else{section.hidden=true;section.replaceChildren();delete section.dataset.study}
+ const firm=f.elements.firm?.value;
+ const rows=list('attachment').filter(x=>x.category===cat&&(!current||current===x.related)&&(!firm||firm===x.firmaId));
+ const caption=x=>{
+  if(x.category!=='prices')return esc(x.label);
+  const owner=x.comparison?'Teklif karşılaştırması':records.get(x.related)?.offers?.find(o=>o.vendor.id===x.firmaId)?.vendor.name;
+  return esc(x.label)+(owner?hint(owner):'');
+ };
  $('[data-doc-list]',f).innerHTML='<h3>'+esc(docGroups[cat])+' · '+rows.length+'</h3>'+
-  (rows.length?table(['Tarih','Kayıt','Belge','İşlem'],rows.map(x=>'<tr><td>'+date(x.date)+'</td><td>'+esc(x.label)+'</td><td>'+esc(x.name)+'</td><td>'+btn('openAttachment','İndir',x.id)+'</td></tr>')):hint('Bu seçimde eklenmiş belge yok.'));
- if(write()&&cat!=='invoices'&&current)$('[data-doc-list]',f).insertAdjacentHTML('beforeend',btn('copySheet','Excel kopyasını Drive’a kaydet',current));mobileLabels(f);
+  (rows.length?table(['Tarih','Kayıt','Belge','İşlem'],rows.map(x=>'<tr><td>'+date(x.date)+'</td><td>'+caption(x)+'</td><td>'+esc(x.name)+'</td><td>'+btn('openAttachment','İndir',x.id)+'</td></tr>')):hint('Bu seçimde eklenmiş belge yok.'));
+ if(write()&&cat!=='invoices'&&current){
+  const caption=cat==='prices'?'Araştırmanın Excel kopyalarını Drive’a kaydet':'Excel kopyasını Drive’a kaydet';
+  $('[data-doc-list]',f).insertAdjacentHTML('beforeend','<button type="button" data-act="copySheet" data-fd-output-own="true" data-id="'+esc(current)+'">'+caption+'</button>');
+ }
+ mobileLabels(f);
 }
-async function keepAttachment(category,related,label,file,revision){
+function attachmentTarget(category,related,request){
+ if(category==='invoices'&&fileOptions(category).some(([key])=>key===related))return {firmaId:related};
+ if(category==='orders'){
+  const firmaId=orders().find(o=>o.id===related)?.vendor?.id;
+  if(firmaId&&(!request.firmaId||request.firmaId===firmaId))return {firmaId};
+ }
+ if(category==='prices'){
+  const study=records.get(related);
+  if(study?.kind==='study'&&!study.deletedAt){
+   if(request.comparison===true&&!request.firmaId&&study.offers.length>1)return {comparison:true};
+   if(!request.comparison&&request.firmaId&&study.offers.some(o=>o.vendor.id===request.firmaId))return {firmaId:request.firmaId};
+  }
+ }
+ throw Error('Belge için ilgili kaydı ve firmayı seçin.');
+}
+async function keepAttachment(category,related,label,file,request={}){
  check(true);
- const doc=await uploadFile(category,file,label);
+ const destination=attachmentTarget(category,related,request);
+ const doc=await uploadFile(category,file,label,destination);
  check(true);
  const prev=list('attachment').find(x=>x.category===category&&x.related===related&&x.file.driveId===doc.driveId);
  if(prev)return prev;
- return save({id:id(),kind:'attachment',date:today(),name:cleanName(file.name),label,category,related,file:doc,...(revision?{revision}:{})});
+ return save({id:id(),kind:'attachment',date:today(),name:cleanName(file.name),label,category,related,file:doc,...destination,...(request.revision?{revision:request.revision}:{})});
 }
 async function saveAttachment(f){
  const category=f.elements.category.value,related=f.elements.related.value,file=f.elements.attachment.files[0];
  const link=fileOptions(category).find(x=>x[0]===related);
  if(!link||!file)throw Error('Dosyayı ve bağlı olduğu kaydı seçin.');
  const state=editor;
- await keepAttachment(category,related,link[1],file);
+ await keepAttachment(category,related,link[1],file,{firmaId:f.elements.firm?.value});
  if(editor!==state)return;
  dirty=false;f.elements.attachment.value='';updateFiles();
  message('Belge Drive’a kaydedildi ve doğrulandı.');
@@ -224,20 +258,30 @@ function archiveRows(category,r){
  });
  return rows;
 }
+// Keep cross-supplier data out of each individual supplier's folder.
+function* archiveCopies(category,r){
+ if(category==='orders'){
+  yield {rows:archiveRows(category,r),firmaId:r.vendor.id};
+  return;
+ }
+ const offers=r.offers.filter(o=>o.prices.some(p=>p!=null));
+ for(const offer of offers)yield {rows:archiveRows(category,{...r,offers:[offer]}),firmaId:offer.vendor.id};
+ if(offers.length>1)yield {rows:archiveRows(category,r),comparison:true};
+}
 async function archiveSaved(entries){
- for(const [category,r] of entries){
-  const rows=archiveRows(category,r);
+ for(const [category,r] of entries)for(const {rows,...destination} of archiveCopies(category,r)){
   if(rows.length===1)continue;
   const label=category==='orders'?r.number:r.title,revision=await fingerprint(new TextEncoder().encode(JSON.stringify(rows)));
-  if(list('attachment').some(x=>x.category===category&&x.related===r.id&&x.revision===revision))continue;
+  if(list('attachment').some(x=>x.category===category&&x.related===r.id&&x.revision===revision&&
+    x.firmaId===destination.firmaId&&Boolean(x.comparison)===Boolean(destination.comparison)))continue;
   if(!window.XLSX?.utils)throw Error('Excel bileşeni yüklenemedi.');
   const lib=window.XLSX,book=lib.utils.book_new(),sheet=lib.utils.aoa_to_sheet(rows);
   sheet['!cols']=rows[0].map((col,i)=>({wch:Math.min(56,Math.max(...rows.map(row=>String(row[i]??'').length),12)+3)}));
   sheet['!autofilter']={ref:sheet['!ref']};
-  const type=category==='orders'?'Sipariş':'Fiyat teklifleri';
+  const type=category==='orders'?'Sipariş':destination.comparison?'Teklif karşılaştırması':'Fiyat teklifi';
   lib.utils.book_append_sheet(book,sheet,type);
   const file=new File([lib.write(book,{bookType:'xlsx',type:'array',compression:true})],type+' '+r.date+'.xlsx',{type:mimeByExt.xlsx});
-  await keepAttachment(category,r.id,label,file,revision);
+  await keepAttachment(category,r.id,label,file,{...destination,revision});
  }
 }
 async function archiveAfter(entries,success){
@@ -1353,7 +1397,7 @@ function comparePreview(){
  report.legend='KDV hariç · Fiyatlar aynı para biriminde karşılaştırılır.'+
   (r.lines.some(isBox)?' Koliyle alınan ürünlerde bir koli fiyatı esas alınır.':'');
  report.filename=('Teklif-karsilastirma-'+r.title+'-'+r.date).replace(/[^\p{L}\d-]+/gu,'-').slice(0,110);
- report.html=compareHtml(report);report.archive={category:'prices',related:r.id,label:r.title};
+ report.html=compareHtml(report);report.archive={category:'prices',related:r.id,label:r.title,...(r.offers.length>1?{comparison:true}:{firmaId:r.offers[0]?.vendor.id})};
  showPaper(report);
 }
 function comparisonQuantity(p){
@@ -1452,7 +1496,7 @@ async function documentPreview(order,index){
  <table><thead><tr><th>#</th><th>Görsel</th><th>Ürün ve teknik bilgiler</th><th>Miktar</th><th>Net birim fiyat</th>${order?'<th>Tutar</th>':''}</tr></thead><tbody>${rows}</tbody></table>
  <footer>${order?'<b>'+closing+' &nbsp; '+total(items,r.currency)+'</b>':closing}${r.note?'<p>'+esc(r.note)+'</p>':''}</footer></body></html>`;
  const filename=((order?r.number:'Teklif-talebi')+'-'+firm.name).replace(/[^\p{L}\d-]+/gu,'-').slice(0,90);
- showPaper({archive:{category:order?'orders':'prices',related:r.id,label:order?r.number:r.title},html,filename,title,sender:name,vendor:firm.name,contact,day:date(r.date),intro,items,closing,note:r.note,
+ showPaper({archive:{category:order?'orders':'prices',related:r.id,label:order?r.number:r.title,firmaId:firm.id},html,filename,title,sender:name,vendor:firm.name,contact,day:date(r.date),intro,items,closing,note:r.note,
   ...(order?{number:r.number,currency:r.currency}:{})});
 }
 function showPaper(state){
@@ -1670,7 +1714,7 @@ async function exportDocument(act){
    if(write()&&state.archive&&!state.draft){
     const {category,related,label}=state.archive;
     status.textContent='Drive’a kaydediliyor…';
-    try{await keepAttachment(category,related,label,new File([blob],name,{type:blob.type}))}
+    try{await keepAttachment(category,related,label,new File([blob],name,{type:blob.type}),state.archive)}
     catch(e){throw Error('Dosya indirildi. Drive kopyası oluşturulamadı. '+e.message)}
     status.textContent='Drive’a kaydedildi.';return;
    }
@@ -1930,7 +1974,11 @@ function init(){
     drawRows();
    }
    if(editor?.type==='files'&&el.name==='category')updateFiles(true);
-   if(editor?.type==='files'&&el.name==='related')updateFiles();
+   if(editor?.type==='files'&&['related','firm'].includes(el.name)){
+    const input=el.form?.elements.attachment;
+    if(input)input.value='';
+    dirty=false;updateFiles();
+   }
    if(el.name==='photo')await photo(el);
   }catch(err){fail(err)}
  });
