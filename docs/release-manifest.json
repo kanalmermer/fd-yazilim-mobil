@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20261225-s68-8a5b3fe73ba2",
+  "release": "fd-modular-20261230-s68-1fb653d1b9f1",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "e324e75892fee8ca3fab949a8806562e4a1b2d92704dd44a416ec984004f77ce",
+      "sha256": "579a1deb4a65ba39c05bff6bb9ebe00ac2ae84aaefa0d6ab9518b3470ae3aedf",
       "bytes": 93221,
-      "sourceRelease": "fd-modular-20261225-s68-8a5b3fe73ba2"
+      "sourceRelease": "fd-modular-20261230-s68-1fb653d1b9f1"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1425,15 +1425,15 @@
     },
     {
       "path": "shared/edm-tracker.css",
-      "sha256": "b56188b9a95738316e409c78afb5a08b2bb5ecd3672dd584bb618d00adc1f621",
-      "bytes": 24106,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "a93c9bba9d0aee2ffc1bccfff23e8026f43f71263b088c78752bf7cca1359cf6",
+      "bytes": 25905,
+      "sourceRelease": "fd-modular-20261230-s68-1fb653d1b9f1"
     },
     {
       "path": "shared/edm-tracker.js",
-      "sha256": "56080f08793bb8d72a75681e2cd919fb16c5bc25687216c4fe62602965e5e0cb",
-      "bytes": 107349,
-      "sourceRelease": "fd-modular-20261225-s68-5b5cbd47667e"
+      "sha256": "f93ba999451d3f2f14feaab26bc3dd51da4e740b73b6305822416ff74079cff9",
+      "bytes": 113166,
+      "sourceRelease": "fd-modular-20261230-s68-1fb653d1b9f1"
     },
     {
       "path": "shared/enforcement-data.js",
