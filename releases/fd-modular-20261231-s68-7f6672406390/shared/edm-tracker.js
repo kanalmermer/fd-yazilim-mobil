@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const settingsView="<section id=\"fdEdmConnectionSettings\" class=\"fd-edm-tracker\"><div class=\"ayarlar-panel-baslik\"><div><h3>EDM Bağlantısı ve Otomatik Fatura Takibi</h3><p>EDM faturaları ve WhatsApp raporları mevcut Günlük WhatsApp Raporu aracı tarafından işlenir.</p></div></div><p>Günlük grup raporu ve EDM fatura takibi aynı araçta iki ayrı görevdir. Bu bilgisayar açık ve Windows oturumu açılmış olmalıdır. EDM portalını veya Chrome’u açık tutmanız gerekmez. Hazırlanan raporlar sepette bekler; her akşam saat 20:00’de toplu gönderilir.</p><p class=\"fd-edm-muted\">Kontrol ve duraklatma işlemlerini Alış Fiyat Takibi → Gönderim sepeti ekranından yapabilirsiniz.</p><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmDays\">Her kontrolde geriye taranacak gün</label><input id=\"fdEdmDays\" data-edm=\"days\" type=\"number\" min=\"14\" max=\"365\"></div><div class=\"form-group\"><label for=\"fdEdmInterval\">Kontrol aralığı (dakika)</label><input id=\"fdEdmInterval\" data-edm=\"interval\" type=\"number\" min=\"5\" max=\"1440\"></div></div><p>Geçmiş tarihli kesilen faturalar da kontrol edilir. İlk tanımlanan firmanın son bir yıllık fiyat geçmişi alınır; ilk bildirimde yalnız son faturası gönderilir.</p><button type=\"button\" class=\"btn-submit\" data-edm=\"saveTiming\" data-edm-write>Tarama tercihlerini kaydet</button><p data-edm=\"status\" role=\"status\"></p></section>",workspaceView="<section id=\"fdAlisFiyatPanel\" class=\"card fd-edm-tracker fd-edm-workspace\" aria-label=\"EDM Alış Fiyat Takibi\">\n<header class=\"fd-edm-workspace-head\"><div><h2>Alış Fiyat Takibi</h2><p>Firmalarınızın ürün fiyatlarını ve akşam gönderimlerini izleyin.</p></div></header>\n\n<nav class=\"fd-edm-tabs\" role=\"tablist\" aria-label=\"Alış fiyat takibi bölümleri\"><button type=\"button\" role=\"tab\" id=\"fdEdmTabArchive\" data-edm-tab=\"archive\" aria-selected=\"true\" aria-controls=\"fdEdmPageArchive\">Ürün fiyat geçmişi</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabCompare\" data-edm-tab=\"compare\" aria-selected=\"false\" aria-controls=\"fdEdmPageCompare\">Fiyat karşılaştırma</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabFirms\" data-edm-tab=\"firms\" aria-selected=\"false\" aria-controls=\"fdEdmPageFirms\">Firmalar ve alıcılar</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabInvoices\" data-edm-tab=\"invoices\" aria-selected=\"false\" aria-controls=\"fdEdmPageInvoices\">Fatura arşivi</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabBasket\" data-edm-tab=\"basket\" aria-selected=\"false\" aria-controls=\"fdEdmPageBasket\">Gönderim sepeti</button></nav>\n<div role=\"tabpanel\" id=\"fdEdmPageArchive\" data-edm-page=\"archive\" aria-labelledby=\"fdEdmTabArchive\"><div class=\"fd-edm-history-layout\"><aside class=\"fd-edm-picker\"><h3>Firma seçin</h3><label class=\"fd-edm-sr-only\" for=\"fdEdmHistoryFirmSearch\">Firma ara</label><input id=\"fdEdmHistoryFirmSearch\" data-edm=\"historyFirmSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Firma adı veya vergi no\"><div data-edm=\"historyFirmChoices\" class=\"fd-edm-choice-list\" aria-label=\"Fiyat geçmişi firmaları\"></div><select data-edm=\"historyFirm\" hidden aria-hidden=\"true\" tabindex=\"-1\"><option value=\"\">Firma seçin</option></select></aside><section class=\"fd-edm-history-content\"><h3 data-edm=\"historyTitle\">Ürün fiyat geçmişi</h3><label for=\"fdEdmProductSearch\">Ürün veya hizmet ara</label><input id=\"fdEdmProductSearch\" data-edm=\"productSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Önce soldan firma seçin\" disabled><div data-edm=\"productChoices\" class=\"fd-edm-product-choices\" aria-label=\"Ürün seçimi\"></div><p data-edm=\"historyStatus\" class=\"fd-edm-muted\" role=\"status\">Başlamak için firma seçin.</p><div data-edm=\"productHistory\" class=\"fd-edm-product-history\"><div class=\"fd-edm-empty\">Soldan bir firma seçin, ardından ürün adını arayın.</div></div></section></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageCompare\" data-edm-page=\"compare\" aria-labelledby=\"fdEdmTabCompare\" hidden><div class=\"fd-edm-section-head\"><div><h3>Fiyat karşılaştırma</h3><p class=\"fd-edm-muted\">Üç ürünün son 10 faturasını yan yana inceleyin.</p></div><span class=\"fd-output-menu\" data-fd-output-own=\"true\"><button type=\"button\" class=\"fd-output-trigger\" data-fd-output-own=\"true\" data-edm=\"comparePrint\" disabled></button></span></div><div class=\"fd-edm-compare-grid\"><section class=\"fd-edm-compare-picker\"><h4>A · Firma ve ürün</h4><label for=\"fdEdmCompareFirm0\">Firma</label><select id=\"fdEdmCompareFirm0\" data-edm=\"compareFirm0\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch0\">Ürün ara</label><input id=\"fdEdmCompareSearch0\" data-edm=\"compareSearch0\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct0\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct0\" data-edm=\"compareProduct0\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus0\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section><section class=\"fd-edm-compare-picker\"><h4>B · Firma ve ürün</h4><label for=\"fdEdmCompareFirm1\">Firma</label><select id=\"fdEdmCompareFirm1\" data-edm=\"compareFirm1\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch1\">Ürün ara</label><input id=\"fdEdmCompareSearch1\" data-edm=\"compareSearch1\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct1\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct1\" data-edm=\"compareProduct1\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus1\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section><section class=\"fd-edm-compare-picker\"><h4>C · Firma ve ürün</h4><label for=\"fdEdmCompareFirm2\">Firma</label><select id=\"fdEdmCompareFirm2\" data-edm=\"compareFirm2\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch2\">Ürün ara</label><input id=\"fdEdmCompareSearch2\" data-edm=\"compareSearch2\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct2\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct2\" data-edm=\"compareProduct2\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus2\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section></div><div data-edm=\"compareResults\" class=\"fd-edm-compare-grid\" aria-live=\"polite\"></div></div><div role=\"tabpanel\" id=\"fdEdmPageFirms\" data-edm-page=\"firms\" aria-labelledby=\"fdEdmTabFirms\" hidden><div class=\"fd-edm-firm-layout\"><aside class=\"fd-edm-picker\"><div class=\"fd-edm-section-head\"><h3>Kayıtlı firmalar</h3><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"refreshFirms\" aria-label=\"Kayıtlı firmaları yenile\">Listele</button></div><label class=\"fd-edm-sr-only\" for=\"fdEdmFirmFilter\">Kayıtlı firmalarda ara</label><input id=\"fdEdmFirmFilter\" data-edm=\"firmFilter\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Firma adı veya vergi no\"><button type=\"button\" class=\"btn-submit fd-edm-new-firm\" data-edm=\"newFirm\" data-edm-write>+ Yeni firma ekle</button><div data-edm=\"firms\" class=\"fd-edm-choice-list\"></div></aside><div><div data-edm=\"firmEmpty\" class=\"fd-edm-empty\">Ayarlarını görmek için listeden bir firma seçin.<br>Yeni bir kayıt için “Yeni firma ekle” düğmesini kullanın.</div><section data-edm=\"firmEditor\" class=\"fd-edm-editor\" hidden><div class=\"fd-edm-section-head\"><div><h3 data-edm=\"firmEditorTitle\">Firma ayarları</h3><p class=\"fd-edm-muted\"></p></div><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"cancelFirm\">Kapat</button></div><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmFirmName\">Firma adı</label><input id=\"fdEdmFirmName\" data-edm=\"firmName\" data-case-preserve=\"true\"></div><div class=\"form-group\"><label for=\"fdEdmVkn\">Vergi / T.C. kimlik numarası</label><input id=\"fdEdmVkn\" data-edm=\"vkn\" inputmode=\"numeric\" maxlength=\"11\"></div></div><div class=\"fd-edm-firm-preferences\"><section class=\"fd-edm-preference-section\"><label class=\"fd-edm-check fd-edm-setting-toggle\"><input type=\"checkbox\" data-edm=\"trackEnabled\" checked><span><strong>Fatura takibi</strong><small>Faturaları ve fiyat geçmişini kaydet.</small></span></label><details data-edm=\"currencyOptions\" class=\"fd-edm-currency-options\"><summary>Döviz ayarları</summary><label class=\"fd-edm-check\"><input type=\"checkbox\" data-edm=\"foreignCurrencyEnabled\"><span>Döviz bazında karşılaştır</span></label><div data-edm=\"foreignCurrencyPanel\" hidden><label for=\"fdEdmForeignCurrency\">Para birimi</label><select id=\"fdEdmForeignCurrency\" data-edm=\"foreignCurrency\"><option value=\"auto\">Faturadaki döviz</option><option value=\"USD\">USD</option><option value=\"EUR\">EUR</option><option value=\"GBP\">GBP</option></select><small>Kur: önce fatura, yoksa Kur Geçmişi.</small></div></details></section><section class=\"fd-edm-preference-section\"><label class=\"fd-edm-check fd-edm-setting-toggle\"><input type=\"checkbox\" data-edm=\"whatsappEnabled\" aria-controls=\"fdEdmFirmRecipients\"><span><strong>WhatsApp gönderimi</strong><small>Her gün 20:00’de toplu gönder.</small></span></label><div id=\"fdEdmFirmRecipients\" data-edm=\"firmRecipientsPanel\" hidden><label class=\"fd-edm-format-field\" for=\"fdEdmReportContent\"><span>Rapor içeriği</span><select id=\"fdEdmReportContent\" data-edm=\"includePriceHistory\"><option value=\"invoice\">Yalnız fatura · Tam sayfa</option><option value=\"history\" selected>Fatura + fiyat geçmişi</option></select><small></small></label><div class=\"fd-edm-section-head fd-edm-recipient-head\"><h4>Alıcılar</h4><button type=\"button\" data-edm=\"newRecipient\" data-edm-write>+ Numara ekle</button></div><div data-edm=\"firmRecipients\" class=\"fd-edm-unified-recipients\"></div><div data-edm=\"recipientEditor\" class=\"fd-edm-recipient-editor\" hidden><h4 data-edm=\"recipientEditorTitle\">Yeni numara</h4><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmRecipientName\">Alıcı adı</label><input id=\"fdEdmRecipientName\" data-edm=\"recipientName\" data-case-preserve=\"true\"></div><div class=\"form-group\"><label for=\"fdEdmPhone\">WhatsApp numarası</label><input id=\"fdEdmPhone\" data-edm=\"phone\" type=\"tel\" placeholder=\"+90...\"></div></div><label class=\"fd-edm-check\"><input type=\"checkbox\" data-edm=\"recipientEnabled\" checked>Alıcı aktif</label><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"saveRecipient\" data-edm-write>Numarayı kaydet</button><button type=\"button\" data-edm=\"cancelRecipient\">Vazgeç</button></div></div></section></div><p data-edm=\"firmNotice\" role=\"status\" aria-live=\"polite\"></p><div class=\"fd-edm-editor-actions\"><button type=\"button\" class=\"btn-submit\" data-edm=\"saveFirm\" data-edm-write>Firmayı kaydet</button></div></section></div></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageInvoices\" data-edm-page=\"invoices\" aria-labelledby=\"fdEdmTabInvoices\" hidden><div class=\"fd-edm-invoice-archive\"><h3>Fatura arşivi</h3><p class=\"fd-edm-muted\">Firma ve tarih aralığını seçip Listele düğmesine basın.</p><div class=\"fd-edm-archive-toolbar\"><label>Arama<input id=\"fdEdmArchiveSearch\" data-edm=\"archiveSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Fatura no veya firma\"></label><label>Firma<select data-edm=\"archiveFirm\"><option value=\"\">Tüm firmalar</option></select></label><label>Başlangıç<input data-edm=\"archiveFrom\" type=\"date\" lang=\"tr\" aria-label=\"Başlangıç tarihi\"></label><label>Bitiş<input data-edm=\"archiveTo\" type=\"date\" lang=\"tr\" aria-label=\"Bitiş tarihi\"></label><label>Sıralama<select data-edm=\"archiveSort\"><option value=\"newest\">Tarih · yeniden eskiye</option><option value=\"oldest\">Tarih · eskiden yeniye</option><option value=\"firm\">Firma adı · A–Z</option><option value=\"number\">Fatura no · A–Z</option></select></label><button type=\"button\" class=\"btn-submit\" data-edm=\"listArchive\">Listele</button></div><p data-edm=\"archiveCount\" class=\"fd-edm-muted\"></p><div data-edm=\"invoiceList\" class=\"fd-edm-archive-list\"></div><nav class=\"fd-edm-pagination\" aria-label=\"Fatura sayfaları\"><label>Sayfa başına<select data-edm=\"archivePageSize\"><option value=\"25\" selected>25</option><option value=\"50\">50</option><option value=\"100\">100</option></select></label><span data-edm=\"archivePageInfo\" aria-live=\"polite\"></span><button type=\"button\" data-edm=\"archivePrevious\">Önceki</button><button type=\"button\" data-edm=\"archiveNext\">Sonraki</button></nav><dialog data-edm=\"invoiceDialog\" class=\"fd-edm-invoice-dialog\" aria-labelledby=\"fdEdmInvoiceTitle\"><header class=\"fd-edm-section-head\"><h3 id=\"fdEdmInvoiceTitle\" data-edm=\"invoiceTitle\">Fatura detayı</h3><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"closeInvoice\" aria-label=\"Fatura detayını kapat\" autofocus>Kapat</button></header><div data-edm=\"invoiceDetails\" class=\"fd-edm-invoice-content\" aria-live=\"polite\"></div></dialog></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageBasket\" data-edm-page=\"basket\" aria-labelledby=\"fdEdmTabBasket\" hidden><div class=\"fd-edm-operation\"><div><p data-edm=\"runtimeStatus\" role=\"status\" aria-live=\"polite\">Görev durumu yükleniyor…</p><p data-edm=\"serviceNote\" class=\"fd-edm-muted\"></p></div><div class=\"fd-edm-tabs\"><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"checkNow\" data-edm-write>Şimdi kontrol et</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"pauseTracking\" data-edm-write>Takibi duraklat</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"resumeTracking\" data-edm-write>Takibe devam et</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"refreshRuntime\">Durumu yenile</button></div></div><p data-edm=\"status\" role=\"status\" aria-live=\"polite\"></p><h3>20:00 gönderim sepeti</h3><p>Gönderilecek rapor görsellerini aşağıdan açabilirsiniz. Gönderim başladıktan sonra hazırlananlar ertesi güne kalır.</p><div data-edm=\"basketList\">Sepet yükleniyor…</div></div></section>";
+const settingsView="<section id=\"fdEdmConnectionSettings\" class=\"fd-edm-tracker\"><div class=\"ayarlar-panel-baslik\"><div><h3>EDM Bağlantısı ve Otomatik Fatura Takibi</h3><p>EDM faturaları ve WhatsApp raporları mevcut Günlük WhatsApp Raporu aracı tarafından işlenir.</p></div></div><p>Günlük grup raporu ve EDM fatura takibi aynı araçta iki ayrı görevdir. Bu bilgisayar açık ve Windows oturumu açılmış olmalıdır. EDM portalını veya Chrome’u açık tutmanız gerekmez. Hazırlanan raporlar sepette bekler; her akşam saat 20:00’de toplu gönderilir.</p><p class=\"fd-edm-muted\">Kontrol ve duraklatma işlemlerini Alış Fiyat Takibi → Gönderim sepeti ekranından yapabilirsiniz.</p><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmDays\">Her kontrolde geriye taranacak gün</label><input id=\"fdEdmDays\" data-edm=\"days\" type=\"number\" min=\"14\" max=\"365\"></div><div class=\"form-group\"><label for=\"fdEdmInterval\">Kontrol aralığı (dakika)</label><input id=\"fdEdmInterval\" data-edm=\"interval\" type=\"number\" min=\"5\" max=\"1440\"></div></div><p>Geçmiş tarihli kesilen faturalar da kontrol edilir. İlk tanımlanan firmanın son bir yıllık fiyat geçmişi alınır; ilk bildirimde yalnız son faturası gönderilir.</p><button type=\"button\" class=\"btn-submit\" data-edm=\"saveTiming\" data-edm-write>Tarama tercihlerini kaydet</button><p data-edm=\"status\" role=\"status\"></p></section>",workspaceView="<section id=\"fdAlisFiyatPanel\" class=\"card fd-edm-tracker fd-edm-workspace\" aria-label=\"EDM Alış Fiyat Takibi\">\n<header class=\"fd-edm-workspace-head\"><div><h2>Alış Fiyat Takibi</h2><p>Firmalarınızın ürün fiyatlarını ve akşam gönderimlerini izleyin.</p></div></header>\n\n<nav class=\"fd-edm-tabs\" role=\"tablist\" aria-label=\"Alış fiyat takibi bölümleri\"><button type=\"button\" role=\"tab\" id=\"fdEdmTabArchive\" data-edm-tab=\"archive\" aria-selected=\"true\" aria-controls=\"fdEdmPageArchive\">Ürün fiyat geçmişi</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabCompare\" data-edm-tab=\"compare\" aria-selected=\"false\" aria-controls=\"fdEdmPageCompare\">Fiyat karşılaştırma</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabFirms\" data-edm-tab=\"firms\" aria-selected=\"false\" aria-controls=\"fdEdmPageFirms\">Firmalar ve alıcılar</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabInvoices\" data-edm-tab=\"invoices\" aria-selected=\"false\" aria-controls=\"fdEdmPageInvoices\">Fatura arşivi</button><button type=\"button\" role=\"tab\" id=\"fdEdmTabBasket\" data-edm-tab=\"basket\" aria-selected=\"false\" aria-controls=\"fdEdmPageBasket\">Gönderim sepeti</button></nav>\n<div role=\"tabpanel\" id=\"fdEdmPageArchive\" data-edm-page=\"archive\" aria-labelledby=\"fdEdmTabArchive\"><div class=\"fd-edm-history-layout\"><aside class=\"fd-edm-picker\"><h3>Firma seçin</h3><label class=\"fd-edm-sr-only\" for=\"fdEdmHistoryFirmSearch\">Firma ara</label><input id=\"fdEdmHistoryFirmSearch\" data-edm=\"historyFirmSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Firma adı veya vergi no\"><div data-edm=\"historyFirmChoices\" class=\"fd-edm-choice-list\" aria-label=\"Fiyat geçmişi firmaları\"></div><select data-edm=\"historyFirm\" hidden aria-hidden=\"true\" tabindex=\"-1\"><option value=\"\">Firma seçin</option></select></aside><section class=\"fd-edm-history-content\"><h3 data-edm=\"historyTitle\">Ürün fiyat geçmişi</h3><label for=\"fdEdmProductSearch\">Ürün veya hizmet ara</label><input id=\"fdEdmProductSearch\" data-edm=\"productSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Önce soldan firma seçin\" disabled><div data-edm=\"productChoices\" class=\"fd-edm-product-choices\" aria-label=\"Ürün seçimi\"></div><p data-edm=\"historyStatus\" class=\"fd-edm-muted\" role=\"status\">Başlamak için firma seçin.</p><div data-edm=\"productHistory\" class=\"fd-edm-product-history\"><div class=\"fd-edm-empty\">Soldan bir firma seçin, ardından ürün adını arayın.</div></div></section></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageCompare\" data-edm-page=\"compare\" aria-labelledby=\"fdEdmTabCompare\" hidden><div class=\"fd-edm-section-head\"><div><h3>Fiyat karşılaştırma</h3><p class=\"fd-edm-muted\">Üç ürünün son 10 faturasını yan yana inceleyin.</p></div><span class=\"fd-output-menu\" data-fd-output-own=\"true\"><button type=\"button\" class=\"fd-output-trigger\" data-fd-output-own=\"true\" data-edm=\"comparePrint\" disabled></button></span></div><div class=\"fd-edm-compare-grid\"><section class=\"fd-edm-compare-picker\"><h4>A · Firma ve ürün</h4><label for=\"fdEdmCompareFirm0\">Firma</label><select id=\"fdEdmCompareFirm0\" data-edm=\"compareFirm0\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch0\">Ürün ara</label><input id=\"fdEdmCompareSearch0\" data-edm=\"compareSearch0\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct0\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct0\" data-edm=\"compareProduct0\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus0\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section><section class=\"fd-edm-compare-picker\"><h4>B · Firma ve ürün</h4><label for=\"fdEdmCompareFirm1\">Firma</label><select id=\"fdEdmCompareFirm1\" data-edm=\"compareFirm1\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch1\">Ürün ara</label><input id=\"fdEdmCompareSearch1\" data-edm=\"compareSearch1\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct1\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct1\" data-edm=\"compareProduct1\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus1\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section><section class=\"fd-edm-compare-picker\"><h4>C · Firma ve ürün</h4><label for=\"fdEdmCompareFirm2\">Firma</label><select id=\"fdEdmCompareFirm2\" data-edm=\"compareFirm2\"><option value=\"\">Firma seçin</option></select><label for=\"fdEdmCompareSearch2\">Ürün ara</label><input id=\"fdEdmCompareSearch2\" data-edm=\"compareSearch2\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Ürün veya hizmet adı\" disabled><label for=\"fdEdmCompareProduct2\">Ürün / hizmet</label><select id=\"fdEdmCompareProduct2\" data-edm=\"compareProduct2\" disabled><option value=\"\">Ürün seçin</option></select><p data-edm=\"compareStatus2\" class=\"fd-edm-muted\" role=\"status\">Firma ve ürün seçin.</p></section></div><div data-edm=\"compareResults\" class=\"fd-edm-compare-grid\" aria-live=\"polite\"></div></div><div role=\"tabpanel\" id=\"fdEdmPageFirms\" data-edm-page=\"firms\" aria-labelledby=\"fdEdmTabFirms\" hidden><div class=\"fd-edm-firm-layout\"><aside class=\"fd-edm-picker\"><div class=\"fd-edm-section-head\"><h3>Kayıtlı firmalar</h3><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"refreshFirms\" aria-label=\"Kayıtlı firmaları yenile\">Listele</button></div><label class=\"fd-edm-sr-only\" for=\"fdEdmFirmFilter\">Kayıtlı firmalarda ara</label><input id=\"fdEdmFirmFilter\" data-edm=\"firmFilter\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Firma adı veya vergi no\"><button type=\"button\" class=\"btn-submit fd-edm-new-firm\" data-edm=\"newFirm\" data-edm-write>+ Yeni firma ekle</button><div data-edm=\"firms\" class=\"fd-edm-choice-list\"></div></aside><div><div data-edm=\"firmEmpty\" class=\"fd-edm-empty\">Ayarlarını görmek için listeden bir firma seçin.<br>Yeni bir kayıt için “Yeni firma ekle” düğmesini kullanın.</div><section data-edm=\"firmEditor\" class=\"fd-edm-editor\" hidden><div class=\"fd-edm-section-head\"><div><h3 data-edm=\"firmEditorTitle\">Firma ayarları</h3><p class=\"fd-edm-muted\"></p></div><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"cancelFirm\">Kapat</button></div><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmFirmName\">Firma adı</label><input id=\"fdEdmFirmName\" data-edm=\"firmName\" data-case-preserve=\"true\"></div><div class=\"form-group\"><label for=\"fdEdmVkn\">Vergi / T.C. kimlik numarası</label><input id=\"fdEdmVkn\" data-edm=\"vkn\" inputmode=\"numeric\" maxlength=\"11\"></div></div><div class=\"fd-edm-firm-preferences\"><section class=\"fd-edm-preference-section\"><label class=\"fd-edm-check fd-edm-setting-toggle\"><input type=\"checkbox\" data-edm=\"trackEnabled\" checked><span><strong>Fatura takibi</strong><small>Faturaları ve fiyat geçmişini kaydet.</small></span></label><details data-edm=\"currencyOptions\" class=\"fd-edm-currency-options\"><summary>Döviz ayarları</summary><label class=\"fd-edm-check\"><input type=\"checkbox\" data-edm=\"foreignCurrencyEnabled\"><span>Döviz bazında karşılaştır</span></label><div data-edm=\"foreignCurrencyPanel\" hidden><label for=\"fdEdmForeignCurrency\">Para birimi</label><select id=\"fdEdmForeignCurrency\" data-edm=\"foreignCurrency\"><option value=\"auto\">Faturadaki döviz</option><option value=\"USD\">USD</option><option value=\"EUR\">EUR</option><option value=\"GBP\">GBP</option></select><small>Kur: önce fatura, yoksa Kur Geçmişi.</small></div></details></section><section class=\"fd-edm-preference-section\"><label class=\"fd-edm-check fd-edm-setting-toggle\"><input type=\"checkbox\" data-edm=\"whatsappEnabled\" aria-controls=\"fdEdmFirmRecipients\"><span><strong>WhatsApp gönderimi</strong><small>Her gün 20:00’de toplu gönder.</small></span></label><div id=\"fdEdmFirmRecipients\" data-edm=\"firmRecipientsPanel\" hidden><label class=\"fd-edm-format-field\" for=\"fdEdmReportContent\"><span>Rapor içeriği</span><select id=\"fdEdmReportContent\" data-edm=\"includePriceHistory\"><option value=\"invoice\">Yalnız fatura · Tam sayfa</option><option value=\"history\" selected>Fatura + fiyat geçmişi</option></select><small></small></label><div class=\"fd-edm-section-head fd-edm-recipient-head\"><h4>Alıcılar</h4><button type=\"button\" data-edm=\"newRecipient\" data-edm-write>+ Numara ekle</button></div><div data-edm=\"firmRecipients\" class=\"fd-edm-unified-recipients\"></div><div data-edm=\"recipientEditor\" class=\"fd-edm-recipient-editor\" hidden><h4 data-edm=\"recipientEditorTitle\">Yeni numara</h4><div class=\"form-row\"><div class=\"form-group\"><label for=\"fdEdmRecipientName\">Alıcı adı</label><input id=\"fdEdmRecipientName\" data-edm=\"recipientName\" data-case-preserve=\"true\"></div><div class=\"form-group\"><label for=\"fdEdmPhone\">WhatsApp numarası</label><input id=\"fdEdmPhone\" data-edm=\"phone\" type=\"tel\" placeholder=\"+90...\"></div></div><label class=\"fd-edm-check\"><input type=\"checkbox\" data-edm=\"recipientEnabled\" checked>Alıcı aktif</label><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"saveRecipient\" data-edm-write>Numarayı kaydet</button><button type=\"button\" data-edm=\"cancelRecipient\">Vazgeç</button></div></div></section></div><p data-edm=\"firmNotice\" role=\"status\" aria-live=\"polite\"></p><div class=\"fd-edm-editor-actions\"><button type=\"button\" class=\"btn-submit\" data-edm=\"saveFirm\" data-edm-write>Firmayı kaydet</button></div></section></div></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageInvoices\" data-edm-page=\"invoices\" aria-labelledby=\"fdEdmTabInvoices\" hidden><div class=\"fd-edm-invoice-archive\"><h3>Fatura arşivi</h3><p class=\"fd-edm-muted\">Firma ve tarih aralığını seçip Listele düğmesine basın.</p><div class=\"fd-edm-archive-toolbar\"><label>Arama<input id=\"fdEdmArchiveSearch\" data-edm=\"archiveSearch\" type=\"search\" data-case-preserve=\"true\" placeholder=\"Fatura no veya firma\"></label><label>Firma<select data-edm=\"archiveFirm\"><option value=\"\">Tüm firmalar</option></select></label><label>Başlangıç<input data-edm=\"archiveFrom\" type=\"date\" lang=\"tr\" aria-label=\"Başlangıç tarihi\"></label><label>Bitiş<input data-edm=\"archiveTo\" type=\"date\" lang=\"tr\" aria-label=\"Bitiş tarihi\"></label><label>Sıralama<select data-edm=\"archiveSort\"><option value=\"newest\">Tarih · yeniden eskiye</option><option value=\"oldest\">Tarih · eskiden yeniye</option><option value=\"firm\">Firma adı · A–Z</option><option value=\"number\">Fatura no · A–Z</option></select></label><button type=\"button\" class=\"btn-submit\" data-edm=\"listArchive\">Listele</button></div><p data-edm=\"archiveCount\" class=\"fd-edm-muted\"></p><div data-edm=\"invoiceList\" class=\"fd-edm-archive-list\"></div><nav class=\"fd-edm-pagination\" aria-label=\"Fatura sayfaları\"><label>Sayfa başına<select data-edm=\"archivePageSize\"><option value=\"25\" selected>25</option><option value=\"50\">50</option><option value=\"100\">100</option></select></label><span data-edm=\"archivePageInfo\" aria-live=\"polite\"></span><button type=\"button\" data-edm=\"archivePrevious\">Önceki</button><button type=\"button\" data-edm=\"archiveNext\">Sonraki</button></nav><dialog data-edm=\"invoiceDialog\" class=\"fd-edm-invoice-dialog\" aria-labelledby=\"fdEdmInvoiceTitle\"><header class=\"fd-edm-section-head\"><h3 id=\"fdEdmInvoiceTitle\" data-edm=\"invoiceTitle\">Fatura detayı</h3><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"closeInvoice\" aria-label=\"Fatura detayını kapat\" autofocus>Kapat</button></header><div data-edm=\"invoiceDetails\" class=\"fd-edm-invoice-content\" aria-live=\"polite\"></div></dialog></div></div>\n<div role=\"tabpanel\" id=\"fdEdmPageBasket\" data-edm-page=\"basket\" aria-labelledby=\"fdEdmTabBasket\" hidden><div class=\"fd-edm-operation\"><div><p data-edm=\"runtimeStatus\" role=\"status\" aria-live=\"polite\">Görev durumu yükleniyor…</p><p data-edm=\"serviceNote\" class=\"fd-edm-muted\"></p></div><div class=\"fd-edm-tabs\"><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"checkNow\" data-edm-write>Şimdi kontrol et</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"pauseTracking\" data-edm-write>Takibi duraklat</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"resumeTracking\" data-edm-write>Takibe devam et</button><button type=\"button\" class=\"btn-modern btn-detail-modern\" data-edm=\"refreshRuntime\">Durumu yenile</button></div></div><p data-edm=\"status\" role=\"status\" aria-live=\"polite\"></p><h3>20:00 gönderim sepeti</h3><p>İptal ve geri alma yalnızca seçtiğiniz alıcılar için geçerlidir. Fatura ve fiyat geçmişi korunur.</p><div data-edm=\"basketList\">Sepet yükleniyor…</div></div></section>";
 const fdEdmPreviousOutputAdapter=root.fdOutputAdapters.get;root.fdOutputAdapters.get=async function(group){if(group.edmPriceHistoryModels)return group.edmPriceHistoryModels;return fdEdmPreviousOutputAdapter.call(this,group)};
 // Shared by the invoice list and the on-demand order details. No writes or side effects.
 const fdEdmOrderCheck=(()=>{
@@ -96,6 +96,46 @@ const fdEdmOrderCheck=(()=>{
    Array.isArray(o.lines)&&matchVendor(o.vendor,invoice)).sort((a,b)=>b.date.localeCompare(a.date));
  }
  // Never choose an order on price similarity, list position or date alone.
+ // Quantities are invoice-specific. Never sum prices or assume a missing line was not delivered.
+ function quantities(invoice,orders,links,lines,used){
+  const result=[],meta=invoice.metadata;
+  if(!meta||meta.review?.length||/IADE|İADE/i.test(meta.type||''))return result;
+  for(const order of orders){
+   if(!used.has(order.id))continue;
+   for(const item of order.lines){
+    const chosen=lines.filter(x=>x.orderId===order.id&&x.itemId===item.id);
+    if(!item?.id||!rational(item.qty)?.n||chosen.some(x=>x.issue))continue;
+    const expected=rational(item.qty);
+    let n=0n,d=1n,pair=false,valid=true;
+    for(const x of chosen){
+     const line=meta.lines[x.index],q=rational(line.quantity);
+     const mapping=links?.get(refKey(invoice.supplier_vkn,line))?.mapping;
+     const factor=invoiceFactor(item,line.unit,mapping);
+     if(!q?.n||!factor){valid=false;break}
+     pair=pair||unit(line.unit)==='cift';
+     const den=q.d*factor.d,piece=q.n*factor.n;
+     n=n*den+piece*d;d*=den;
+     // All supported scales are decimal numbers times the order pack size.
+     let a=n,b=d;while(b){const t=a%b;a=b;b=t}n/=a;d/=a;
+    }
+    if(!valid)continue;
+    const diff=n*expected.d-expected.n*d;
+    if(!diff)continue;
+    // With unresolved items only report a missing line as unverified.
+    const orderUnit=unit(item.unit),asPairs=pair&&orderUnit==='adet';
+    const amount=Number(n)/Number(d);
+    const entry={order:order.number,orderId:order.id,itemId:item.id,name:item.name,ordered:Number(item.qty),billed:amount,
+     unit:asPairs?'çift':item.unit,missing:!chosen.length,delta:Number(diff)/Number(d*expected.d)};
+    result.push(entry);
+   }
+  }
+  return result;
+ }
+ function quantityText(row){
+  const fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:8});
+  return row.name+' · Sipariş '+fmt(row.ordered)+' '+row.unit+(row.missing?' · Bu faturada eşleşen satır yok':
+   ' · Bu faturada '+fmt(row.billed)+' '+row.unit+' · '+fmt(Math.abs(row.delta))+' '+row.unit+(row.delta>0?' fazla':' eksik'));
+ }
  function evaluate(invoice,orders,links){
   if(!orders.length)return null;
   const meta=invoice.metadata||{},vkn=String(invoice.supplier_vkn||'').trim();
@@ -116,12 +156,12 @@ const fdEdmOrderCheck=(()=>{
    const order=pool[0],item=matchLine(line,order,linked);
    if(!item)return {...info,issue:'Birden fazla sipariş satırı eşleşti'};
    used.add(order.id);
-   return {...info,order:order.number,currency:order.currency,...compare(line,item,meta,order,linked,mapping)};
+   return {...info,orderId:order.id,itemId:item.id,order:order.number,currency:order.currency,...compare(line,item,meta,order,linked,mapping)};
   });
   const higher=lines.filter(x=>x.delta>0).length,lower=lines.filter(x=>x.delta<0).length,pending=lines.filter(x=>x.issue).length;
-  return {higher,lower,pending,lines,preferred:used.size===1?[...used][0]:''};
+  return {higher,lower,pending,lines,quantities:quantities(invoice,exact,links,lines,used),preferred:used.size===1?[...used][0]:''};
  }
- return Object.freeze({rational,compare,invoiceFactor,pairsPerBox,matchLine,candidates,evaluate,unit,reference,refKey,indexReferences,resolve});
+ return Object.freeze({quantityText,rational,compare,invoiceFactor,pairsPerBox,matchLine,candidates,evaluate,unit,reference,refKey,indexReferences,resolve});
 })();
 root.FDEdmTracker=Object.freeze({settingsView,workspaceView,orderCheck:fdEdmOrderCheck,create(options){const fdAyarDogrula=options.assert,fdAyarGecerli=options.current;async function fdAyarBekle(p){fdAyarDogrula();const v=await p;fdAyarDogrula();return v;}
 // EDM first phase lives inside the existing Settings module and shares its lifecycle.
@@ -309,7 +349,178 @@ async function fdEdmReadRuntime(){
  if(fdEdmEl('runtimeStatus')?.closest('[data-edm-page]')?.hidden===false)await fdEdmReadBasket();
 }
 
-async function fdEdmReadBasket(){const host=fdEdmEl('basketList');if(!host)return;const panel=fdEdmPanel,company=activeUser.sirketId,current=()=>fdAyarGecerli()&&fdEdmPanel===panel&&panel?.isConnected&&activeUser.sirketId===company;const {data,error}=await fdAyarBekle(supabaseClient.from('fd_edm_deliveries').select('invoice_uuid,recipient,part,state').eq('company_id',activeUser.sirketId).in('state',['pending','uncertain']));if(error)throw error;if(!current())return;const ids=[...new Set((data||[]).map(x=>x.invoice_uuid))],invoices=[];for(let offset=0;offset<ids.length;offset+=100){const r=await fdAyarBekle(supabaseClient.from('fd_edm_invoices').select('uuid,number,invoice_date,supplier_vkn,metadata,report_paths').eq('company_id',company).in('uuid',ids.slice(offset,offset+100)));if(!current())return;if(r.error)throw r.error;invoices.push(...(r.data||[]))}host.replaceChildren();const groups=new Map();for(const job of data||[]){const key=job.invoice_uuid+':'+job.recipient;if(!groups.has(key))groups.set(key,{...job,parts:0});groups.get(key).parts++}const cfg=fdEdmConfig();for(const item of groups.values()){const invoice=invoices.find(i=>i.uuid===item.invoice_uuid),recipient=cfg.recipients.find(r=>r.phone===item.recipient),card=document.createElement('article'),p=document.createElement('p');card.className='fd-edm-basket-card';p.textContent=(invoice?fdEdmDate(invoice.invoice_date)+' · '+invoice.number:item.invoice_uuid)+' · '+(recipient?.name||item.recipient)+' · '+item.parts+' görsel · '+(item.state==='uncertain'?'Gönderim sonucu doğrulanacak':'Gönderim bekliyor');card.append(p);if(invoice){fdOrderWatch?.attach(p,invoice);const details=document.createElement('details'),summary=document.createElement('summary'),images=document.createElement('div');summary.textContent='Gönderilecek raporu görüntüle';images.className='fd-edm-basket-images';details.append(summary,images);let loaded=false;fdEdmBind(details,'toggle',async()=>{if(!details.open||loaded)return;loaded=true;images.textContent='Rapor görselleri yükleniyor…';try{const nodes=[];for(const object of invoice.report_paths||[]){if(!object.startsWith(activeUser.sirketId+'/'))throw Error('Şirket raporu eşleşmiyor.');const {data,error}=await fdAyarBekle(supabaseClient.storage.from('fd-edm-private').createSignedUrl(object,300));if(error)throw error;if(!details.isConnected)return;const a=document.createElement('a'),img=document.createElement('img');a.href=data.signedUrl;a.target='_blank';a.rel='noopener noreferrer';img.src=data.signedUrl;img.alt=invoice.number+' gönderilecek rapor';img.loading='lazy';a.append(img);nodes.push(a)}if(!details.isConnected)return;images.replaceChildren(...nodes);if(!nodes.length)images.textContent='Rapor görseli henüz yüklenmedi. Durumu yenileyin.';}catch(e){loaded=false;if(details.isConnected)images.textContent='Rapor açılamadı: '+e.message}});card.append(details)}host.append(card)}if(!groups.size)host.textContent='Sepet boş. Yeni fatura raporları hazırlandıkça burada görünecek.';}
+let basketMode="pending",basketEpoch=0,basketBusy=false,basketSelection=new Set(),basketView=null;
+function basketCanEdit(){
+ return options.canWrite()&&anaMenuModulYazmaYetkisiVar('alisfiyat')&&['Admin','Yonetici'].includes(activeUser?.rol);
+}
+function basketNode(tag,cls,label){
+ const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e;
+}
+function basketGroup(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const k=JSON.stringify([r.invoice_uuid,r.recipient]);
+  if(!groups.has(k))groups.set(k,{invoice_uuid:r.invoice_uuid,recipient:r.recipient,parts:0,ids:[],ready:true});
+  const g=groups.get(k);
+  g.parts++;g.ids.push(r.id);
+  if(r.state==='cancelled'){
+   if(g.cancelId&&g.cancelId!==r.basket_cancel_id)g.ready=false;
+   g.cancelId=r.basket_cancel_id;
+  }
+  if((r.state!=='pending'&&!(r.state==='cancelled'&&r.basket_cancel_id))||r.message_id!==null||r.error!==null||!/^[0-9a-f]{64}$/.test(r.id))g.ready=false;
+ }
+ for(const g of groups.values()){
+  g.key=JSON.stringify([g.invoice_uuid,g.recipient,g.ids.sort(),g.cancelId]);
+  if(new Set(g.ids).size!==g.parts)g.ready=false;
+ }
+ return [...groups.values()];
+}
+async function fdEdmReadBasket(){
+ const host=fdEdmEl('basketList');if(!host||basketBusy)return;
+ const panel=fdEdmPanel,company=activeUser.sirketId,epoch=++basketEpoch;
+ const current=()=>fdAyarGecerli()&&fdEdmPanel===panel&&panel?.isConnected&&activeUser.sirketId===company&&host.isConnected;
+ const jobs=[];
+ for(let offset=0;;offset+=500){
+  const {data,error}=await fdAyarBekle(supabaseClient.from('fd_edm_deliveries')
+   .select('id,invoice_uuid,recipient,part,state,message_id,error,basket_cancel_id').eq('company_id',company)
+   .in('state',['pending','uncertain','cancelled']).order('invoice_uuid').order('recipient').order('part').range(offset,offset+499));
+  if(!current()||epoch!==basketEpoch)return;
+  if(error)throw error;
+  jobs.push(...(data||[]).filter(r=>r.state!=='cancelled'||r.basket_cancel_id));if((data||[]).length<500)break;
+ }
+ const ids=[...new Set(jobs.map(x=>x.invoice_uuid))],invoices=[];
+ for(let offset=0;offset<ids.length;offset+=100){
+  const r=await fdAyarBekle(supabaseClient.from('fd_edm_invoices').select('uuid,number,invoice_date,supplier_vkn,metadata,report_paths')
+   .eq('company_id',company).in('uuid',ids.slice(offset,offset+100)));
+  if(!current()||epoch!==basketEpoch)return;
+  if(r.error)throw r.error;
+  invoices.push(...(r.data||[]));
+ }
+ const waiting=basketGroup(jobs.filter(r=>r.state!=='cancelled')),withdrawn=basketGroup(jobs.filter(r=>r.state==='cancelled'));
+ render();
+ function render(){
+ const restoring=basketMode==='cancelled',groups=restoring?withdrawn:waiting,cfg=fdEdmConfig(),edit=basketCanEdit();
+ for(const g of groups){
+  const inv=g.invoice=invoices.find(i=>i.uuid===g.invoice_uuid);
+  g.recipientName=cfg.recipients.find(r=>r.phone===g.recipient)?.name||g.recipient;
+  g.number=inv?.number||g.invoice_uuid;
+  g.label=g.number+' · '+g.recipientName;
+  g.supplier=inv?.metadata?.supplier||cfg.suppliers.find(f=>f.vkn===inv?.supplier_vkn)?.name||'';
+ }
+ const eligible=groups.filter(g=>g.ready&&edit);
+ basketSelection=new Set(eligible.filter(g=>basketSelection.has(g.key)).map(g=>g.key));
+ const signature=JSON.stringify([basketMode,waiting.length,withdrawn.length,edit,groups.map(g=>[g.key,g.ready,g.label,g.supplier,g.invoice?.report_paths])]);
+ if(basketView?.host===host&&basketView.signature===signature)return;
+ const view=basketView={host,signature};
+ const fragment=document.createDocumentFragment(),bar=basketNode('div','fd-basket-tools'),
+  pick=basketNode('label','fd-basket-pick'),all=basketNode('input'),count=basketNode('span','fd-basket-count'),
+  cancel=basketNode('button','fd-basket-cancel','Gönderimi iptal et');
+ all.type='checkbox';cancel.type='button';count.setAttribute('aria-live','polite');
+ pick.append(all,document.createTextNode('Tümünü seç'));bar.append(pick,count,cancel);
+ const nav=basketNode('div','fd-basket-mode');
+ nav.setAttribute('role','group');nav.setAttribute('aria-label','Gönderim durumu');
+ for(const [mode,text] of [['pending','Bekleyenler ('+waiting.length+')'],['cancelled','İptal edilenler ('+withdrawn.length+')']]){
+  const tab=basketNode('button','',text);tab.type='button';tab.dataset.basketMode=mode;
+  tab.setAttribute('aria-pressed',String(mode===basketMode));
+  tab.onclick=()=>{
+   if(!current()||basketBusy||basketView!==view||mode===basketMode)return;
+   basketMode=mode;basketSelection.clear();basketView=null;render();
+   host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  };
+  nav.append(tab);
+ }
+ fragment.append(nav);
+ if(restoring)cancel.className='fd-basket-restore';
+ if(eligible.length)fragment.append(bar);
+ const controls=new Map();
+ function paint(){
+  all.checked=eligible.length>0&&basketSelection.size===eligible.length;
+  all.indeterminate=basketSelection.size>0&&!all.checked;all.disabled=basketBusy;
+  count.textContent=basketSelection.size?basketSelection.size+' gönderim seçildi':eligible.length+' gönderim bekliyor';
+  cancel.disabled=basketBusy||!basketSelection.size;
+  for(const tab of nav.children)tab.disabled=basketBusy;
+  cancel.textContent=restoring?(basketBusy?'Ekleniyor…':'Tekrar sepete ekle'):basketBusy?'İptal ediliyor…':basketSelection.size>1?'Gönderimleri iptal et':'Gönderimi iptal et';
+  for(const [key,box] of controls){
+   box.checked=basketSelection.has(key);box.disabled=basketBusy;
+   box.closest('article').classList.toggle('fd-basket-selected',box.checked);
+  }
+ }
+ all.addEventListener('change',()=>{
+  if(basketBusy||basketView!==view)return;
+  basketSelection=new Set(all.checked?eligible.map(g=>g.key):[]);paint();
+ });
+ cancel.addEventListener('click',async()=>{
+  if(basketBusy||!current()||basketView!==view||!basketSelection.size)return;
+  const selected=eligible.filter(g=>basketSelection.has(g.key)),keys=selected.flatMap(g=>g.ids);
+  if(!keys.length||keys.length>1000){fdEdmMessage('Lütfen daha az gönderim seçin.',true);return}
+  const summary=selected.slice(0,8).map(g=>g.label).join('\n')+(selected.length>8?'\n… ve '+(selected.length-8)+' gönderim daha':'');
+  if(restoring){
+   if(!confirm(summary+'\n\nSeçilen '+selected.length+' gönderim tekrar sepete eklensin mi?\nBir sonraki planlı gönderim saatini bekleyecek.'))return;
+  }else if(!confirm(summary+'\n\nSeçilen '+selected.length+' WhatsApp gönderimi iptal edilsin mi?\nFatura kayıtları, belgeler ve fiyat geçmişi korunacak.'))return;
+  if(!current()||basketView!==view||!basketCanEdit())return;
+  basketBusy=true;++basketEpoch;paint();
+  let done=false,warning='';
+  try{
+   fdAyarDogrula(true);
+   const params={p_company_id:company,p_ids:keys};
+   if(restoring)params.p_cancellations=selected.flatMap(g=>g.ids.map(()=>g.cancelId));
+   const r=await fdAyarBekle(supabaseClient.rpc(restoring?'fd_restore_edm_basket':'fd_cancel_edm_basket',params));
+   if(r.error||r.data!==keys.length){
+    if(r.error?.code==='42501')warning='Bu işlem için yetkiniz yok.';
+    else if(r.error?.message==='FD_BASKET_CHANGED')warning='Sepet değişti. İşlem yapılmadı. Güncel listeyi kontrol edin.';
+    else warning=(restoring?'Sepete ekleme':'İptal')+' doğrulanamadı. Yeniden denemeden önce sepeti kontrol edin.';
+   }else done=true;
+  }catch{warning=(restoring?'Sepete ekleme':'İptal')+' doğrulanamadı. Yeniden denemeden önce sepeti kontrol edin.'}
+  finally{if(basketView===view)basketBusy=false}
+  if(!current()||basketView!==view)return;
+  if(done){basketSelection.clear();if(restoring)basketMode='pending'}
+  basketView=null;host.textContent='Sepet yenileniyor…';
+  try{await fdEdmReadBasket()}catch{if(current())host.textContent='Sepet yenilenemedi. Durumu yenile düğmesine basın.'}
+  if(current())fdEdmMessage(done?selected.length+(restoring?' gönderim sepete geri eklendi. Planlı saatte gönderilecek.':' gönderim iptal edildi. Fatura kayıtları korundu.'):warning,!done);
+ });
+ for(const item of groups){
+  const {invoice}=item,card=basketNode('article','fd-edm-basket-card'),head=basketNode('div','fd-basket-head'),
+   p=basketNode('p','fd-basket-title'),label=basketNode('label','fd-basket-pick');
+  if(edit&&item.ready){
+   const box=basketNode('input');box.type='checkbox';box.setAttribute('aria-label',item.label+' gönderimini seç');
+   controls.set(item.key,box);label.append(box);
+   box.addEventListener('change',()=>{
+    if(basketBusy||basketView!==view)return;
+    if(box.checked)basketSelection.add(item.key);else basketSelection.delete(item.key);
+    paint();
+   });
+  }
+  label.append(basketNode('span','',item.label));p.append(label);
+  const meta=[item.supplier,invoice&&fdEdmDate(invoice.invoice_date),item.parts+' görsel'].filter(Boolean).join(' · ');
+  const badge=basketNode('span',restoring?'fd-basket-held':item.ready?'fd-basket-ready':'fd-basket-held',restoring?'İptal edildi':item.ready?'Gönderim bekliyor':'Gönderim sonucu doğrulanacak');
+  head.append(p,badge);card.append(head,basketNode('p','fd-basket-meta',meta));
+  if(invoice){
+   fdOrderWatch?.attach(p,invoice);
+   const details=document.createElement('details'),summary=document.createElement('summary'),images=document.createElement('div');
+   summary.textContent=restoring?'Raporu görüntüle':'Gönderilecek raporu görüntüle';images.className='fd-edm-basket-images';
+   details.append(summary,images);let loaded=false;
+   fdEdmBind(details,'toggle',async()=>{
+    if(!details.open||loaded)return;loaded=true;images.textContent='Rapor görselleri yükleniyor…';
+    try{
+     const nodes=[];
+     for(const object of invoice.report_paths||[]){
+      if(!object.startsWith(activeUser.sirketId+'/'))throw Error('Şirket raporu eşleşmiyor.');
+      const {data,error}=await fdAyarBekle(supabaseClient.storage.from('fd-edm-private').createSignedUrl(object,300));
+      if(error)throw error;if(!details.isConnected)return;
+      const a=document.createElement('a'),img=document.createElement('img');a.href=data.signedUrl;a.target='_blank';a.rel='noopener noreferrer';
+      img.src=data.signedUrl;img.alt=invoice.number+' gönderilecek rapor';img.loading='lazy';a.append(img);nodes.push(a);
+     }
+     images.replaceChildren(...nodes);if(!nodes.length)images.textContent='Rapor görseli henüz yüklenmedi. Durumu yenileyin.';
+    }catch(e){loaded=false;if(details.isConnected)images.textContent='Rapor açılamadı: '+e.message}
+   });
+   card.append(details);
+  }
+  fragment.append(card);
+ }
+ if(!groups.length)fragment.append(document.createTextNode(restoring?'Geri alınabilecek iptal edilmiş gönderim yok.':'Sepet boş. Yeni fatura raporları hazırlandıkça burada görünecek.'));
+ host.replaceChildren(fragment);paint();
+ }
+}
 
 
 // Watch only the visible Alış Fiyat Takibi workspace. Keep comparisons in this
@@ -330,8 +541,9 @@ function fdOrderMonitor(){
  const refs=new WeakMap();
  let orders=[],links=new Map(),recent=new Map(),lookup=new WeakMap(),busy=null,again=false,ready=false,failed=false,stopped=false;
  let orderStamp='',arrivalStamp='',lastReceived=0,windowDays=0;
+ const qty=r=>r?.quantities?.length||0;
  const diff=result=>Boolean(result&&(result.higher||result.lower));
- const label=r=>[r.higher&&r.higher+' yüksek',r.lower&&r.lower+' düşük',r.pending&&r.pending+' kontrol bekliyor'].filter(Boolean).join(' · ');
+ const label=r=>[r.higher&&r.higher+' yüksek',r.lower&&r.lower+' düşük',r.pending&&r.pending+' kontrol bekliyor',qty(r)&&'Miktar farkı · '+qty(r)+' ürün'].filter(Boolean).join(' · ');
  const money=n=>Math.abs(n)<0.000001?(n<0?'−':'+')+'<0,000001':(n>0?'+':'')+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:6});
  const currency=v=>v==='TRY'?'TL':v;
  function change(r){
@@ -340,7 +552,7 @@ function fdOrderMonitor(){
   return ' · '+money(lines[0].delta)+' '+currency(lines[0].currency)+'/birim';
  }
  function detail(r){
-  return r.lines.filter(x=>!x.match).map(x=>[x.name,x.order,x.issue||('Birim farkı '+money(x.delta)+' '+currency(x.currency))].filter(Boolean).join(' · ')).join('\n');
+  return (r.quantities||[]).map(fdEdmOrderCheck.quantityText).concat(r.lines.filter(x=>!x.match).map(x=>[x.name,x.order,x.issue||('Birim farkı '+money(x.delta)+' '+currency(x.currency))].filter(Boolean).join(' · '))).join('\n');
  }
  function result(invoice){
   if(!ready||failed||!invoice)return null;
@@ -360,10 +572,11 @@ function fdOrderMonitor(){
    const row=r.lines.find(x=>x.index===i);
    if(row){
     if(row.issue)text='Kontrol gerekli';
+    else if(row.match&&r.quantities?.some(x=>x.itemId===row.itemId&&x.orderId===row.orderId)){text='Miktar farkı';tone='high'}
     else if(!row.match){tone=row.delta>0?'high':'low';text='Sipariş farkı '+money(row.delta)+' '+currency(row.currency)}
    }else if(diff(r)){
     tone=r.higher?'high':'low';text='Fiyat farkı · '+label(r)+change(r);
-   }else if(r.pending)text='Kontrol gerekli · '+r.pending+' satır';
+   }else if(qty(r)){text=label(r);tone='high'}else if(r.pending)text='Kontrol gerekli · '+r.pending+' satır';
   }
   slot.hidden=!text;slot.dataset.level=tone||'review';slot.textContent=text;slot.title=r&&text?detail(r):'';
  }
@@ -376,16 +589,16 @@ function fdOrderMonitor(){
   const warnings=[];
   for(const invoice of recent.values()){
    const r=result(invoice);
-   if(diff(r)||r?.pending)warnings.push({invoice,r});
+   if(diff(r)||qty(r)||r?.pending)warnings.push({invoice,r});
   }
   warnings.sort((a,b)=>Number(diff(b.r))-Number(diff(a.r))||b.invoice.received_at.localeCompare(a.invoice.received_at));
-  const count=warnings.filter(w=>diff(w.r)).length,pending=warnings.length-count;
+  const count=warnings.filter(w=>diff(w.r)).length,amounts=warnings.filter(w=>qty(w.r)).length,pending=warnings.filter(w=>w.r.pending&&!qty(w.r)&&!diff(w.r)).length;
   const title=failed?'Sipariş kontrolü yapılamadı. Tekrar denenecek.':
-   [count&&count+' faturada fiyat farkı',pending&&pending+' fatura kontrol bekliyor'].filter(Boolean).join(' · ');
+   [count&&count+' faturada fiyat farkı',amounts&&amounts+' faturada miktar farkı',pending&&pending+' fatura kontrol bekliyor'].filter(Boolean).join(' · ');
   const stamp=JSON.stringify([title,windowDays,warnings.map(({invoice:i,r})=>[i.uuid,i.number,i.metadata?.supplier,label(r),detail(r)])]);
   if(bannerStamp===stamp)return;
   bannerStamp=stamp;
-  banner.hidden=!title;banner.dataset.level=count?'high':'review';
+  banner.hidden=!title;banner.dataset.level=count||amounts?'high':'review';
   summary.textContent=failed?title:title+' · Son '+windowDays+' günde gelenler';
   list.replaceChildren();
   for(const {invoice,r}of warnings){
@@ -395,7 +608,8 @@ function fdOrderMonitor(){
    const date=document.createElement('small');date.textContent=fdEdmDate(invoice.invoice_date);name.prepend(date);
    info.dataset.level=r.higher?'high':r.lower?'low':'review';
    const reason=r.lines.find(x=>x.issue)?.issue;
-   info.textContent=diff(r)?label(r)+change(r):(reason||'Kontrol gerekli');
+   info.textContent=diff(r)||qty(r)?label(r)+change(r)+(qty(r)&&!diff(r)&&!r.pending?' · Birim fiyatlar uygun':''):(reason||'Kontrol gerekli');
+   for(const q of r.quantities||[]){const amount=document.createElement('small');amount.textContent=fdEdmOrderCheck.quantityText(q);name.append(amount)}
    b.append(name,info);
    b.onclick=async()=>{
     if(!valid()||b.disabled)return;
@@ -645,7 +859,7 @@ function fdEdmCompareMount(){
  fdEdmCompareFirms();
 }
 
-function fdEdmUnmount(){options.navigation?.replaceChildren();fdEdmCompareReset();fdEdmCloseInvoice();fdEdmArchiveRequest++;fdEdmArchiveCriteria=null;fdEdmArchiveRows=[];clearInterval(fdEdmRuntimeTimer);fdEdmRuntimeTimer=null;fdEdmEvents?.abort();fdEdmEvents=null;fdEdmPdf?.destroy();fdEdmPdf=null;fdEdmInvoices=[];fdEdmHistoryRequest++;fdEdmHistoryRows=[];fdEdmBusy=false;if(fdEdmPanel){fdEdmPanel.querySelectorAll('input').forEach(e=>e.value='');fdEdmPanel.remove()}fdEdmPanel=null}
+function fdEdmUnmount(){basketEpoch++;basketSelection.clear();basketBusy=false;basketView=null;options.navigation?.replaceChildren();fdEdmCompareReset();fdEdmCloseInvoice();fdEdmArchiveRequest++;fdEdmArchiveCriteria=null;fdEdmArchiveRows=[];clearInterval(fdEdmRuntimeTimer);fdEdmRuntimeTimer=null;fdEdmEvents?.abort();fdEdmEvents=null;fdEdmPdf?.destroy();fdEdmPdf=null;fdEdmInvoices=[];fdEdmHistoryRequest++;fdEdmHistoryRows=[];fdEdmBusy=false;if(fdEdmPanel){fdEdmPanel.querySelectorAll('input').forEach(e=>e.value='');fdEdmPanel.remove()}fdEdmPanel=null}
 function fdEdmMotorinMount(){
  const editor=fdEdmEl('firmEditor'),label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');label.className='fd-edm-check';input.type='checkbox';input.dataset.edm='motorinComparisonEnabled';input.dataset.edmWrite='';text.textContent='Motorin — Shell pompa fiyatıyla karşılaştır';label.append(input,text);const hint=document.createElement('small');hint.className='fd-edm-muted';hint.textContent='Yalnız motorin satırları: %20 KDV dahil alış, fatura tarihindeki Karamanlı pompa fiyatı, TL/L indirim ve iskonto yüzdesi. Diğer ürünler normal raporda kalır.';editor?.querySelector('.fd-edm-firm-preferences')?.before(label,hint);
 
