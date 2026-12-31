@@ -524,10 +524,82 @@ async function saveVendor(f){
  }
  close(true);tab='vendor';draw();message('Firma kartı kaydedildi.');
 }
+
+// Show recent supplier invoices in purchasing too, even when the user never opens the invoice list.
+let invoiceRequest=0,invoiceTimer=0,invoiceLoadedAt=0;
+async function checkIncoming(force=false){
+ const panel=part('checks');if(!panel)return;
+ if(!priceAccess()||!loaded||!SUPABASE_MODE){invoiceRequest++;panel.hidden=true;delete panel.dataset.snapshot;panel.replaceChildren();return}
+ if(loading||document.hidden||!root.getClientRects().length||(!force&&Date.now()-invoiceLoadedAt<25000))return;
+ const run=++invoiceRequest;
+ const current=()=>run===invoiceRequest&&valid()&&priceAccess()&&panel.isConnected;
+ const days=Math.min(365,Math.max(1,Number(uygulamaAyarlari.edmAlisTakibi?.lookbackDays)||30));
+ try{
+  const allOrders=orders().filter(o=>o.vendor&&o.status!=='İptal edildi');
+  const firms=[...new Set(allOrders.map(o=>String(o.vendor.vkn||'').trim()).filter(x=>/^\d{10,11}$/.test(x)))];
+  const links=indexReferences(records.values()),rows=[];
+  const since=new Date(Date.now()-days*86400000).toISOString();
+  const check=window.FDEdmTracker.orderCheck;
+  for(let offset=0;offset<firms.length;offset+=50){
+   for(let start=0;;start+=50){
+    let query=supabaseClient.from('fd_edm_invoices')
+      .select('uuid,number,invoice_date,supplier_vkn,received_at,supplier:metadata->>supplier,currency,lines:metadata->lines,type:metadata->>type,review:metadata->review')
+      .eq('company_id',company).in('supplier_vkn',firms.slice(offset,offset+50)).gte('received_at',since)
+      .order('received_at',{ascending:false}).order('uuid').range(start,start+49);
+    if(typeof query.abortSignal==='function'&&typeof AbortSignal.timeout==='function')query=query.abortSignal(AbortSignal.timeout(15000));
+    const {data,error}=await query;
+    if(!current())return;
+    if(error||!Array.isArray(data))throw Error('Okunamadı');
+    for(const item of data){
+     const invoice={...item,metadata:{supplier:item.supplier,currency:item.currency,lines:item.lines,type:item.type,review:item.review}};
+     const result=check.evaluate(invoice,check.candidates(allOrders,invoice),links);
+     if(result)rows.push({invoice,result});
+    }
+    if(data.length<50)break;
+   }
+  }
+  if(!current())return;
+  const fragment=document.createDocumentFragment(),seen=new Set();
+  for(const {invoice,result:r} of rows.sort((a,b)=>b.invoice.received_at.localeCompare(a.invoice.received_at))){
+   if(seen.has(invoice.uuid))continue;
+   seen.add(invoice.uuid);
+   const qty=r.quantities||[],priceAlert=r.higher||r.lower,warning=priceAlert||r.pending||qty.length;
+   if(!warning&&tab!=='order')continue;
+   const labels=[priceAlert?'Fiyat farkı':r.pending?'Kontrol gerekli':'Birim fiyatlar uygun',
+    qty.length?'Miktar farkı':!r.pending?'Miktar uygun':''].filter(Boolean);
+   const line=document.createElement('button');line.type='button';line.className='sa-invoice-check';
+   line.dataset.state=warning?'warn':'ok';
+   const heading=document.createElement('strong');heading.textContent=invoice.number+' · '+(invoice.metadata.supplier||invoice.supplier_vkn)+' · '+labels.join(' · ');
+   line.append(heading);
+   const details=qty.map(check.quantityText);
+   for(const x of r.lines){
+    if(x.delta)details.push(x.name+' · Birim fiyat farkı '+(x.delta>0?'+':'')+num(x.delta,2)+' '+x.currency);
+    else if(x.issue)details.push([x.name,x.issue].filter(Boolean).join(' · '));
+   }
+   for(const msg of details){const detail=document.createElement('span');detail.textContent=msg;line.append(detail)}
+   const link=document.createElement('b');link.textContent='Karşılaştırmayı aç ›';line.append(link);
+   line.onclick=()=>{if(line.isConnected&&!comparison.open&&valid()&&priceAccess())compareInvoice({invoice,current:()=>valid()&&priceAccess()})};
+   fragment.append(line);
+  }
+  const hash=JSON.stringify([tab,days,fragment.textContent]);
+  if(panel.dataset.snapshot!==hash){
+   panel.dataset.snapshot=hash;panel.replaceChildren();panel.hidden=!fragment.childElementCount;
+   if(!panel.hidden){
+    const header=document.createElement('summary');header.textContent='Sipariş ve fatura kontrolü · '+fragment.childElementCount+' fatura · Son '+days+' gün';
+    panel.open=true;panel.append(header,fragment);
+   }
+  }
+  invoiceLoadedAt=Date.now();
+ }catch{
+  if(current()){panel.hidden=false;panel.open=true;delete panel.dataset.snapshot;panel.textContent='Sipariş ve fatura kontrolü tamamlanamadı. Yenile ile tekrar deneyin.'}
+ }
+}
+
 function draw(){
  closeStudyMenu();
  const editable=loaded&&!loading&&write();
  part('actions').innerHTML=(loaded&&!loading?btn('files','Belgeler'):'')+btn('reload',loading?'Yükleniyor…':'Yenile')+(editable||tab==='vendor'&&loaded&&!loading&&priceWrite()?btn('new','+ '+createLabels[tab],tab,'sa-primary'):'');
+ void checkIncoming(true);
  const data=tab==='order'?orders():tab==='vendor'?directory():list(tab);
  window.fdPurchaseNavigation(part('tabs'),tab,loaded?Object.fromEntries(Object.keys(tabs).map(k=>[k,k===tab?data.length:k==='order'?orders().length:k==='vendor'?directory().length:list(k).length])):{});
  if(!loaded||loading&&tab==='vendor'){part('body').innerHTML=loading?'':btn('reload','Tekrar dene');return}
@@ -636,7 +708,7 @@ function drawRows(){
 }
 
 function show(type,title,content,buttons='',item=null,wide=false){
- editor?.preferences?.dispose();editor={type,item};dirty=false;
+ editor?.disposeBills?.();editor?.preferences?.dispose();editor={type,item};dirty=false;
  modal.classList.toggle('sa-wide',wide);
  modal.classList.remove('sa-quote');
  modal.innerHTML=`<form autocomplete="off"><header><h2 id="saTitle">${esc(title)}</h2>${btn('close','×','','sa-x')}</header><div class="sa-inner">${content}</div><p hidden role="status"></p><footer>${closeBtn()}${buttons}</footer></form>`;
@@ -647,7 +719,7 @@ function show(type,title,content,buttons='',item=null,wide=false){
 const submit=t=>`<button type="submit" class="sa-primary">${esc(t)}</button>`;
 function close(force=false){
  if(!force&&(saving||editor?.uploading||((dirty||editor?.pending?.size)&&!confirm('Kaydedilmeyen değişiklikler kapatılsın mı?'))))return;
- editor?.preferences?.dispose();modal.close();modal.replaceChildren();editor=null;dirty=false;
+ editor?.disposeBills?.();editor?.preferences?.dispose();modal.close();modal.replaceChildren();editor=null;dirty=false;
 }
 
 // One company-scoped row per confirmed invoice identity. The deterministic key
@@ -1307,12 +1379,141 @@ async function place(f){
 function orderTable(o){
  return table(['Ürün','Miktar','Net birim fiyat','Tutar'],o.lines.map(l=>`<tr><td>${esc(l.name)}<small>${esc([specification(l),packLabel(l)].filter(Boolean).join(' · '))}</small></td><td>${num(l.qty)} ${esc(l.unit)}</td><td>${price(l.price,o.currency)}</td><td>${total([l],o.currency)}</td></tr>`))+`<p class="sa-total">KDV hariç toplam <strong>${total(o.lines,o.currency)}</strong></p>`;
 }
+// Each order sees only invoices with a line assigned by the common purchase matcher.
+// Start from the order date, independent of the recent-invoices dashboard window.
+async function orderBills(state){
+ const host=$('[data-order-bills]',modal),o=state.item;
+ if(!host||!priceAccess())return;
+ const current=()=>state===editor&&modal.open&&host.isConnected&&priceAccess();
+ const vkn=String(o.vendor.vkn||'').trim();
+ const body=$('[data-bill-body]',host),refresh=$('[data-bill-refresh]',host),count=$('[data-bill-count]',host);
+ if(!/^\d{10,11}$/.test(vkn)){
+  body.textContent='Fatura eşleştirmesi için siparişte firma vergi numarası gerekli.';refresh.hidden=true;return;
+ }
+ let task=null,render=null,request=0;
+ function release(){
+  ++request;
+  render?.cancel();render=null;
+  if(task){void task.destroy().catch(()=>{});task=null}
+ }
+ state.disposeBills=release;
+ async function openFile(bill){
+  if(!current()||paper.open)return;
+  release();
+  const run=request,active=()=>run===request&&current();
+  const main=$('.sa-bill-preview',body);
+  for(const button of all('[data-bill]',body))button.setAttribute('aria-pressed',String(button.dataset.bill===bill.uuid));
+  main.innerHTML='<div class="sa-bill-message" role="status">Fatura yükleniyor…</div>';
+  try{
+   const sha=bill.digest;
+   if(!/^[a-f0-9]{64}$/.test(sha)||!/^[a-zA-Z0-9_-]+$/.test(bill.uuid)||
+      bill.pdf_path!==company+'/'+bill.uuid+'/'+sha+'/invoice.pdf'){
+    main.textContent='Faturaya ait doğrulanmış bir PDF bulunamadı.';return;
+   }
+   const lib=window.pdfjsLib;
+   if(!lib)throw Error();
+   const {data,error}=await supabaseClient.storage.from('fd-edm-private').download(bill.pdf_path);
+   if(!active())return;
+   if(error||!data?.size)throw Error();
+   const bytes=new Uint8Array(await data.arrayBuffer());
+   if(!active())return;
+   if(!lib.GlobalWorkerOptions.workerSrc)lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   task=lib.getDocument({data:bytes,isEvalSupported:false});
+   const pdf=await task.promise;
+   if(!active())return;
+   main.innerHTML='<div class="sa-bill-tools"><strong></strong><div class="sa-actions"><button type="button" data-prev>Önceki</button><span aria-live="polite"></span><button type="button" data-next>Sonraki</button><button type="button" data-zoom>Büyüt</button></div></div><div class="sa-bill-sheet"></div>';
+   const sheet=$('.sa-bill-sheet',main),prev=$('[data-prev]',main),next=$('[data-next]',main),zoom=$('[data-zoom]',main);
+   $('strong',main).textContent=bill.number;
+   prev.hidden=next.hidden=pdf.numPages<2;
+   async function paint(n){
+    if(!active()||n<1||n>pdf.numPages)return;
+    prev.disabled=next.disabled=zoom.disabled=true;
+    $('span',main).textContent=n+' / '+pdf.numPages;
+    sheet.textContent='Sayfa yükleniyor…';
+    try{
+     const page=await pdf.getPage(n);
+     if(!active())return;
+     const shape=page.getViewport({scale:1});
+     const viewport=page.getViewport({scale:Math.min(1700/shape.width,2450/shape.height)});
+     const canvas=document.createElement('canvas');
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     canvas.setAttribute('role','img');canvas.setAttribute('aria-label',bill.number+' · '+n+'. sayfa');
+     render=page.render({canvasContext:canvas.getContext('2d'),viewport});
+     await render.promise;
+     if(!active())return;
+     render=null;page.cleanup();sheet.replaceChildren(canvas);sheet.scrollTop=0;
+     zoom.disabled=false;
+    }catch(_){if(active())sheet.textContent='Bu sayfa görüntülenemedi. Faturayı yeniden seçin.'}
+    if(active()){
+     prev.disabled=n===1;next.disabled=n===pdf.numPages;
+     prev.onclick=()=>paint(n-1);next.onclick=()=>paint(n+1);
+    }
+   }
+   zoom.onclick=()=>{
+    if(!active()||paper.open)return;
+    paper.innerHTML='<header><h2>Fatura görseli</h2>'+btn('back','Kapat')+'</header>';
+    zoom.hidden=true;paper.append(main);paper.showModal();
+    paper.addEventListener('close',()=>{
+     if(!active())return;
+     zoom.hidden=false;body.append(main);zoom.focus({preventScroll:true});
+    },{once:true});
+   };
+   await paint(1);
+  }catch(_){
+   if(!active())return;
+   release();main.innerHTML='<div class="sa-bill-message" role="alert">Fatura görüntülenemedi. <button type="button">Tekrar dene</button></div>';
+   $('button',main).onclick=()=>openFile(bill);
+  }
+ }
+ async function load(){
+  if(!current()||paper.open||refresh.disabled)return;
+  release();refresh.disabled=true;count.textContent='';
+  body.textContent='Siparişe ait faturalar aranıyor…';
+  try{
+   const items=new Map(),links=indexReferences(records.values()),allOrders=orders();
+   for(let start=0;;start+=50){
+    const query=supabaseClient.from('fd_edm_invoices')
+     .select('uuid,number,invoice_date,supplier_vkn,currency,pdf_path,digest:metadata->>sha256,lines:metadata->lines,type:metadata->>type,review:metadata->review')
+     .eq('company_id',company).eq('supplier_vkn',vkn).gte('invoice_date',o.date)
+     .order('invoice_date',{ascending:false}).order('uuid',{ascending:false}).range(start,start+49);
+    const {data,error}=await (typeof query.abortSignal==='function'&&typeof AbortSignal.timeout==='function'?query.abortSignal(AbortSignal.timeout(20000)):query);
+    if(!current())return;
+    if(error||!Array.isArray(data))throw Error();
+    for(const row of data){
+     if(!row.uuid||items.has(row.uuid)||row.supplier_vkn!==vkn||!Array.isArray(row.lines))continue;
+     const invoice={...row,metadata:{lines:row.lines,currency:row.currency,type:row.type,review:row.review}};
+     const result=orderEvaluation(invoice,orderCandidates(allOrders,invoice),links);
+     const matched=result?.lines.filter(x=>x.orderId===o.id).map(x=>row.lines[x.index]);
+     if(matched?.length)items.set(row.uuid,{...row,matched});
+    }
+    if(data.length<50)break;
+   }
+   count.textContent=items.size;
+   if(!items.size){body.textContent='Bu siparişle eşleşen fatura bulunamadı.';return}
+   body.innerHTML='<div class="sa-bill-list" role="group" aria-label="Faturalar"></div><div class="sa-bill-preview"></div>';
+   const list=$('.sa-bill-list',body);
+   for(const bill of items.values()){
+    const b=document.createElement('button');b.type='button';b.dataset.bill=bill.uuid;
+    b.innerHTML='<small>'+date(bill.invoice_date)+'</small><strong>'+esc(bill.number)+'</strong>'+
+     bill.matched.map(l=>'<span>'+esc(l.name)+' · '+esc(l.quantity)+' '+esc(refUnit(l))+'</span>').join('');
+    b.onclick=()=>openFile(bill);list.append(b);
+   }
+   void openFile(items.values().next().value);
+  }catch(_){if(current())body.textContent='Sipariş faturaları alınamadı. Yenile ile tekrar deneyin.'}
+  finally{if(current())refresh.disabled=false}
+ }
+ refresh.onclick=load;
+ await load();
+}
+
 function orderDetail(key){
  const o=orders().find(x=>x.id===key),owner=records.get(o.parent);
  const edit=write()&&o.status!==statuses[3];
  show('status',o.number,`<h3>${esc(o.vendor.name)}</h3>${hint([date(o.date),owner.title,o.note].filter(Boolean).join(' · '))}${orderTable(o)}
-  ${edit?'<label>Sipariş durumu<select name="status">'+statuses.map(s=>opt(s,s,o.status)).join('')+'</select></label>':badge(o.status)}`,
+  ${edit?'<label>Sipariş durumu<select name="status">'+statuses.map(s=>opt(s,s,o.status)).join('')+'</select></label>':badge(o.status)}
+  ${priceAccess()&&o.status!==statuses[3]?`<section data-order-bills><div class="sa-bill-title"><h3>Sipariş faturaları</h3><span data-bill-count class="sa-chip good"></span><button type="button" data-bill-refresh>Yenile</button></div><div data-bill-body></div></section>`:''}`,
   (o.status!==statuses[3]?btn('document','Sipariş formu'):'')+(edit?submit('Durumu kaydet'):''),o,true);
+ if(priceAccess()&&o.status!==statuses[3])void orderBills(editor);
 }
 async function changeStatus(f){
  const o=editor.item,r=records.get(o.parent),status=val(f,'status');
@@ -1776,7 +1977,7 @@ async function compareInvoice({invoice,current}){
    function update(){
     if(!allowed())return;
     let higher=0,lower=0,ok=0;
-    const quantities=new Map();
+    const quantities=new Map(),pairs=new Set();
     all('tbody tr',target).forEach((tr,i)=>{
      const l=meta.lines[i],p=o.lines.find(x=>x.id===map[i]);
      $('.sa-link-slot',tr).innerHTML=linkUI(i,p);
@@ -1792,6 +1993,7 @@ async function compareInvoice({invoice,current}){
      c[6].innerHTML=issue?badge(reason,'warn'):match?badge('Fiyat uygun'):delta>0?badge('Yüksek','bad'):badge('Düşük','dark');
      if(issue)return;
      if(match)ok++;else if(delta>0)higher++;else lower++;
+     if(unit(l.unit)==='cift'&&unit(p.unit)==='adet')pairs.add(p.id);
      quantities.set(p.id,(quantities.get(p.id)||0)+Number(l.quantity)*factor);
     });
     const missing=meta.lines.length-higher-lower-ok;
@@ -1799,7 +2001,8 @@ async function compareInvoice({invoice,current}){
      o.lines.map(p=>{
       const qty=quantities.get(p.id);
       if(qty==null)return hint(p.name+' için doğrulanmış fatura satırı yok.');
-      return Math.abs(qty-p.qty)>0.0000001?hint(p.name+' miktarı bu faturada '+num(qty)+', siparişte '+num(p.qty)+' '+p.unit+'. Kısmi teslimatı kontrol edin.'):'';
+      const u=pairs.has(p.id)?'çift':p.unit;
+      return Math.abs(qty-p.qty)>0.0000001?hint(p.name+' miktarı bu faturada '+num(qty)+', siparişte '+num(p.qty)+' '+u+'. '+num(Math.abs(qty-p.qty))+' '+u+(qty>p.qty?' fazla.':' eksik. Kısmi teslimatı kontrol edin.')):hint(p.name+' · Miktar uygun · '+num(qty)+' '+u);
      }).join('');
    }
 
@@ -1943,6 +2146,8 @@ async function submitForm(e){
 }
 function init(){
  root=document.getElementById('fdSatinAlmaApp');modal=$('.sa-modal');paper=$('.sa-paper');comparison=document.getElementById('fdSaInvoice');
+ invoiceTimer=setInterval(()=>checkIncoming(),30000);
+ on(window,'focus',()=>checkIncoming());on(window,'online',()=>checkIncoming(true));
  on(root,'keydown',studyMenuKey);on(root,'click',action);on(root,'submit',submitForm);
  on(modal,'keydown',e=>{
   if(e.key==='Enter'&&e.target.hasAttribute('data-ref-search'))e.preventDefault();
@@ -2006,7 +2211,7 @@ return {
  },
  api:{},
  dispose(){
-  closeStudyMenu();disposed=true;editor?.preferences?.dispose();events.abort();for(const dlg of [paper,modal,comparison])if(dlg?.open)dlg.close();
+  clearInterval(invoiceTimer);invoiceRequest++;closeStudyMenu();disposed=true;editor?.disposeBills?.();editor?.preferences?.dispose();events.abort();for(const dlg of [paper,modal,comparison])if(dlg?.open)dlg.close();
   visiblePhotos?.disconnect();photoQueue.clear();imageCache.clear();pendingImages.clear();
   records.clear();selected.clear();editor=preview=null;
   const t=typeof fdAcikUygulamaSekmeleri!=='undefined'&&fdAcikUygulamaSekmeleri.find(x=>x.anahtar===MOD);

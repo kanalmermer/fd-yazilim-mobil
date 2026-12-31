@@ -427,3 +427,47 @@
  #fdSatinAlmaApp .sa-doc-form {grid-template-columns:minmax(0,1fr)}
  #fdSatinAlmaApp [data-doc-list] .sa-scroll {min-width:0}
 }
+
+#fdSatinAlmaApp .sa-checks{margin:12px 0 0;color:#243f55;font-size:13px}
+#fdSatinAlmaApp .sa-checks summary{cursor:pointer;font-weight:600;padding:7px 0}
+#fdSatinAlmaApp .sa-invoice-check{border:1px solid #efd29e;border-left:4px solid #c07511;border-radius:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;width:100%;margin:5px 0;padding:11px 14px;text-align:left;background:#fff9ed;color:#643b09;font:inherit;line-height:1.45;cursor:pointer;white-space:normal}
+#fdSatinAlmaApp .sa-invoice-check[data-state=ok]{border-color:#b7dfd5;border-left-color:#108373;background:#f0fbf6;color:#08554b}
+#fdSatinAlmaApp .sa-invoice-check span,#fdSatinAlmaApp .sa-invoice-check strong{grid-column:1;overflow-wrap:anywhere}
+#fdSatinAlmaApp .sa-invoice-check b{grid-column:2;grid-row:1;font-weight:600;color:#005c83}
+#fdSatinAlmaApp .sa-invoice-check:hover{border-color:#497691}
+@media(max-width:640px){#fdSatinAlmaApp .sa-invoice-check b{grid-column:1;grid-row:auto}#fdSatinAlmaApp .sa-invoice-check{grid-template-columns:minmax(0,1fr)}}
+
+/* Order details, kept separate from the invoice comparison and order form. */
+#fdSatinAlmaApp {
+ & [data-order-bills]{margin-top:20px;border-top:1px solid var(--sa-line);padding-top:15px}
+ & .sa-bill-title{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+ & .sa-bill-title h3{margin:0}
+ & [data-bill-count]:empty{display:none}
+ & [data-bill-refresh]{margin-left:auto}
+ & [data-bill-body]{color:var(--sa-sub);font-size:13px}
+ & [data-bill-body]:has(.sa-bill-list){display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);gap:14px;align-items:start}
+ & .sa-bill-list{display:grid;gap:8px;max-height:52dvh;overflow:auto;overscroll-behavior:contain}
+ & button[data-bill]{display:grid;justify-content:stretch;gap:4px;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding:12px 14px;color:var(--sa-ink);font-weight:400}
+ & button[data-bill][aria-pressed=true]{background:#eefaf7;border-color:#46a897;box-shadow:inset 3px 0 var(--sa-accent)}
+ & button[data-bill] small{font-size:12px;color:var(--sa-sub)}
+ & button[data-bill] span{font-size:12px}
+ & .sa-bill-preview{min-width:0;background:#f0f4f8;border:1px solid var(--sa-line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+ & .sa-bill-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:#f9fbfd;color:var(--sa-ink);font-size:13px;border-bottom:1px solid var(--sa-line);overflow-wrap:anywhere}
+ & .sa-bill-tools button{min-height:32px;padding:6px 11px}
+ & .sa-bill-sheet{overflow:auto;max-height:52dvh;padding:10px;text-align:center}
+ & .sa-bill-sheet canvas{display:block;width:100%;height:auto;margin:auto;background:white;box-shadow:0 1px 6px #13335022}
+ & .sa-bill-message{padding:30px 12px;text-align:center}
+ & .sa-paper:has(.sa-bill-preview){width:1180px;height:94dvh}
+ & .sa-paper .sa-bill-preview{border:0;border-radius:0;min-height:0;flex:1}
+ & .sa-paper .sa-bill-sheet{max-height:none;overscroll-behavior:contain}
+ & .sa-paper canvas{min-width:780px}
+ @media(max-width:760px){
+  & [data-bill-body]:has(.sa-bill-list){grid-template-columns:minmax(0,1fr);gap:9px}
+  & .sa-bill-list{max-height:26dvh}
+  & button[data-bill]{padding:9px 12px}
+  & .sa-bill-sheet{padding:4px}
+  & .sa-bill-tools{padding:7px}
+  & .sa-bill-tools .sa-actions{gap:5px}
+  & .sa-bill-tools button{padding:6px 8px}
+ }
+}
