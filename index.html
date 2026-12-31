@@ -28,9 +28,9 @@
 
 
 
-<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261231-s68-45e2c38742db/";</script>
-<meta name="fd-modular-release" content="fd-modular-20261231-s68-45e2c38742db">
-<script src="./releases/fd-modular-20261231-s68-45e2c38742db/core/catalog.js"></script>
+<link rel="stylesheet" id="evrakOnizlemeStilleri" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/evrakOnizlemeStilleri.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/08.css"><link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/ui-compat/personnel-session-visibility.css"><script>window.FD_ASSET_BASE="./releases/fd-modular-20261231-s68-8aa9e504c0bb/";</script>
+<meta name="fd-modular-release" content="fd-modular-20261231-s68-8aa9e504c0bb">
+<script src="./releases/fd-modular-20261231-s68-8aa9e504c0bb/core/catalog.js"></script>
 <script src="./releases/fd-modular-20261203-s68-74199f3fa6fd/core/module-loader.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FD Yazılım"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 </head>
@@ -823,7 +823,7 @@
 <div id="fdAiPanel" data-fd-module-placeholder="asistan" style="display:none"></div>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/assistant-launcher.css">
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/core/assistant-entrypoints.js"></script>
-<script src="./releases/fd-modular-20261207-s68-2736963fcce0/shared/advance-postponement.js"></script>
+<script src="./releases/fd-modular-20261231-s68-8aa9e504c0bb/shared/advance-postponement.js"></script>
 <link rel="stylesheet" href="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-safety.css">
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-safety.js"></script>
 <script src="./releases/fd-modular-20261203-s68-58bdbe856bdf/shared/weekly-roster-fast.js"></script>
@@ -865,14 +865,14 @@
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(surumYenileniyor)return;
       surumYenileniyor=true;
-      const anahtar='fd-pwa-yenileme-v542';
+      const anahtar='fd-pwa-yenileme-v543';
       if(sessionStorage.getItem(anahtar))return;
       sessionStorage.setItem(anahtar,'1');
       window.location.reload();
     });
     window.addEventListener('load',async function(){
       try{
-        const kayit=await navigator.serviceWorker.register('./sw.js?v=542',{updateViaCache:'none'});
+        const kayit=await navigator.serviceWorker.register('./sw.js?v=543',{updateViaCache:'none'});
         await kayit.update();
       }catch(e){console.warn('Mobil kurulum hizmeti:',e)}
     });
