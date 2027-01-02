@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20270102-s68-57cd0ce4e0d1",
+  "release": "fd-modular-20270102-s68-4dd01fbcf964",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "bd89b541c0965c3e1838c8ac764a2132005a73531241b810218c8a2891ee3c3e",
+      "sha256": "1ad74b8d7bd8fa3da09910f5d3fc701e71081f0c88a0f60b5189bc3f7162b15c",
       "bytes": 93222,
-      "sourceRelease": "fd-modular-20270102-s68-57cd0ce4e0d1"
+      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -993,21 +993,21 @@
     },
     {
       "path": "modules/police/module.js",
-      "sha256": "66b79105d2dd59ea9457fcbaf77d1fdab7c78a36fa3ede7001e739e2b9fa4175",
-      "bytes": 52125,
-      "sourceRelease": "fd-modular-20261211-s68-8c1903f601a5"
+      "sha256": "352e309e2cfae264cafa8e8bc66bff8ffd5bcee9f957bad06291f6532321eb5b",
+      "bytes": 57905,
+      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
     },
     {
       "path": "modules/police/style.css",
-      "sha256": "a8bdd4da1039ad2cab4ff874be6b8b200d002fc13f26403f49cc95fc5ecd94a4",
-      "bytes": 8402,
-      "sourceRelease": "fd-modular-20261211-s68-40cf98eb58d2"
+      "sha256": "0e8a18c86c69086fbab02d4e2b6ad32d96a64af87aa5809a5bfb45bcb5cf7654",
+      "bytes": 9523,
+      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
     },
     {
       "path": "modules/police/view.html",
-      "sha256": "1aaf454182a64a8ea17f75778fe61fe123ea9cbd73badcef496b0aaa56f09f98",
-      "bytes": 6487,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "ca49db05cca3f7f5a1886cb8f7565b49da6955e171a75fdbf42352c6fc794068",
+      "bytes": 6662,
+      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
     },
     {
       "path": "modules/prim/module.js",
@@ -1635,9 +1635,9 @@
     },
     {
       "path": "shared/policy-data.js",
-      "sha256": "f89e2a9cb6ca3ae7d6c8240210db4a7bb8078d83b9d14460108d2b2cf3fae7be",
-      "bytes": 15163,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "3b878ae4a6533782f6c51c42a8a329d88a3ee6d6956bb3736803d9a43e3d3e94",
+      "bytes": 17339,
+      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
     },
     {
       "path": "shared/rental-data.js",
