@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20270102-s68-dcc8a72d88ef",
+  "release": "fd-modular-20270102-s68-57cd0ce4e0d1",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "a56ab817d5cd7a19a1ec613c82fbe2f18e19198884b65ca0d82d4b7e038705bf",
+      "sha256": "bd89b541c0965c3e1838c8ac764a2132005a73531241b810218c8a2891ee3c3e",
       "bytes": 93222,
-      "sourceRelease": "fd-modular-20270102-s68-dcc8a72d88ef"
+      "sourceRelease": "fd-modular-20270102-s68-57cd0ce4e0d1"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1149,21 +1149,21 @@
     },
     {
       "path": "modules/toplusaat/module.js",
-      "sha256": "49ef80449c2688edd7a081d66ba3647144c5ecc9b5379f995d1cf6f5e595ff9a",
-      "bytes": 28305,
-      "sourceRelease": "fd-modular-20261207-s68-5f44c324fa64"
+      "sha256": "ea74a9cdfef8ea077a68d37d8dc0d8b6edb0727c5081abe4b5db94d63baf9725",
+      "bytes": 45197,
+      "sourceRelease": "fd-modular-20270102-s68-57cd0ce4e0d1"
     },
     {
       "path": "modules/toplusaat/style.css",
-      "sha256": "3842e4dd95396d326b850d681122bbf051d6c5ba14806a85a7ac62ea90c6f3c5",
-      "bytes": 2051,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "ae298346b37a8ede7e0ab7e663638b24e723b5496fd264d3648971402d09d1eb",
+      "bytes": 7811,
+      "sourceRelease": "fd-modular-20270102-s68-57cd0ce4e0d1"
     },
     {
       "path": "modules/toplusaat/view.html",
-      "sha256": "7a6ed2f9d45df44e1fc80eab2150c00339d3cbbd0ab3aa9272681b553b649c86",
-      "bytes": 4236,
-      "sourceRelease": "fd-modular-20261203-s68-58bdbe856bdf"
+      "sha256": "247240a20764749505bbbae6cf5c41d2a5212f85ef08daeca70f4120ff56ca51",
+      "bytes": 5973,
+      "sourceRelease": "fd-modular-20270102-s68-57cd0ce4e0d1"
     },
     {
       "path": "modules/ucretguncelleme/module.js",

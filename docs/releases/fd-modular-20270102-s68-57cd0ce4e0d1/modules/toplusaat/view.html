@@ -1,0 +1,46 @@
+<div id="modalMagicpassTopluSaat" class="modal-overlay">
+    <div class="modal-card magicpass-toplu-saat-modal" style="width:min(900px,96vw);max-width:900px;max-height:94vh;">
+        <div class="modal-header"><h3>Toplu Saat İşlemleri</h3><button type="button" aria-label="Kapat" class="modal-close" onclick="fdTopluSaatKapat()">✕</button></div>
+        <form id="magicpassTopluSaatForm" class="modal-body" style="overflow:auto;" onsubmit="magicpassTopluSaatKaydet(event)">
+            <div class="fd-hours-modes" role="group" aria-label="İşlem">
+                <button id="fdHoursFill" type="button" aria-pressed="true">Doldur</button>
+                <button id="fdHoursEdit" type="button" aria-pressed="false">Değiştir</button>
+                <button id="fdHoursDelete" type="button" aria-pressed="false">Sil</button>
+            </div>
+            <p id="fdHoursHint" hidden>Yalnızca toplu doldurulan saatler listelenir. Cihaz hareketleri, izinli günler ve elle düzenlenen saatler korunur.</p>
+            <details id="fdLegacyPanel" style="border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin-bottom:16px"><summary style="font-weight:700;cursor:pointer">Geçmiş kayıtları toplu aktar</summary><p>Her satıra tarih, giriş ve çıkış saatini yazın. Çıkış girişten erkense ertesi güne kaydedilir; çıkış tarihi önizlemede gösterilir. Mevcut kayıtlar ve izinler korunur.</p><label for="fdLegacyPerson">Personel</label><select id="fdLegacyPerson" style="width:100%;margin:6px 0 12px"></select><label for="fdLegacyText">Tarih · Giriş · Çıkış</label><textarea id="fdLegacyText" rows="7" data-case-preserve="true" style="width:100%;box-sizing:border-box;font-family:monospace" placeholder="02.01.2026 07:54 20:10"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" id="fdLegacyPreview" class="btn-modern">Önizle</button><button type="button" id="fdLegacySave" class="btn-submit" style="width:auto;margin:0" disabled>Eksik saatleri toplu kaydet</button></div><div id="fdLegacyResult" aria-live="polite"></div></details><div class="magicpass-toplu-saat-bilgi"><strong>Nasıl çalışır?</strong> Giriş veya çıkış saatini boş bırakırsanız o günün vardiya saati kullanılır. Örneğin vardiya 08:00–16:00 iken yalnızca çıkışı 17:00 yazabilirsiniz.</div>
+            <div class="fd-hours-scope">
+                <div class="form-group"><label for="magicTopluSaatSube">Şube</label><select id="magicTopluSaatSube" onchange="magicpassTopluSaatPersonelleriniCiz()"></select></div>
+                <div class="form-group" id="fdHoursSource"><label for="magicTopluSaatVardiya">Saat kaynağı</label><select id="magicTopluSaatVardiya" onchange="magicpassTopluSaatVardiyaDegisti()"></select></div>
+                <div class="form-group"><label for="magicTopluSaatBaslangic">Başlangıç tarihi</label><input id="magicTopluSaatBaslangic" type="date" required></div>
+                <div class="form-group"><label for="magicTopluSaatBitis">Bitiş tarihi</label><input id="magicTopluSaatBitis" type="date" required></div>
+            </div>
+            <div class="fd-hours-pairs">
+                <div id="fdHoursFilters" hidden>
+                    <strong>Mevcut saatler <small>Boşsa tümü</small></strong>
+                    <div class="fd-hours-times">
+                        <div class="form-group"><label for="fdHoursFromIn">Giriş</label><input id="fdHoursFromIn" type="time"></div>
+                        <div class="form-group"><label for="fdHoursFromOut">Çıkış</label><input id="fdHoursFromOut" type="time"></div>
+                    </div>
+                </div>
+                <div id="fdHoursNew">
+                    <strong id="fdHoursNewTitle" hidden>Yeni saatler <small>Boşsa aynı kalır</small></strong>
+                    <div class="fd-hours-times">
+                        <div class="form-group"><label for="magicTopluSaatGiris">Giriş saati</label><input id="magicTopluSaatGiris" type="time"></div>
+                        <div class="form-group"><label for="magicTopluSaatCikis">Çıkış saati</label><input id="magicTopluSaatCikis" type="time"></div>
+                    </div>
+                </div>
+            </div>
+            <section class="magicpass-toplu-saat-personel-kutu"><div class="magicpass-toplu-saat-personel-baslik"><div><strong>Personeller</strong><small id="magicTopluSaatSecimOzeti">0 personel seçili</small></div><div><label><input id="magicTopluSaatCihazsiz" type="checkbox" checked onchange="magicpassTopluSaatPersonelleriniCiz()"> Yalnızca cihaz no olmayanlar</label><label><input id="magicTopluSaatTumPersoneller" type="checkbox" onchange="magicpassTopluSaatTumunuSec(this.checked)"> Tümünü seç</label></div></div><div id="magicTopluSaatPersoneller" class="magicpass-toplu-saat-personeller"></div></section>
+            <div class="magicpass-toplu-saat-secenekler"><label title="İzin kaydı bulunan günler toplu işlemde değiştirilmez."><input id="magicTopluSaatIzinAtla" type="checkbox" checked disabled> İzinli günleri koru</label><label><input id="magicTopluSaatTatilAtla" type="checkbox" checked> Pazar, resmî tatil ve çalışma olmayan vardiyaları atla</label><label><input id="magicTopluSaatSadeceBos" type="checkbox" checked> Yalnızca kaydı olmayan günleri doldur</label></div>
+            <div id="fdHoursResult" hidden></div>
+            <div class="fd-hours-actions">
+                <button type="button" class="btn-modern" onclick="fdTopluSaatKapat()">İptal</button>
+                <span id="fdHoursStatus" role="status"></span>
+                <button id="fdHoursPreview" type="button" hidden>Önizle</button>
+                <button id="fdHoursApply" type="button" hidden disabled>Seçilenleri değiştir</button>
+                <button id="fdHoursSubmit" type="submit" class="btn-submit">Saatleri Toplu Doldur</button>
+            </div>
+        </form>
+    </div>
+</div>

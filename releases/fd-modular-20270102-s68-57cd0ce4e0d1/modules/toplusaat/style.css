@@ -1,0 +1,89 @@
+
+    .magicpass-toplu-saat-modal .modal-header { background:#f4f8fb;border-bottom:1px solid #dbe5ef; }
+    #modalMagicpassTopluSaat .modal-header :is(h3,.modal-close) {color:#15334a!important}
+    body:has(#modalMagicpassTopluSaat[style*="flex"]) #fdAiButon {display:none!important}
+    #magicpassTopluSaatForm :is(.magicpass-toplu-saat-personel-baslik,.magicpass-toplu-saat-secenekler) input[type=checkbox] {width:16px!important;height:16px!important;margin:0!important;flex:none}
+    .magicpass-toplu-saat-bilgi { margin-bottom:14px;padding:12px 14px;border:1px solid #ddd6fe;border-radius:11px;background:#f5f3ff;color:#5b21b6;line-height:1.5;font-size:.78rem; }
+    .magicpass-toplu-saat-personel-kutu { margin-top:4px;border:1px solid #dbe5ef;border-radius:12px;overflow:hidden;background:#f8fafc; }
+    .magicpass-toplu-saat-personel-baslik { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid #dbe5ef;background:#eef2ff; }
+    .magicpass-toplu-saat-personel-baslik > div { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+    .magicpass-toplu-saat-personel-baslik label,.magicpass-toplu-saat-secenekler label { display:flex!important;align-items:center!important;gap:6px;margin:0!important;font-size:.74rem;font-weight:750;color:#334155; }
+    .magicpass-toplu-saat-personeller { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;max-height:270px;overflow:auto; }
+    .magicpass-toplu-saat-personeller label { display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;gap:8px;align-items:start!important;margin:0!important;padding:9px 10px!important;border:1px solid #e2e8f0;border-radius:9px;background:#fff;cursor:pointer; }
+    .magicpass-toplu-saat-personeller label:hover { border-color:#a78bfa;background:#faf5ff; }
+    .magicpass-toplu-saat-personeller input { width:16px!important;height:16px!important;margin:1px 0 0!important; }
+    .magicpass-toplu-saat-personeller small { display:block;margin-top:2px;color:#64748b; }
+    .magicpass-toplu-saat-secenekler { display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff; }
+    @media(max-width:680px){.magicpass-toplu-saat-personeller{grid-template-columns:1fr}}
+    @media(max-width:680px){.magicpass-toplu-saat-personel-baslik{align-items:flex-start;flex-direction:column}}
+
+#magicpassTopluSaatForm [hidden] {display:none!important}
+#magicpassTopluSaatForm {--fd-hours-accent:#0f766e;scroll-padding-block:10px 68px}
+#magicpassTopluSaatForm[data-mode="delete"] {--fd-hours-accent:#b42336}
+.fd-hours-modes,.fd-hours-actions {display:flex;align-items:center;gap:8px}
+.fd-hours-modes {background:#eff4f8;padding:4px;border-radius:10px;margin-bottom:12px}
+.fd-hours-modes button,.fd-hours-actions button {
+    font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;border:1px solid transparent;
+    padding:9px 15px;border-radius:7px;min-height:38px;width:auto;margin:0
+}
+.fd-hours-modes button {flex:1;color:#44556a;background:transparent}
+.fd-hours-modes button:hover {background:#fff}
+.fd-hours-modes button[aria-pressed=true],#fdHoursApply,#fdHoursSubmit {background:var(--fd-hours-accent);color:#fff}
+#fdHoursHint {font-size:.8rem;color:#486078;margin:0 0 12px;line-height:1.45}
+.fd-hours-scope,.fd-hours-pairs,.fd-hours-times {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fd-hours-scope {grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) repeat(2,minmax(0,1fr))}
+#magicpassTopluSaatForm:not([data-mode="fill"]) .fd-hours-scope {grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+.fd-hours-scope .form-group,.fd-hours-times .form-group {min-width:0;margin:0}
+#magicpassTopluSaatForm .form-group :is(input,select) {width:100%;min-width:0;min-height:38px;box-sizing:border-box}
+.fd-hours-pairs {margin:12px 0}
+#magicpassTopluSaatForm:not([data-mode="edit"]) .fd-hours-pairs {grid-template-columns:1fr}
+#magicpassTopluSaatForm:not([data-mode="fill"]) .fd-hours-pairs>div {border:1px solid #dbe5ef;border-radius:10px;padding:10px 12px;background:#f7fafc}
+#magicpassTopluSaatForm[data-mode="edit"] #fdHoursNew {background:#f0fbf8;border-color:#b5e4d9}
+.fd-hours-pairs strong {display:flex;align-items:baseline;gap:8px;margin-bottom:7px;color:#19344e;font-size:.81rem}
+.fd-hours-pairs small {font-size:.72rem;font-weight:500;color:#49617a}
+#magicpassTopluSaatForm:not([data-mode="fill"]) .magicpass-toplu-saat-personeller {max-height:145px}
+#magicpassTopluSaatForm input[type=checkbox] {accent-color:var(--fd-hours-accent)}
+.fd-hours-actions {position:sticky;bottom:0;background:white;border-top:1px solid #dbe5ef;margin-top:12px;padding-top:10px;flex-wrap:wrap;z-index:2}
+.fd-hours-actions button {border-color:#cbd5e1;background:#fff;color:#334155;box-shadow:none}
+#fdHoursStatus {flex:1;color:#435974;font-size:.78rem;font-weight:600;line-height:1.45}
+#fdHoursStatus[data-error=true] {color:#b42336}
+#fdHoursPreview {color:#0f5e59;border-color:#97cfc7}
+#magicpassTopluSaatForm button:disabled {opacity:.55;cursor:default}
+#fdHoursResult {margin-top:12px}
+#fdHoursResult h4 {margin:0 0 7px;font-size:.86rem;color:#20354e}
+#fdHoursResult p {margin:6px 0;font-size:.77rem;color:#526579}
+.fd-hours-table {max-height:265px;overflow:auto;border:1px solid #dbe5ef;border-radius:9px}
+.fd-hours-table table {border-collapse:separate;border-spacing:0;width:100%;min-width:0;table-layout:auto;color:#20354e;font-variant-numeric:tabular-nums}
+.fd-hours-table :is(td,th) {text-align:left;padding:7px 9px;border-bottom:1px solid #e7edf1;font-size:.78rem;white-space:nowrap}
+.fd-hours-table th {position:sticky;top:0;background:#edf3f7;z-index:1}
+.fd-hours-table tr:last-child td {border:0}
+.fd-hours-table td:nth-child(2) {white-space:normal;overflow-wrap:anywhere}
+.fd-hours-table :is(td,th):first-child {width:28px;text-align:center}
+.fd-hours-table input {width:16px!important;height:16px!important;margin:0!important;vertical-align:middle}
+.fd-hours-table td:last-child {color:var(--fd-hours-accent);font-weight:700}
+.fd-hours-table tr:has(input:not(:checked)) td {background:#f8fafc;color:#68788b;font-weight:400}
+@media(max-width:760px) {
+    .fd-hours-scope,#magicpassTopluSaatForm:not([data-mode="fill"]) .fd-hours-scope {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #magicpassTopluSaatForm:not([data-mode="fill"]) .fd-hours-scope>div:first-child {grid-column:1/-1}
+    .fd-hours-pairs {grid-template-columns:1fr;gap:8px}
+    .fd-hours-actions button,.fd-hours-modes button {padding:8px;font-size:.76rem}
+    .fd-hours-actions {gap:5px;justify-content:flex-end}
+    #fdHoursStatus:not(:empty) {order:-1;flex:1 0 100%}
+    .fd-hours-table :is(td,th) {font-size:.72rem;padding:6px 4px}
+    .fd-hours-table :is(td,th):first-child {width:22px}
+    .fd-hours-table td:nth-child(2) {min-width:56px}
+}
+@media(max-width:520px) {
+    #magicpassTopluSaatForm {padding:12px;scroll-padding-bottom:92px}
+    #magicpassTopluSaatForm .magicpass-toplu-saat-personel-baslik>div {gap:8px}
+    #magicpassTopluSaatForm .magicpass-toplu-saat-personel-baslik label {font-size:.7rem}
+    .fd-hours-actions button {flex:1 1 auto;padding-inline:6px}
+    .fd-hours-table :is(table,thead,tbody) {display:block}
+    .fd-hours-table tr {display:grid;grid-template-columns:28px 1fr 1fr;align-items:center;padding:3px 4px;border-bottom:1px solid #e7edf1}
+    .fd-hours-table thead {position:sticky;top:0;background:#edf3f7;z-index:1}
+    .fd-hours-table :is(th,td) {border:none;padding:4px;white-space:normal}
+    .fd-hours-table :is(th,td):first-child {grid-row:span 2}
+    .fd-hours-table td:nth-child(2) {font-weight:700}
+    .fd-hours-table td:nth-child(3) {color:#526579}
+    .fd-hours-table :is(td,th):nth-child(4) {white-space:nowrap}
+}
