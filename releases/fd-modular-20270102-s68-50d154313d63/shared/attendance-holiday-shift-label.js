@@ -1,9 +1,18 @@
 (function(root){'use strict';
+ // 31 Aralık'ta başlayan normal vardiya tek bir çalışma planıdır.
+ // Puantaj da vardiyanın başlangıç günündeki normal mesai hesabını kullanır.
+ function yearEndWorkShift(date,record,plan){
+  if(!/^\d{4}-12-31$/.test(date)||plan.tanim?.tatil||plan.tanim?.girisCikisYasak)return false;
+  const kind=record.gunTuru??magicpassGunTuruBul(null,date);
+  return (!kind||kind==='normal')&&magicpassTarihAnahtari(plan.bas)===date&&
+   magicpassTarihAnahtari(plan.bit)===String(Number(date.slice(0,4))+1)+'-01-01';
+ }
 root.fdAttendanceShiftDisplayLabel=function(record){
  const standard=magicpassVardiyaSaatEtiketi(record?.vardiya);
  try{if(String(record?.tarih)>='2026-10-01'&&record?.vardiya!=='izin'){
   const p=magicpassVardiyaSaatleri(record.vardiya,record.tarih);
   if(magicpassTarihAnahtari(p.bas)!==magicpassTarihAnahtari(p.bit)){
+   if(yearEndWorkShift(record.tarih,record,p))return standard;
    const parts=fdAttendanceHolidaySegments(p.bas,p.bit,d=>magicpassGunTuruBul(null,d));
    if(parts.length&&parts.some(x=>x.holiday)){
     if(parts.every(x=>x.holiday))return 'Resmî tatil';
@@ -20,8 +29,6 @@ root.fdAttendanceShiftDisplayLabel=function(record){
  return magicpassSaatMetni(new Date(start))+'–'+magicpassSaatMetni(new Date(end))+' · Öğleden sonrası tatil';
  }catch(_){return 'Yarım gün resmî tatil'}
 };
-})(window);
-(function(root){'use strict';
  // Calendar intersections only. These minutes are not a wage/day entitlement.
  root.fdAttendanceHolidaySegments=function(start,end,kindAt){
   if(!(start instanceof Date)||!(end instanceof Date)||!Number.isFinite(+start)||!Number.isFinite(+end)||end<=start)return[];
@@ -41,6 +48,8 @@ root.fdAttendanceShiftDisplayLabel=function(record){
   if(String(date)<'2026-10-01'||!record||record.izin||record.istihdamDisi||record.vardiya==='izin')return record;
   const plan=magicpassVardiyaSaatleri(record.vardiya,date);
   if(!plan?.bas||!plan?.bit||magicpassTarihAnahtari(plan.bas)===magicpassTarihAnahtari(plan.bit)||plan.tanim?.tatil||plan.tanim?.girisCikisYasak)return record;
+  // Normal gece hesabı molayı, geç girişleri ve vardiya sonrasındaki ek süreyi zaten işler.
+  if(yearEndWorkShift(date,record,plan))return record;
   const kind=d=>magicpassGunTuruBul(personel,d),parts=fdAttendanceHolidaySegments(plan.bas,plan.bit,kind);
   if(!parts.some(x=>x.holiday))return record;
   const overlap=(a,b,c,d)=>Math.max(0,Math.round((Math.min(b,d)-Math.max(a,c))/60000)),net=(a,b)=>Math.max(0,Math.round((b-a)/60000)-((plan.yemekBas&&plan.yemekBit)?overlap(a,b,plan.yemekBas,plan.yemekBit):0));
@@ -66,7 +75,17 @@ root.fdAttendanceShiftDisplayLabel=function(record){
   const late=first instanceof Date&&first>plan.bas?missed(plan.bas,first):0,early=last instanceof Date&&last<plan.bit?missed(last,plan.bit):0;
   const missing=source.some(a=>!a.giris||!a.cikis),now=new Date(),noPunch=!record.giris&&!record.cikis;
   let status=record.durum,level=record.seviye,notices=[...(record.uyarilar||[])].filter(x=>!/Geç geldi|Erken çıktı/.test(x));
-  if(!missing){if(noPunch){status=planNormal===0?'Resmî tatil':now<parts.find(x=>!x.holiday).bas?'Planlandı':'Gelmedi';level=status==='Gelmedi'?'hata':'tamam'}else{status=planNormal===0?(official>0?'Resmî Tatil Çalışması':'Resmî tatil'):official>0?'Tatil / Normal Çalışma':'Tamam';level='tamam'}}
+  if(!missing){
+   if(noPunch){
+    const workStart=parts.find(x=>!x.holiday)?.bas;
+    status=planNormal===0?'Resmî tatil':now<workStart?'Planlandı':'Gelmedi';
+    level=status==='Gelmedi'?'hata':'tamam';
+   }else{
+    status=planNormal===0?(official>0?'Resmî Tatil Çalışması':'Resmî tatil'):
+     official>0?'Tatil / Normal Çalışma':'Tamam';
+    level='tamam';
+   }
+  }
   // A holiday-start shift with no punches is a day off; crossing midnight does not prove absence.
   // Actual worked intervals still use the calendar split above. Explicit manual decisions retain priority.
   if(noPunch&&!missing){
