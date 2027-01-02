@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20270102-s68-e7f7c519de7b",
+  "release": "fd-modular-20270102-s68-dcc8a72d88ef",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "034ea7127e81e9654c58037f191568d00fc50f8bd4058926499c41885708a97c",
+      "sha256": "a56ab817d5cd7a19a1ec613c82fbe2f18e19198884b65ca0d82d4b7e038705bf",
       "bytes": 93222,
-      "sourceRelease": "fd-modular-20270102-s68-e7f7c519de7b"
+      "sourceRelease": "fd-modular-20270102-s68-dcc8a72d88ef"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -1341,9 +1341,9 @@
     },
     {
       "path": "shared/attendance-holiday-shift-label.js",
-      "sha256": "ef90be47d2d343b2037efb964c7b75d4610186182fc1be98d338128f6c5fb4ad",
-      "bytes": 8323,
-      "sourceRelease": "fd-modular-20270102-s68-e7f7c519de7b"
+      "sha256": "9b388a1794e41d95e88cc0cbb1913a9e94816aa315ee8825bb80819bd6594058",
+      "bytes": 7495,
+      "sourceRelease": "fd-modular-20270102-s68-dcc8a72d88ef"
     },
     {
       "path": "shared/attendance-queue-ui.css",
