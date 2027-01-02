@@ -5,10 +5,7 @@
 .police-filtre{display:grid;grid-template-columns:minmax(260px,1fr) 150px 190px 155px auto}
 #policeTakipTablosu td:last-child .action-btns{display:flex;min-width:78px;gap:5px}
 #policeTakipTablosu td:last-child button{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
-#policeTakipTablosu td:last-child button.fd-police-renew{width:auto!important;min-width:58px!important;max-width:none!important;padding:0 10px!important;flex:0 0 auto;border:1px solid #96d6cc;border-radius:7px;background:#ebfbf7;color:#06645d;cursor:pointer;font:inherit;font-weight:700}
-#policeTakipTablosu td:last-child button.fd-police-renew:hover{background:#ccf5ea}
-#policeTakipTablosu td:last-child .action-btns:has(.fd-police-renew){flex-wrap:nowrap;min-width:108px}
-#modalPoliceVarlikGecmis .police-durum-yenilendi{background:#e8f0fe;color:#234fa3}
+#modalPoliceVarlikGecmis .police-durum-gecmis{background:#edf1f6;color:#475569}
 #modalPoliceKayit .fd-police-selector-title{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
 #modalPoliceKayit #fdPoliceManual{border:0;background:none;color:#0f766e;cursor:pointer;font-size:.78rem;font-weight:700;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
 #modalPoliceKayit #fdPoliceManual[hidden]{display:none!important}

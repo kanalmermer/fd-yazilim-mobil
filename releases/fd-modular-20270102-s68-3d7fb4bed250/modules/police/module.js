@@ -13,7 +13,6 @@ function setTimeout(fn,delay,...args){const id=window.setTimeout(()=>{fdPolicyTi
 const URL={createObjectURL(blob){const url=window.URL.createObjectURL(blob);fdPolicyUrls.add(url);return url},revokeObjectURL(url){fdPolicyUrls.delete(url);window.URL.revokeObjectURL(url)}};
 function fdPolicyInit(){fdPolicyAssert();
     fdPoliceListen(document.getElementById('fdPoliceManual'),'click',fdPoliceElleGir);
-    fdPoliceListen(document.getElementById('policeTakipBody'),'click',fdPoliceYenile);
     const slot=document.querySelector('[data-fd-policy-preview-frame]');if(slot){const frame=document.createElement('iframe');frame.id='policeOnizlemeFrame';frame.title='Poliçe önizleme';frame.style.cssText='display:block;width:100%;height:100%;min-height:62vh;border:0;border-radius:8px;background:#fff';slot.replaceWith(frame)}window.fdSupplementalOutputInstall?.();window.fdUnifiedOutput?.scan()}
 // Policy-local guarded transport; the shared rental transport remains unchanged.
 async function kiraBelgeDriveYukle(dosya,d,tur){
@@ -275,47 +274,21 @@ function fdPoliceElleGir(){
     const name=document.getElementById('policeDigerAd');
     name.focus();name.select();
 }
-function fdPoliceYenile(event){
-    const button=event.target.closest('[data-fd-renew]');
-    if(!button||!fdPolicyValid()||!anaMenuModulYazmaYetkisiVar('police'))return;
-    const p=policeGuncelKayitlar().find(x=>String(x.id)===button.dataset.fdRenew);
-    if(!p||policeBagliVarlikTuruMu(p.hedefTip)||!policeGuncelTarihAnahtari(p.bitis))return;
-    const key=policeGuncelVarlikAnahtari(p);
-    if(!key||!policeVarlikTurleriniDuzelt().some(t=>policeVarlikKodu(t)===p.hedefTip))return showToast('Varlık türünü kontrol edin.','warning');
-    policeFormunuAc(p.hedefTip);
-    const item=document.getElementById('policeHedefId').fdPoliceHedefListe.find(a=>a.key===key);
-    if(!item){modalKapat('modalPoliceKayit');return showToast('Varlık bulunamadı. Listeyi yenileyin.','warning');}
-    policeHedefListesindenSec(item.id);
-    const tur=document.getElementById('policeTur');
-    tur.value=policeMetinAnahtari(p.tur);
-    if(!tur.value)tur.add(new Option(policeMetinAnahtari(p.tur),policeMetinAnahtari(p.tur),false,true));
-    document.getElementById('policeSirket').value=p.sirket||'';
-    document.getElementById('policeBaslangic').value=policeGuncelTarihAnahtari(p.bitis);
-    policeBitisiniBirYilSonrayaAyarla();
-    document.getElementById('policeModalBaslik').textContent='Poliçeyi yenile · '+p.hedefAdi;
-    document.getElementById('policeKaydetBtn').textContent='Yeni poliçeyi kaydet';
-    document.getElementById('policeNo').focus();
-}
-function fdPoliceYenileButonu(p){
-    if(policeBagliVarlikTuruMu(p.hedefTip)||p.hedefId||p.daireId||!p.tur||
-       !policeGuncelVarlikAnahtari(p)||!policeGuncelTarihAnahtari(p.bitis)||!anaMenuModulYazmaYetkisiVar('police'))return '';
-    return '<button type="button" class="fd-police-renew" data-fd-renew="'+escapeDashboardText(String(p.id))+'" title="Bu varlığa yeni dönem poliçesi ekle">Yenile</button>';
-}
 function fdPoliceVarlikDetay(p){
     const tip=policeVarlikTurAdi(p.hedefTip),kod=String(p.eslesmeKodu||'');
     return escapeDashboardText(!policeBagliVarlikTuruMu(p.hedefTip)&&/^\d{10}$/.test(kod)?tip+' · UAVT '+kod:tip);
 }
 function fdPoliceGecmisDurumu(p,liste){
     const durum=policeDurumu(p);
-    if(policeBagliVarlikTuruMu(p.hedefTip)||!['gecen','yaklasan'].includes(durum.tur))return durum;
+    if(!['gecen','yaklasan'].includes(durum.tur))return durum;
     const bit=policeGuncelTarihAnahtari(p.bitis),bas=policeGuncelTarihAnahtari(p.baslangic);
     if(!bit||bit>bugununYerelTarihi()||(p.baslangic&&(!bas||bas>bit)))return durum;
     const tur=policeGuncelTurAnahtari(p.tur);
-    const yenilendi=tur&&liste.some(q=>{
+    const sonrakiDonemVar=tur&&liste.some(q=>{
         const start=policeGuncelTarihAnahtari(q.baslangic),end=policeGuncelTarihAnahtari(q.bitis);
         return start&&start<=bugununYerelTarihi()&&start<=end&&end>bit&&policeGuncelTurAnahtari(q.tur)===tur;
     });
-    return yenilendi?{tur:'yenilendi',metin:'Yenilendi'}:durum;
+    return sonrakiDonemVar?{tur:'gecmis',metin:'Geçmiş'}:durum;
 }
 
 policeHedefSecenekleriniDoldur=function(secili=''){
@@ -419,13 +392,26 @@ const p=policeTumKayitlar().find(x=>String(x.id)===String(id));if(!p)return show
 }catch(fdPolicyError){if(!fdPolicyValid())return;throw fdPolicyError;}
 }
 
+function fdPoliceGecmisSatirlari(liste){
+    // Yalnızca geçmiş penceresinde yürürlükteki poliçeler önce gösterilir.
+    const sira={aktif:0,yaklasan:0,planli:1,gecen:2,gecmis:3};
+    return liste.map(p=>({
+        p,d:fdPoliceGecmisDurumu(p,liste),bitis:policeGuncelTarihAnahtari(p.bitis)
+    })).sort((a,b)=>sira[a.d.tur]-sira[b.d.tur]||b.bitis.localeCompare(a.bitis));
+}
+
 function policeVarlikGecmisiniAc(id,saltGorunum=false){
 fdPolicyAssert(false);
 
-        const tum=policeTumKayitlar(),secili=tum.find(p=>String(p.id)===String(id));if(!secili)return;const varlik=policeGuncelVarlikAnahtari(secili),liste=tum.filter(p=>varlik?policeGuncelVarlikAnahtari(p)===varlik:p===secili).sort(policeBitisSiralama);let modal=document.getElementById('modalPoliceVarlikGecmis');if(!modal){modal=document.createElement('div');modal.id='modalPoliceVarlikGecmis';modal.className='modal-overlay';document.body.appendChild(modal);}
-        modal.innerHTML=`<div class="modal-card" style="max-width:1180px"><div class="modal-header police-gecmis-baslik"><h3>🛡️ ${escapeDashboardText(secili.hedefAdi||'-')} — Poliçe Geçmişi</h3><button type="button" class="modal-close" onclick="modalKapat('modalPoliceVarlikGecmis')">✕</button></div><div class="modal-body"><div class="table-wrapper"><table class="police-gecmis-tablo"><thead><tr><th>#</th><th>Poliçe Türü</th><th>Şirket / Poliçe No</th><th>Başlangıç</th><th>Bitiş</th><th>Prim</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${liste.map((p,i)=>{
+        const tum=policeTumKayitlar(),secili=tum.find(p=>String(p.id)===String(id));
+        if(!secili)return;
+        const varlik=policeGuncelVarlikAnahtari(secili);
+        const liste=tum.filter(p=>varlik?policeGuncelVarlikAnahtari(p)===varlik:p===secili);
+        const satirlar=fdPoliceGecmisSatirlari(liste);
+        let modal=document.getElementById('modalPoliceVarlikGecmis');if(!modal){modal=document.createElement('div');modal.id='modalPoliceVarlikGecmis';modal.className='modal-overlay';document.body.appendChild(modal);}
+        modal.innerHTML=`<div class="modal-card" style="max-width:1180px"><div class="modal-header police-gecmis-baslik"><h3>🛡️ ${escapeDashboardText(secili.hedefAdi||'-')} — Poliçe Geçmişi</h3><button type="button" class="modal-close" onclick="modalKapat('modalPoliceVarlikGecmis')">✕</button></div><div class="modal-body"><div class="table-wrapper"><table class="police-gecmis-tablo"><thead><tr><th>#</th><th>Poliçe Türü</th><th>Şirket / Poliçe No</th><th>Başlangıç</th><th>Bitiş</th><th>Prim</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${satirlar.map(({p,d},i)=>{
 if(!fdPolicyValid())return;
-const d=fdPoliceGecmisDurumu(p,liste);return`<tr><td>${i+1}</td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="modalKapat('modalPoliceVarlikGecmis');policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></td></tr>`;}).join('')}</tbody></table></div></div></div>`;if(saltGorunum)modal.querySelectorAll('table tr').forEach(tr=>tr.lastElementChild?.remove());modal.style.display='flex';
+return`<tr><td>${i+1}</td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="modalKapat('modalPoliceVarlikGecmis');policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></td></tr>`;}).join('')}</tbody></table></div></div></div>`;if(saltGorunum)modal.querySelectorAll('table tr').forEach(tr=>tr.lastElementChild?.remove());modal.style.display='flex';
     }
 
 function policeBelgeDosyaAdiOlustur(varlik,tur,baslangic,bitis,dosyaAdi='belge.pdf'){
@@ -524,7 +510,7 @@ fdPolicyAssert(false);
         const body=document.getElementById('policeTakipBody');if(!body)return;policeHedefTipSecenekleriniDoldur();policeTurSecenekleriniDoldur();const tum=policeGuncelKayitlar(),liste=fdPoliceFiltreliListe(tum);
         body.innerHTML=liste.map((p,i)=>{
 if(!fdPolicyValid())return;
-const d=policeDurumu(p);return`<tr><td>${i+1}</td><td><button type="button" class="police-varlik-link" onclick="policeVarlikGecmisiniAc('${escapeDashboardText(String(p.id))}')">${escapeDashboardText(p.hedefAdi||'-')}</button><br><small>${fdPoliceVarlikDetay(p)}</small></td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><div class="action-btns">${fdPoliceYenileButonu(p)}<button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b">Filtreye uygun poliçe bulunmuyor.</td></tr>';const say=x=>tum.filter(p=>policeDurumu(p).tur===x).length;document.getElementById('policeOzetleri').innerHTML=`<article class="personel-summary-card"><span>Toplam Poliçe</span><strong>${tum.length}</strong></article><article class="personel-summary-card"><span>Aktif</span><strong>${say('aktif')}</strong></article><article class="personel-summary-card"><span>Yaklaşan</span><strong>${say('yaklasan')}</strong></article><article class="personel-summary-card"><span>Süresi Geçen</span><strong>${say('gecen')}</strong></article>${say('planli')?`<article class="personel-summary-card"><span>Başlamadı</span><strong>${say('planli')}</strong></article>`:''}`;
+const d=policeDurumu(p);return`<tr><td>${i+1}</td><td><button type="button" class="police-varlik-link" onclick="policeVarlikGecmisiniAc('${escapeDashboardText(String(p.id))}')">${escapeDashboardText(p.hedefAdi||'-')}</button><br><small>${fdPoliceVarlikDetay(p)}</small></td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><div class="action-btns"><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b">Filtreye uygun poliçe bulunmuyor.</td></tr>';const say=x=>tum.filter(p=>policeDurumu(p).tur===x).length;document.getElementById('policeOzetleri').innerHTML=`<article class="personel-summary-card"><span>Toplam Poliçe</span><strong>${tum.length}</strong></article><article class="personel-summary-card"><span>Aktif</span><strong>${say('aktif')}</strong></article><article class="personel-summary-card"><span>Yaklaşan</span><strong>${say('yaklasan')}</strong></article><article class="personel-summary-card"><span>Süresi Geçen</span><strong>${say('gecen')}</strong></article>${say('planli')?`<article class="personel-summary-card"><span>Başlamadı</span><strong>${say('planli')}</strong></article>`:''}`;
     };
 
 async function policeSentetikKaydiniSil(p){
