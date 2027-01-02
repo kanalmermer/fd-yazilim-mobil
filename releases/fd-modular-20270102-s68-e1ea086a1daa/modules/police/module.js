@@ -11,7 +11,9 @@ function hideGlobalOverlay(){fdPolicyOverlay=false;return window.hideGlobalOverl
 function fdPoliceListen(target,...args){if(!target)return;target.addEventListener(...args);fdPolicyListeners.push([target,...args])}
 function setTimeout(fn,delay,...args){const id=window.setTimeout(()=>{fdPolicyTimers.delete(id);if(fdPolicyValid())fn(...args)},delay);fdPolicyTimers.add(id);return id}
 const URL={createObjectURL(blob){const url=window.URL.createObjectURL(blob);fdPolicyUrls.add(url);return url},revokeObjectURL(url){fdPolicyUrls.delete(url);window.URL.revokeObjectURL(url)}};
-function fdPolicyInit(){fdPolicyAssert();const slot=document.querySelector('[data-fd-policy-preview-frame]');if(slot){const frame=document.createElement('iframe');frame.id='policeOnizlemeFrame';frame.title='Poliçe önizleme';frame.style.cssText='display:block;width:100%;height:100%;min-height:62vh;border:0;border-radius:8px;background:#fff';slot.replaceWith(frame)}window.fdSupplementalOutputInstall?.();window.fdUnifiedOutput?.scan()}
+function fdPolicyInit(){fdPolicyAssert();
+    fdPoliceListen(document.getElementById('fdPoliceManual'),'click',fdPoliceElleGir);
+    const slot=document.querySelector('[data-fd-policy-preview-frame]');if(slot){const frame=document.createElement('iframe');frame.id='policeOnizlemeFrame';frame.title='Poliçe önizleme';frame.style.cssText='display:block;width:100%;height:100%;min-height:62vh;border:0;border-radius:8px;background:#fff';slot.replaceWith(frame)}window.fdSupplementalOutputInstall?.();window.fdUnifiedOutput?.scan()}
 // Policy-local guarded transport; the shared rental transport remains unchanged.
 async function kiraBelgeDriveYukle(dosya,d,tur){
 try{
@@ -73,6 +75,10 @@ fdPolicyAssert(true);
 
         event.preventDefault();const buton=document.getElementById('policeKaydetBtn'),editId=String(document.getElementById('policeEditId').value||''),eski=editId?policeMerkeziKayitlar().find(p=>String(p.id)===editId):null,hedefTip=document.getElementById('policeHedefTip').value,hedefId=policeBagliVarlikTuruMu(hedefTip)?document.getElementById('policeHedefId').value:'';
         const arac=hedefTip==='arac'?araclar.find(a=>String(a.id)===String(hedefId)):null,daire=['daire','isyeri'].includes(hedefTip)?kiraDaireler().find(d=>String(d.id)===String(hedefId)):null,hedefAdi=arac?.plaka||daire?.kisaAd||document.getElementById('policeDigerAd').value.trim(),eslesmeKodu=arac?.plaka||daire?.uavt||document.getElementById('policeEslesmeKodu').value.trim(),bas=document.getElementById('policeBaslangic').value,bit=document.getElementById('policeBitis').value,dosya=document.getElementById('policeBelge').files?.[0];
+        if(!policeBagliVarlikTuruMu(hedefTip)){
+            const picker=document.getElementById('policeHedefId');
+            if(picker.required&&!picker.value)return showToast('Kayıtlı varlığı seçin veya Elle gir düğmesine basın.','warning');
+        }
         if(!hedefAdi)return showToast('Poliçenin bağlı olduğu varlığı yazın.','warning');if(!bas||!bit||bit<bas)return showToast('Poliçe tarihlerini kontrol edin.','warning');let yeniBelge=null;
         buton.disabled=true;showGlobalOverlay('Poliçe kaydediliyor',dosya?'Belge hazırlanıyor ve kayıt doğrulanıyor...':'Kayıt sunucuda doğrulanıyor...');
         try{if(dosya)yeniBelge=await fdPolicyAwait(kiraBelgeDriveYukle(dosya,{kisaAd:hedefAdi,policeDosyaAdi:policeBelgeDosyaAdiOlustur(hedefAdi,document.getElementById('policeTur').value,bas,bit,dosya.name)},'POLICE'));const kayit={...(eski||{}),id:String(eski?.id||kiraYeniId('police')),tip:'police',merkezi:true,sirketId:aktifSirketId(),hedefTip,hedefId:String(hedefId||''),daireId:daire?String(daire.id):'',hedefAdi,eslesmeKodu,tur:document.getElementById('policeTur').value,sirket:document.getElementById('policeSirket').value.trim(),policeNo:document.getElementById('policeNo').value.trim(),bedel:paraMetniniSayiyaCevir(document.getElementById('policeBedel').value),tutar:paraMetniniSayiyaCevir(document.getElementById('policeBedel').value),baslangic:bas,bitis:bit,aciklama:document.getElementById('policeAciklama').value.trim(),belge:yeniBelge||eski?.belge||fdPoliceSentetikDuzenleme?.belge||null};const kaydedilen=await fdPolicyAwait(kiraTekKaydiVeritabaninaKaydet(kayit)),i=kiraKayitlari.findIndex(x=>String(x.id)===String(kayit.id));if(i>=0)kiraKayitlari[i]=kaydedilen;else kiraKayitlari.push(kaydedilen);veriKayitGoruntusunuYenile('kiratakip');veriOnbelleginiKaydet();modalKapat('modalPoliceKayit');policeListesiniCiz();showToast(eski?'Poliçe güncellendi.':'Poliçe kaydedildi.');}
@@ -244,13 +250,70 @@ function policeHedefAramasiniTemizle(){
 fdPolicyAssert(false);
 const arama=document.getElementById('policeHedefArama');if(arama)arama.value='';policeHedefAramasiniUygula();arama?.focus();}
 
+// Seçim anahtarı yalnızca açılan pencereye aittir. Poliçeye gerçek ad ve kod yazılır.
+function fdPoliceKayitliVarliklar(tip){
+    const assets=new Map();
+    for(const p of fdPoliceTumKayitlarHam()){
+        if(p.hedefTip!==tip||p._sentetik||p.hedefId||p.daireId)continue;
+        const key=policeGuncelVarlikAnahtari(p);
+        if(!key||assets.has(key))continue;
+        const name=String(p.hedefAdi||'').trim(),code=String(p.eslesmeKodu||'').trim();
+        const detail=code?(/^\d{10}$/.test(code)?'UAVT '+code:code):'Kod girilmemiş';
+        assets.set(key,{key,name,code,id:'kayitli-'+assets.size,ad:name+' · '+detail});
+    }
+    return [...assets.values()];
+}
+function fdPoliceElleGir(){
+    fdPolicyAssert(true);
+    const picker=document.getElementById('policeHedefId');
+    if(policeBagliVarlikTuruMu(document.getElementById('policeHedefTip').value))return;
+    policeHedefListesiniKapat();
+    picker.value='';picker.required=false;
+    document.getElementById('policeHedefAc').removeAttribute('aria-invalid');
+    policeHedefAramasiniUygula('');
+    const name=document.getElementById('policeDigerAd');
+    name.focus();name.select();
+}
+function fdPoliceVarlikDetay(p){
+    const tip=policeVarlikTurAdi(p.hedefTip),kod=String(p.eslesmeKodu||'');
+    return escapeDashboardText(!policeBagliVarlikTuruMu(p.hedefTip)&&/^\d{10}$/.test(kod)?tip+' · UAVT '+kod:tip);
+}
+function fdPoliceGecmisDurumu(p,liste){
+    const durum=policeDurumu(p);
+    if(!['gecen','yaklasan'].includes(durum.tur))return durum;
+    const bit=policeGuncelTarihAnahtari(p.bitis),bas=policeGuncelTarihAnahtari(p.baslangic);
+    if(!bit||bit>bugununYerelTarihi()||(p.baslangic&&(!bas||bas>bit)))return durum;
+    const tur=policeGuncelTurAnahtari(p.tur);
+    const yenilendi=tur&&liste.some(q=>{
+        const start=policeGuncelTarihAnahtari(q.baslangic),end=policeGuncelTarihAnahtari(q.bitis);
+        return start&&start<=bugununYerelTarihi()&&start<=end&&end>bit&&policeGuncelTurAnahtari(q.tur)===tur;
+    });
+    return yenilendi?{tur:'yenilendi',metin:'Yenilendi'}:durum;
+}
+
 policeHedefSecenekleriniDoldur=function(secili=''){
 fdPolicyAssert(false);
 
         policeHedefListesiniKapat();
         const tip=document.getElementById('policeHedefTip')?.value||'arac',select=document.getElementById('policeHedefId'),secimGrubu=document.getElementById('policeHedefSecimGrubu'),serbest=document.getElementById('policeDigerAdGrubu'),bagli=policeBagliVarlikTuruMu(tip);
-        const liste=tip==='arac'?araclar.filter(a=>aktifSirketeAit(a)&&(policeMetinAnahtari(a.durum)!=='SATILDI'||String(a.id)===String(secili))).map(a=>({id:String(a.id),ad:a.plaka+' · '+[a.marka,a.model].filter(Boolean).join(' ')})):tip==='daire'||tip==='isyeri'?kiraDaireler().filter(d=>aktifSirketeAit(d)&&((d.mulkTuru==='isyeri'?'isyeri':'daire')===tip||String(d.id)===String(secili))).map(d=>({id:String(d.id),ad:(d.kisaAd||d.ad||'İsimsiz mülk')+(d.uavt?' · UAVT '+d.uavt:' · UAVT YOK')})):[];
-        secimGrubu.style.display=bagli?'':'none';serbest.style.display=bagli?'none':'';select.required=bagli;document.getElementById('policeDigerAd').required=!bagli;select.fdPoliceHedefListe=liste.sort((a,b)=>a.ad.localeCompare(b.ad,'tr',{numeric:true}));const arama=document.getElementById('policeHedefArama');if(arama){arama.value='';arama.placeholder=tip==='arac'?'Plaka, marka veya model ara':'Daire/işyeri adı veya UAVT ara';}policeHedefAramasiniUygula(String(secili||''));
+        const liste=tip==='arac'?araclar.filter(a=>aktifSirketeAit(a)&&(policeMetinAnahtari(a.durum)!=='SATILDI'||String(a.id)===String(secili))).map(a=>({id:String(a.id),ad:a.plaka+' · '+[a.marka,a.model].filter(Boolean).join(' ')})):tip==='daire'||tip==='isyeri'?kiraDaireler().filter(d=>aktifSirketeAit(d)&&((d.mulkTuru==='isyeri'?'isyeri':'daire')===tip||String(d.id)===String(secili))).map(d=>({id:String(d.id),ad:(d.kisaAd||d.ad||'İsimsiz mülk')+(d.uavt?' · UAVT '+d.uavt:' · UAVT YOK')})):fdPoliceKayitliVarliklar(tip);
+        const custom=!bagli&&liste.length>0,manual=!bagli&&(!custom||Boolean(document.getElementById('policeEditId').value));
+        const name=document.getElementById('policeDigerAd');
+        name.value='';name.required=manual;
+        document.getElementById('policeEslesmeKodu').value='';
+        document.getElementById('policeHedefEtiket').textContent=bagli?'Varlık':'Kayıtlı varlık';
+        document.getElementById('fdPoliceManual').hidden=!custom;
+        document.getElementById('policeHedefAc').removeAttribute('aria-invalid');
+        secimGrubu.style.display=bagli||custom?'':'none';
+        serbest.style.display=manual?'':'none';
+        select.required=!manual;
+        select.fdPoliceHedefListe=liste.sort((a,b)=>a.ad.localeCompare(b.ad,'tr',{numeric:true}));
+        const arama=document.getElementById('policeHedefArama');
+        if(arama){
+            arama.value='';
+            arama.placeholder=tip==='arac'?'Plaka, marka veya model ara':bagli?'Daire/işyeri adı veya UAVT ara':'Varlık adı, UAVT veya referans ara';
+        }
+        policeHedefAramasiniUygula(bagli?String(secili||''):'');
     };
 
 policeHedefBilgisiniGuncelle=function(){
@@ -259,7 +322,21 @@ fdPolicyAssert(false);
         const tip=document.getElementById('policeHedefTip')?.value||'arac',id=document.getElementById('policeHedefId')?.value,kod=document.getElementById('policeEslesmeKodu'),etiket=document.getElementById('policeEslesmeKoduEtiket');
         if(tip==='arac'){const a=araclar.find(x=>String(x.id)===String(id));etiket.textContent='Plaka';kod.value=a?.plaka||'';kod.readOnly=true;}
         else if(tip==='daire'||tip==='isyeri'){const d=kiraDaireler().find(x=>String(x.id)===String(id));etiket.textContent='UAVT Kodu';kod.value=d?.uavt||'';kod.readOnly=true;}
-        else{etiket.textContent='Referans / Kimlik Kodu';kod.readOnly=false;if(!document.getElementById('policeEditId')?.value)kod.value='';}
+        else{
+            const picker=document.getElementById('policeHedefId'),name=document.getElementById('policeDigerAd');
+            const item=picker.fdPoliceHedefListe?.find(a=>a.id===id);
+            if(item){
+                picker.required=true;
+                name.value=item.name;
+                if(kod.dataset.fdAsset!==item.id)kod.value=item.code;
+            }
+            kod.dataset.fdAsset=item?.id||'';
+            const manual=!picker.required;
+            document.getElementById('policeDigerAdGrubu').style.display=manual?'':'none';
+            name.required=manual;
+            etiket.textContent='UAVT / Referans kodu';
+            kod.readOnly=!manual&&(!item||Boolean(item.code));
+        }
     };
 
 const policeFormVarlikOncesi=policeFormunuAc;
@@ -321,7 +398,7 @@ fdPolicyAssert(false);
         const tum=policeTumKayitlar(),secili=tum.find(p=>String(p.id)===String(id));if(!secili)return;const varlik=policeGuncelVarlikAnahtari(secili),liste=tum.filter(p=>varlik?policeGuncelVarlikAnahtari(p)===varlik:p===secili).sort(policeBitisSiralama);let modal=document.getElementById('modalPoliceVarlikGecmis');if(!modal){modal=document.createElement('div');modal.id='modalPoliceVarlikGecmis';modal.className='modal-overlay';document.body.appendChild(modal);}
         modal.innerHTML=`<div class="modal-card" style="max-width:1180px"><div class="modal-header police-gecmis-baslik"><h3>🛡️ ${escapeDashboardText(secili.hedefAdi||'-')} — Poliçe Geçmişi</h3><button type="button" class="modal-close" onclick="modalKapat('modalPoliceVarlikGecmis')">✕</button></div><div class="modal-body"><div class="table-wrapper"><table class="police-gecmis-tablo"><thead><tr><th>#</th><th>Poliçe Türü</th><th>Şirket / Poliçe No</th><th>Başlangıç</th><th>Bitiş</th><th>Prim</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${liste.map((p,i)=>{
 if(!fdPolicyValid())return;
-const d=policeDurumu(p);return`<tr><td>${i+1}</td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="modalKapat('modalPoliceVarlikGecmis');policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></td></tr>`;}).join('')}</tbody></table></div></div></div>`;if(saltGorunum)modal.querySelectorAll('table tr').forEach(tr=>tr.lastElementChild?.remove());modal.style.display='flex';
+const d=fdPoliceGecmisDurumu(p,liste);return`<tr><td>${i+1}</td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="modalKapat('modalPoliceVarlikGecmis');policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></td></tr>`;}).join('')}</tbody></table></div></div></div>`;if(saltGorunum)modal.querySelectorAll('table tr').forEach(tr=>tr.lastElementChild?.remove());modal.style.display='flex';
     }
 
 function policeBelgeDosyaAdiOlustur(varlik,tur,baslangic,bitis,dosyaAdi='belge.pdf'){
@@ -420,7 +497,7 @@ fdPolicyAssert(false);
         const body=document.getElementById('policeTakipBody');if(!body)return;policeHedefTipSecenekleriniDoldur();policeTurSecenekleriniDoldur();const tum=policeGuncelKayitlar(),liste=fdPoliceFiltreliListe(tum);
         body.innerHTML=liste.map((p,i)=>{
 if(!fdPolicyValid())return;
-const d=policeDurumu(p);return`<tr><td>${i+1}</td><td><button type="button" class="police-varlik-link" onclick="policeVarlikGecmisiniAc('${escapeDashboardText(String(p.id))}')">${escapeDashboardText(p.hedefAdi||'-')}</button><br><small>${escapeDashboardText(policeVarlikTurAdi(p.hedefTip))}</small></td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><div class="action-btns"><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b">Filtreye uygun poliçe bulunmuyor.</td></tr>';const say=x=>tum.filter(p=>policeDurumu(p).tur===x).length;document.getElementById('policeOzetleri').innerHTML=`<article class="personel-summary-card"><span>Toplam Poliçe</span><strong>${tum.length}</strong></article><article class="personel-summary-card"><span>Aktif</span><strong>${say('aktif')}</strong></article><article class="personel-summary-card"><span>Yaklaşan</span><strong>${say('yaklasan')}</strong></article><article class="personel-summary-card"><span>Süresi Geçen</span><strong>${say('gecen')}</strong></article>${say('planli')?`<article class="personel-summary-card"><span>Başlamadı</span><strong>${say('planli')}</strong></article>`:''}`;
+const d=policeDurumu(p);return`<tr><td>${i+1}</td><td><button type="button" class="police-varlik-link" onclick="policeVarlikGecmisiniAc('${escapeDashboardText(String(p.id))}')">${escapeDashboardText(p.hedefAdi||'-')}</button><br><small>${fdPoliceVarlikDetay(p)}</small></td><td>${policeBelgeRozeti(p)}</td><td>${escapeDashboardText(p.sirket||'-')}<br><small>${escapeDashboardText(p.policeNo||'-')}</small></td><td>${tarihFormati(p.baslangic)}</td><td>${tarihFormati(p.bitis)}</td><td>${Number(p.bedel||0)?paraFormatla(p.bedel):'-'}</td><td><span class="police-durum police-durum-${d.tur}">${escapeDashboardText(d.metin)}</span></td><td><div class="action-btns"><button type="button" class="btn-modern btn-edit-modern" title="Düzenle" onclick="policeKaydiniDuzenle('${escapeDashboardText(String(p.id))}')">✏️</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b">Filtreye uygun poliçe bulunmuyor.</td></tr>';const say=x=>tum.filter(p=>policeDurumu(p).tur===x).length;document.getElementById('policeOzetleri').innerHTML=`<article class="personel-summary-card"><span>Toplam Poliçe</span><strong>${tum.length}</strong></article><article class="personel-summary-card"><span>Aktif</span><strong>${say('aktif')}</strong></article><article class="personel-summary-card"><span>Yaklaşan</span><strong>${say('yaklasan')}</strong></article><article class="personel-summary-card"><span>Süresi Geçen</span><strong>${say('gecen')}</strong></article>${say('planli')?`<article class="personel-summary-card"><span>Başlamadı</span><strong>${say('planli')}</strong></article>`:''}`;
     };
 
 async function policeSentetikKaydiniSil(p){

@@ -5,6 +5,13 @@
 .police-filtre{display:grid;grid-template-columns:minmax(260px,1fr) 150px 190px 155px auto}
 #policeTakipTablosu td:last-child .action-btns{display:flex;min-width:78px;gap:5px}
 #policeTakipTablosu td:last-child button{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
+#modalPoliceVarlikGecmis .police-durum-yenilendi{background:#e8f0fe;color:#234fa3}
+#modalPoliceKayit .fd-police-selector-title{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+#modalPoliceKayit #fdPoliceManual{border:0;background:none;color:#0f766e;cursor:pointer;font-size:.78rem;font-weight:700;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+#modalPoliceKayit #fdPoliceManual[hidden]{display:none!important}
+#modalPoliceKayit #policeEslesmeKodu:read-only{color:#38546e;background:#edf4f9}
+#modalPoliceKayit .profile-layout>div{min-width:0}
+#modalPoliceKayit #policeModalBaslik{overflow-wrap:anywhere}
 @media(max-width:850px){.police-filtre{grid-template-columns:1fr 1fr}}
 @media(max-width:850px){.police-ozet-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.police-filtre{grid-template-columns:1fr}}

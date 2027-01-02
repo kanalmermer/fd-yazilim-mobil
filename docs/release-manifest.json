@@ -1,5 +1,5 @@
 {
-  "release": "fd-modular-20270102-s68-4dd01fbcf964",
+  "release": "fd-modular-20270102-s68-e1ea086a1daa",
   "assets": [
     {
       "path": "core/advance-entrypoints.js",
@@ -63,9 +63,9 @@
     },
     {
       "path": "core/catalog.js",
-      "sha256": "1ad74b8d7bd8fa3da09910f5d3fc701e71081f0c88a0f60b5189bc3f7162b15c",
+      "sha256": "d5fcf9de3bb689b78d72c8f8fd19f8919908d8b0ffd43cfe6f1b29eec95e5e2a",
       "bytes": 93222,
-      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
+      "sourceRelease": "fd-modular-20270102-s68-e1ea086a1daa"
     },
     {
       "path": "core/cks-entrypoints.js",
@@ -993,15 +993,15 @@
     },
     {
       "path": "modules/police/module.js",
-      "sha256": "352e309e2cfae264cafa8e8bc66bff8ffd5bcee9f957bad06291f6532321eb5b",
-      "bytes": 57905,
-      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
+      "sha256": "d2732c0b103188f362172f261470d71371b631f02485b15897252e1734339f95",
+      "bytes": 55862,
+      "sourceRelease": "fd-modular-20270102-s68-e1ea086a1daa"
     },
     {
       "path": "modules/police/style.css",
-      "sha256": "0e8a18c86c69086fbab02d4e2b6ad32d96a64af87aa5809a5bfb45bcb5cf7654",
-      "bytes": 9523,
-      "sourceRelease": "fd-modular-20270102-s68-4dd01fbcf964"
+      "sha256": "8a0f73914f6e76bcca639b9bce92b06a84a8f4c2bc2cb107d2e96df20ed10fea",
+      "bytes": 9049,
+      "sourceRelease": "fd-modular-20270102-s68-e1ea086a1daa"
     },
     {
       "path": "modules/police/view.html",
